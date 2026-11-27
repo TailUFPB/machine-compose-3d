@@ -211,3 +211,19 @@ test("JPEG e WebP carregam; dimensões excessivas e GIF corrompido são recusado
   await expect(page.locator("details").getByRole("alert")).toContainText("GIF");
   await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked(); expect(erros).toEqual([]);
 });
+
+test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, request }, testInfo) => {
+  const id = await criarBuild(request); const erros = await abrirControles(page, id);
+  await page.getByRole("button", { name: "Escolher TAIL (GIF)" }).click();
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
+  await page.getByRole("button", { name: "Pausar GIF" }).click(); await page.waitForTimeout(80);
+  const parado = await imagem(); await page.waitForTimeout(250); expect(await imagem()).toBe(parado);
+  await salvo(page); await reabrir(page, id);
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+  await expect(page.locator("details")).toContainText("TAIL (GIF)");
+  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("tail-gabinete.png") });
+  expect(erros).toEqual([]);
+});

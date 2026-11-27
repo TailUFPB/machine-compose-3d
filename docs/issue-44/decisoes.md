@@ -48,3 +48,10 @@ IndexedDB `machine-compose-tela`, store `builds`, chave = id da build. Blob e co
 - [x] Falhas de quota, dados corrompidos e armazenamento bloqueado sem quebra da aplicação.
 - [x] Vistas montada/explodida revisadas e regressão de cena aprovada.
 - [x] Typecheck, testes pertinentes e build de produção aprovados.
+
+## Complemento — animação do logo TAIL
+Pedido do usuário: usar o PNG anexado e a animação da primeira seção de https://tail-tech.com/ como referência. Foi criada uma animação própria em Canvas, com duas placas vetoriais inclinadas, flutuação e brilho ciano. O PNG de entrada foi preservado. Loop de 6,4 s / 80 quadros / 640 × 360, aproximadamente 2,9 MB, dentro dos limites de mídia da tela.
+
+Adicionado TAIL (GIF) ao manifesto. O pedido explícito de uso da marca neste projeto substitui a restrição anterior de usar somente mídia CC0 para este item; a marca e o derivado não foram rotulados como CC0. Origem e créditos constam em LICENCA.md e no manifesto. Script e HTML de geração versionados, sem novas dependências de runtime.
+
+Validação: typecheck; 11 testes direcionados de geometria, mídia e persistência; dois testes de navegador (layout/vistas e logo TAIL com animação, pausa e restauração); build de produção. Todos passaram. Captura do gabinete revisada com o logo na tela.

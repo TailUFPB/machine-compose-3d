@@ -10,7 +10,7 @@ A tela é decorativa: não é um componente físico, não muda preço, ficha, co
 - Ajuste contain em painel 16:9: imagem inteira, com barras quando necessário. Textura sRGB sem tone mapping.
 - GIFs: até 145 quadros de saída e 32 Mi pixels de patches decodificados. Quadros compostos em canvas, transparência e disposal 2/3; reprodução em loop, pausa sem reiniciar. A tela usa canvas 640 × 360 para limitar custo de GPU.
 - Links http/https diretos, sem credenciais, timeout de 15 s, MIME e assinatura validados. Páginas HTML e SVG não são aceitos. O servidor de origem precisa permitir CORS; se bloquear, baixe e envie o arquivo.
-- Galeria: padrões geométricos originais dedicados a CC0. Origem, autor e licença constam do manifesto `frontend/src/lib/galeria-tela.ts` e de `frontend/public/tela-gabinete/LICENCA.md`. Para ampliar, acrescente arquivos e entradas no manifesto. Script de regeneração usa Pillow apenas no desenvolvimento.
+- Galeria: padrões geométricos originais dedicados a CC0 e animação do logo TAIL fornecido pelo usuário. A marca e a animação derivada não são CC0; os créditos distinguem os dois grupos. Origem, autor e licença constam do manifesto `frontend/src/lib/galeria-tela.ts` e de `frontend/public/tela-gabinete/LICENCA.md`. Para ampliar, acrescente arquivos e entradas no manifesto. Script de regeneração usa Pillow apenas no desenvolvimento.
 
 ## Persistência
 
@@ -56,3 +56,9 @@ Adiciona painel decorativo ao gabinete com galeria CC0, upload de imagens/GIFs e
 Validação: typecheck, testes unitários, testes de navegador da tela e regressão da cena, revisão visual desktop/celular e build de produção. Sem armazenamento no servidor ou compartilhamento da personalização.
 
 Closes #44.
+
+## Animação TAIL
+
+Na galeria, escolha **TAIL (GIF)**: logo original em ciano/azul, flutuação suave entre duas placas inclinadas e brilho discreto, inspirado na primeira seção de https://tail-tech.com/. Loop de 6,4 s, 80 quadros a 640 × 360. Respeita pausa e movimento reduzido pelos mesmos controles dos demais GIFs.
+
+Regenerar: `node docs/issue-44/gerar-tail.mjs` na raiz (Playwright do frontend e Python/Pillow). O PNG de entrada permanece inalterado; o desenho vetorial e o movimento estão em `tail-animacao.html`. Créditos da marca em `frontend/public/tela-gabinete/LICENCA.md`.
