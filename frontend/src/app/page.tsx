@@ -238,7 +238,7 @@ export default function Pagina() {
             <section className="card cena-com-painel" aria-label="Cena 3D">
               {cena ? (
                 <>
-                  <Cena3D key={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
+                  <Cena3D key={build?.id} buildId={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
                     onDestaque={setDestaque} previa={previa && { para: previa.para }} escNoPainel={!!(previa || pedindo || folgaAtiva)} folga={folga}
                     fluxoLigado={fluxoLigado} onFluxo={setFluxoLigado} />
                   <PainelPeca build={build} catalogo={catalogo} cena={cena} aberta={aberta} onAberta={setAberta}

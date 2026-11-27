@@ -296,6 +296,7 @@ class SemWebGL extends Component<{ children: ReactNode }, { falhou: boolean }> {
 
 interface Props {
   cena: Cena;
+  buildId?: string;
   /** `chave` da peça aberta. Com a prop, a página controla (painel e cena abrem a mesma peça); sem ela, estado local. */
   aberta?: string | null;
   onAberta?: (chave: string | null) => void;
@@ -313,8 +314,8 @@ interface Props {
   onFluxo?: (ligado: boolean) => void;
 }
 
-export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = null, onDestaque, previa = null, escNoPainel = false, folga = null, fluxoLigado: fluxoProp, onFluxo }: Props) {
-  const tela = useTelaGabinete();
+export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, destaque = null, onDestaque, previa = null, escNoPainel = false, folga = null, fluxoLigado: fluxoProp, onFluxo }: Props) {
+  const tela = useTelaGabinete(buildId);
   const [fluxoLocal, setFluxoLocal] = useState(false);
   const fluxoOn = fluxoProp !== undefined ? fluxoProp : fluxoLocal;
   const setFluxo = (v: boolean) => { if (fluxoProp === undefined) setFluxoLocal(v); onFluxo?.(v); };

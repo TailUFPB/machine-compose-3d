@@ -17,7 +17,7 @@ test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) 
   const id = await criarBuild(request), erros = await abrirControles(page, id);
   const upload = page.locator('input[type="file"]');
   await upload.setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
-  await expect(page.getByRole("status")).toContainText("Mídia pronta");
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
   expect(await pixels(page)).toEqual([15, 23, 42, 255]);
   await page.getByTestId("explodir").click();
@@ -34,9 +34,9 @@ test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) 
   await page.route("https://midia.test/tela.gif", (route) => route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif", headers: { "access-control-allow-origin": "*" } }));
   await page.getByLabel("Link direto de imagem ou GIF").fill("https://midia.test/tela.gif");
   await page.getByRole("button", { name: "Carregar link" }).click();
-  await expect(page.getByRole("status")).toContainText("Mídia pronta");
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await page.getByRole("button", { name: "Remover mídia" }).click();
-  await expect(page.getByRole("status")).toContainText("Nenhuma mídia");
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Nenhuma mídia");
   await expect(page.getByLabel("Exibir tela no gabinete")).not.toBeChecked();
   expect(erros).toEqual([]);
 });
@@ -52,7 +52,7 @@ test("arquivo inválido preserva mídia anterior e informa erro", async ({ page,
 test("galeria seleciona imagem e GIF por miniatura", async ({ page, request }) => {
   const id = await criarBuild(request); const erros = await abrirControles(page, id);
   await page.getByRole("button", { name: "Escolher Órbita" }).click();
-  await expect(page.getByRole("status")).toContainText("Mídia pronta");
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await page.getByRole("button", { name: "Escolher Pulso (GIF)" }).click();
   await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
   const primeiro = await pixels(page);
@@ -60,4 +60,86 @@ test("galeria seleciona imagem e GIF por miniatura", async ({ page, request }) =
   const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
   expect(primeiro[3]).toBe(255); expect(erros).toEqual([]);
+});
+
+async function reabrir(page: Page, id: string) {
+  await page.reload();
+  await page.getByLabel("Trocar de build").selectOption(id);
+  await page.getByRole("navigation", { name: "Etapas" }).getByRole("link", { name: "3D" }).click();
+  await page.getByText("Tela no gabinete · personalização visual", { exact: true }).click();
+}
+async function salvo(page: Page) {
+  await expect(page.locator("details").getByRole("status").last()).toHaveText("");
+}
+
+test("restaura upload, pausa e ativação por build; remoção persiste", async ({ page, request }) => {
+  const a = await criarBuild(request), b = await criarBuild(request);
+  await abrirControles(page, a);
+  await page.locator('input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/cores.gif"));
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  await page.getByRole("button", { name: "Pausar GIF" }).click();
+  await page.getByLabel("Exibir tela no gabinete").uncheck(); await salvo(page);
+  await reabrir(page, a);
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+  await expect(page.getByLabel("Exibir tela no gabinete")).not.toBeChecked();
+  await page.getByLabel("Trocar de build").selectOption(b);
+  await page.getByRole("navigation", { name: "Etapas" }).getByRole("link", { name: "3D" }).click();
+  await page.getByText("Tela no gabinete · personalização visual", { exact: true }).click();
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Nenhuma mídia");
+  await page.getByLabel("Trocar de build").selectOption(a);
+  await page.getByRole("navigation", { name: "Etapas" }).getByRole("link", { name: "3D" }).click();
+  await page.getByText("Tela no gabinete · personalização visual", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+  await page.getByRole("button", { name: "Remover mídia" }).click(); await salvo(page);
+  await reabrir(page, a);
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Nenhuma mídia");
+});
+
+test("quota excedida mantém a mídia utilizável e avisa", async ({ page, request }) => {
+  const id = await criarBuild(request); await abrirControles(page, id);
+  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException("quota", "QuotaExceededError"); }; });
+  await page.getByRole("button", { name: "Escolher Órbita" }).click();
+  await expect(page.locator("details").getByRole("status").last()).toContainText("Sem espaço");
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+  await expect(page.getByRole("img", { name: "Prévia da mídia da tela" })).toBeVisible();
+});
+
+test("registro corrompido não quebra a cena e pode ser substituído", async ({ page, request }) => {
+  const id = await criarBuild(request); await abrirControles(page, id);
+  await page.evaluate(async (id) => {
+    await new Promise<void>((ok, erro) => {
+      const req = indexedDB.open("machine-compose-tela", 1);
+      req.onsuccess = () => {
+        const db = req.result, tx = db.transaction("builds", "readwrite");
+        tx.objectStore("builds").put({ versao: 999 }, id);
+        tx.oncomplete = () => { db.close(); ok(); }; tx.onerror = () => erro(tx.error);
+      };
+    });
+  }, id);
+  await reabrir(page, id);
+  await expect(page.locator("details").getByRole("status").last()).toContainText("Não foi possível");
+  await page.getByRole("button", { name: "Escolher Faixas" }).click(); await salvo(page);
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+});
+
+test("armazenamento indisponível não impede personalização", async ({ page, request }) => {
+  await page.addInitScript(() => { IDBFactory.prototype.open = () => { throw new DOMException("negado", "SecurityError"); }; });
+  const id = await criarBuild(request); const erros = await abrirControles(page, id);
+  await expect(page.locator("details").getByRole("status").last()).toContainText("Não foi possível");
+  await page.getByRole("button", { name: "Escolher Órbita" }).click();
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+  expect(erros).toEqual([]);
+});
+
+test("mídia de link restaura sem acessar novamente o site externo", async ({ page, request }) => {
+  const id = await criarBuild(request); await abrirControles(page, id);
+  await page.route("https://midia.test/salvo.gif", (route) => route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif" }));
+  await page.getByLabel("Link direto de imagem ou GIF").fill("https://midia.test/salvo.gif");
+  await page.getByRole("button", { name: "Carregar link" }).click();
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible(); await salvo(page);
+  let requisicoes = 0;
+  await page.route("https://midia.test/salvo.gif", (route) => { requisicoes++; return route.abort(); });
+  await reabrir(page, id);
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  expect(requisicoes).toBe(0);
 });

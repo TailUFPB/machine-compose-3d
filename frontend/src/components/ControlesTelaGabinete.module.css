@@ -1,6 +1,6 @@
 .painel { margin: 1rem 0; border: 1px solid var(--border, #64748b); border-radius: .6rem; padding: .8rem; }
 .painel summary { cursor: pointer; font-weight: 600; }
-.conteudo { display: grid; gap: .7rem; padding-top: .8rem; min-width: 0; }
+.conteudo { border: 0; margin: 0; padding: 0; display: grid; gap: .7rem; padding-top: .8rem; min-width: 0; }
 .conteudo p, .conteudo figure { margin: 0; }
 .conteudo label { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .acoes { display: flex; flex-wrap: wrap; gap: .5rem; }

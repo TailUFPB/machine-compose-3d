@@ -23,3 +23,6 @@ Infra local de validação: Python 3.11 em /tmp (o Python padrão era 3.9), API 
 
 ## Etapa 6
 Galeria inicial de três padrões geométricos próprios: Órbita e Faixas (PNG), Pulso (GIF). Manifesto TS inclui arquivo, miniatura estática, origem, licença e autor. Script de geração e dedicação CC0 versionados; sem imagens remotas ou material de terceiros. Para ampliar, basta incluir arquivo e registro no manifesto. Preview animado e textura usam o mesmo canvas.
+
+## Etapa 7
+IndexedDB `machine-compose-tela`, store `builds`, chave = id da build. Blob e configuração versionada na mesma transação; links/galeria salvam o conteúdo baixado e não são acessados novamente na restauração. Gravações são serializadas; remoção apaga o registro. Estado de restauração bloqueia controles para evitar sobrescrever a escolha salva. Falhas de quota, acesso bloqueado, registro inválido ou mídia corrompida geram aviso e permitem uso temporário. Não existe camada genérica de configuração no projeto (só helper específico de qualidade), por isso a configuração também está no registro atômico.
