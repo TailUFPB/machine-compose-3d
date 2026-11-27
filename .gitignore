@@ -21,3 +21,9 @@ artifacts/tail-gifs/frames/
 artifacts/tail-gifs/frames_png.zip
 artifacts/tail-gifs/codigo_fonte.zip
 artifacts/tail-gifs/tail_5_gifs_completo.zip
+
+# Entrega da baleia: frames e pacotes reproduzíveis
+artifacts/baleia/frames/
+artifacts/baleia/frames_png.zip
+artifacts/baleia/codigo_fonte.zip
+artifacts/baleia/baleia_completa.zip
