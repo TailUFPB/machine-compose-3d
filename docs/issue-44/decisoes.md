@@ -4,3 +4,6 @@
 Painel decorativo 16:9, junto à lateral positiva Z, na região inferior/frontal do gabinete. Tamanho e posição acompanham suas dimensões. A moldura permanece fixa ao chassi ao explodir os painéis; a tela não é hardware nem participa de colisões, preços ou compatibilidade. A aplicação explicita isso nos controles.
 
 Constantes e ajuste contain centralizados em `frontend/src/lib/tela-gabinete.ts`. Imagens verticais recebem barras em vez de serem cortadas. Sem servidor ou compartilhamento de personalização.
+
+## Etapa 2
+`TelaGabinete3D` renderiza CanvasTexture em sRGB, sem tone mapping na mídia. A imagem inicial é desenhada localmente. Posição usa a mesma função de animação do gabinete; o chassi acompanha montada/explodida e o tutorial. Ao inspecionar outra peça a tela fica oculta, como o gabinete. Textura é descartada no cleanup; materiais/geometrias declarativos são geridos pelo React Three Fiber.
