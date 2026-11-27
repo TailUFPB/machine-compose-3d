@@ -1,0 +1,6 @@
+# Issue #44 — Tela no Gabinete
+
+## Etapa 1
+Painel decorativo 16:9, junto à lateral positiva Z, na região inferior/frontal do gabinete. Tamanho e posição acompanham suas dimensões. A moldura permanece fixa ao chassi ao explodir os painéis; a tela não é hardware nem participa de colisões, preços ou compatibilidade. A aplicação explicita isso nos controles.
+
+Constantes e ajuste contain centralizados em `frontend/src/lib/tela-gabinete.ts`. Imagens verticais recebem barras em vez de serem cortadas. Sem servidor ou compartilhamento de personalização.
