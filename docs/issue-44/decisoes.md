@@ -10,3 +10,6 @@ Constantes e ajuste contain centralizados em `frontend/src/lib/tela-gabinete.ts`
 
 ## Etapa 3
 Controles em disclosure acessível na aba 3D, desligados por padrão. Hook de estado separado, preview, ativação e remoção; mensagens de status e erro. Não há requisição nesta etapa: os estados de carregamento/erro serão usados pelo carregador de uploads/links.
+
+## Etapa 4
+PNG/JPEG/WebP até 8 MB e 2048 × 2048 pixels. Decodificação real via createImageBitmap, ajuste contain em canvas 640 × 360. Bitmap sempre fechado; não há object URLs a revogar. Troca/remoção cancela a aplicação de resultados antigos e preserva a mídia anterior em caso de erro. Testes cobrem formatos, bytes e dimensões.
