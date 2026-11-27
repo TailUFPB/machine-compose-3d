@@ -48,3 +48,16 @@ test("arquivo inválido preserva mídia anterior e informa erro", async ({ page,
   await expect(page.locator("details").getByRole("alert")).toContainText("conteúdo");
   await expect(page.getByRole("img", { name: "Prévia da mídia da tela" })).toBeVisible();
 });
+
+test("galeria seleciona imagem e GIF por miniatura", async ({ page, request }) => {
+  const id = await criarBuild(request); const erros = await abrirControles(page, id);
+  await page.getByRole("button", { name: "Escolher Órbita" }).click();
+  await expect(page.getByRole("status")).toContainText("Mídia pronta");
+  await page.getByRole("button", { name: "Escolher Pulso (GIF)" }).click();
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  const primeiro = await pixels(page);
+  // O centro é fixo no padrão; comparar o canvas inteiro verifica os anéis móveis.
+  const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
+  expect(primeiro[3]).toBe(255); expect(erros).toEqual([]);
+});

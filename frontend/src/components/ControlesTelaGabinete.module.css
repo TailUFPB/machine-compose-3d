@@ -8,3 +8,7 @@
 .conteudo input { max-width: 100%; min-width: 0; }
 .conteudo input[type="url"] { width: 100%; padding: .6rem; }
 .conteudo [role="alert"] { border-left: 3px solid #f87171; padding: .5rem; overflow-wrap: anywhere; }
+
+.galeria { display: flex; flex-wrap: wrap; gap: .6rem; }
+.galeria button { display: grid; gap: .3rem; }
+.galeria img { display: block; max-width: 100%; object-fit: contain; }

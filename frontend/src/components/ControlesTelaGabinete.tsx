@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ControleTela } from "./useTelaGabinete";
+import { GALERIA_TELA } from "@/lib/galeria-tela";
 import styles from "./ControlesTelaGabinete.module.css";
 
 export default function ControlesTelaGabinete({ tela }: { tela: ControleTela }) {
@@ -20,6 +21,12 @@ export default function ControlesTelaGabinete({ tela }: { tela: ControleTela }) 
     <div className={styles.conteudo}>
       <p>Decoração virtual. Não altera hardware, preço ou compatibilidade.</p>
       <label><input type="checkbox" checked={tela.ativa} disabled={!tela.imagem} onChange={(e) => tela.setAtiva(e.target.checked)} /> Exibir tela no gabinete</label>
+      <div className={styles.galeria} role="group" aria-label="Galeria de mídias">
+        {GALERIA_TELA.map((item) => <button type="button" className="btn pequeno" key={item.id} onClick={() => void tela.escolherGaleria(item)} aria-label={`Escolher ${item.titulo}`}>
+          <img src={item.miniatura} alt="" width={128} height={72} /><span>{item.titulo}</span>
+        </button>)}
+      </div>
+      <small>Galeria original · Codex/OpenAI · <a href="/tela-gabinete/LICENCA.md" target="_blank" rel="noreferrer">CC0 — origem e licença</a></small>
       <label>Enviar imagem (PNG, JPEG, WebP ou GIF; até 8 MB e 2048 × 2048)
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => {
           const arquivo = e.target.files?.[0]; e.target.value = "";

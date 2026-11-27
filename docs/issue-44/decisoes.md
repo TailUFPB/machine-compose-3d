@@ -20,3 +20,6 @@ PNG/JPEG/WebP até 8 MB e 2048 × 2048 pixels. Decodificação real via createIm
 Links são baixados diretamente pelo navegador, sem credenciais e sem referrer: somente http/https, timeout 15 s, 8 MB inclusive com streaming sem Content-Length, MIME permitido e assinatura conferida antes de decodificar. CORS não é contornado por proxy: mensagem orienta upload. Mídia anterior é preservada quando o link falha.
 
 Infra local de validação: Python 3.11 em /tmp (o Python padrão era 3.9), API seed e Next dev. Não foi alterada a infraestrutura do projeto.
+
+## Etapa 6
+Galeria inicial de três padrões geométricos próprios: Órbita e Faixas (PNG), Pulso (GIF). Manifesto TS inclui arquivo, miniatura estática, origem, licença e autor. Script de geração e dedicação CC0 versionados; sem imagens remotas ou material de terceiros. Para ampliar, basta incluir arquivo e registro no manifesto. Preview animado e textura usam o mesmo canvas.

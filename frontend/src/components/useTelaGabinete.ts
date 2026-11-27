@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ItemGaleria } from "@/lib/galeria-tela";
 import { imagemInicial } from "./TelaGabinete3D";
 import { buscarMidia, carregarMidia, type MidiaTela } from "@/lib/midia-tela";
 
@@ -27,6 +28,7 @@ export function useTelaGabinete() {
     } finally { if (!p.signal.aborted) setCarregando(false); }
   };
   return { imagem: midia?.canvas ?? null, midia, ativa, setAtiva, carregando, erro, upload: carregar, carregarLink: carregar, pausada, setPausada,
+    escolherGaleria: (item: ItemGaleria) => carregar(new URL(item.arquivo, window.location.origin).href),
     escolherInicial: () => { cancelar(); setMidia({ canvas: inicial, animada: false }); setAtiva(true); setErro(""); },
     remover: () => { cancelar(); setMidia(null); setAtiva(false); setErro(""); },
   };
