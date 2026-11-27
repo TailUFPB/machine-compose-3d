@@ -227,3 +227,33 @@ test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, req
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("tail-gabinete.png") });
   expect(erros).toEqual([]);
 });
+
+test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabinete", async ({ page, request }, testInfo) => {
+  test.setTimeout(90_000);
+  const id = await criarBuild(request), erros = await abrirControles(page, id);
+  const galeria = page.getByRole("group", { name: "Galeria de mídias" });
+  await expect(galeria.getByRole("button")).toHaveCount(9);
+  const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  for (const nome of ["Construção", "Coração", "RGB", "Energia", "Asas"]) {
+    await galeria.getByRole("button", { name: `Escolher TAIL — ${nome} (GIF)` }).click();
+    await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+    await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+    const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
+    // O cache recortado preserva as barras e a imagem na posição correta.
+    const fundo = await page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) =>
+      Array.from((c as HTMLCanvasElement).getContext("2d")!.getImageData(10, 180, 1, 1).data));
+    expect(fundo).toEqual([7, 19, 33, 255]);
+    await page.getByRole("button", { name: "Pausar GIF" }).click(); await page.waitForTimeout(80);
+    const parada = await imagem(); await page.waitForTimeout(150); expect(await imagem()).toBe(parada);
+    await page.getByRole("button", { name: "Reproduzir GIF" }).click();
+  }
+  // Inclui a maior animação (180 quadros) na restauração por build.
+  await galeria.getByRole("button", { name: "Escolher TAIL — Construção (GIF)" }).click();
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 15_000 });
+  await salvo(page); await reabrir(page, id);
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("details")).toContainText("TAIL — Construção (GIF)");
+  await page.locator("details").screenshot({ path: testInfo.outputPath("galeria-padrao.png") });
+  expect(erros).toEqual([]);
+});

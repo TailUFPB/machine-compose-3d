@@ -20,8 +20,18 @@ export function desenharImagem(ctx: CanvasRenderingContext2D, imagem: CanvasImag
   ctx.drawImage(imagem, a.x, a.y, a.largura, a.altura);
 }
 export function novoCanvas() {
-  const c = document.createElement("canvas"); c.width = 640; c.height = 360; return c;
+  const c = document.createElement("canvas"); c.width = TELA.texturaLargura; c.height = TELA.texturaAltura; return c;
 }
+/** Guarda apenas a área da imagem: barras fixas não precisam ser copiadas em cada quadro. */
+export function regiaoCacheGif(w: number, h: number) {
+  const a = ajustarImagem(w, h, TELA.texturaLargura, TELA.texturaAltura);
+  const x = Math.floor(a.x), y = Math.floor(a.y);
+  const largura = Math.min(TELA.texturaLargura - x, Math.ceil(a.x + a.largura) - x);
+  const altura = Math.min(TELA.texturaAltura - y, Math.ceil(a.y + a.altura) - y);
+  return { x, y, largura, altura,
+    maxQuadros: Math.min(TELA.maxQuadrosAnimados, Math.floor(TELA.maxPixelsAnimados / (largura * altura))) };
+}
+
 export async function carregarMidia(blob: Blob, signal?: AbortSignal): Promise<MidiaTela> {
   validarArquivo(blob);
   await validarConteudo(blob);
@@ -95,15 +105,17 @@ async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela>
     const gif = parseGIF(dados);
     const { width: w, height: h } = gif.lsd; validarDimensoes(w, h);
     const frames = gif.frames.filter((f) => "image" in f);
-    if (!frames.length || frames.length * 640 * 360 > TELA.maxPixelsAnimados)
-      throw new Error("GIF muito longo. Use uma animação mais curta (até 145 quadros).");
+    const recorte = regiaoCacheGif(w, h);
+    if (!frames.length) throw new Error("GIF sem quadros de imagem.");
+    if (frames.length > recorte.maxQuadros)
+      throw new Error(`GIF muito longo. Use uma animação mais curta (até ${recorte.maxQuadros} quadros nesta proporção).`);
     let pixels = 0;
     for (const f of frames) {
       const d = f.image.descriptor; validarDimensoes(d.width, d.height);
       if (d.left + d.width > w || d.top + d.height > h) throw new Error("GIF com quadros inválidos.");
       pixels += d.width * d.height;
     }
-    if (pixels > TELA.maxPixelsAnimados) throw new Error("GIF muito pesado para animar. Reduza dimensões ou quadros.");
+    if (pixels > TELA.maxPixelsDecodificados) throw new Error("GIF muito pesado para animar. Reduza dimensões ou quadros.");
     const composto = document.createElement("canvas"); composto.width = w; composto.height = h;
     const ctx = composto.getContext("2d")!;
     const patch = document.createElement("canvas"), canvas = novoCanvas(), saida = canvas.getContext("2d")!;
@@ -116,20 +128,20 @@ async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela>
       patch.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(frame.patch), d.width, d.height), 0, 0);
       ctx.drawImage(patch, d.left, d.top);
       desenharImagem(saida, composto, w, h);
-      quadros.push({ imagem: saida.getImageData(0, 0, canvas.width, canvas.height), demora: Math.max(20, frame.delay || 100) / 1000 });
+      quadros.push({ imagem: saida.getImageData(recorte.x, recorte.y, recorte.largura, recorte.altura), demora: Math.max(20, frame.delay || 100) / 1000 });
       if (frame.disposalType === 2) ctx.clearRect(d.left, d.top, d.width, d.height);
       if (anterior) ctx.putImageData(anterior, 0, 0);
       if (i % 8 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
     composto.width = patch.width = 0;
     let indice = 0, tempo = 0;
-    saida.putImageData(quadros[0].imagem, 0, 0);
+    saida.putImageData(quadros[0].imagem, recorte.x, recorte.y);
     return { canvas, animada: quadros.length > 1, atualizar: (dt) => {
       tempo += Math.min(dt, 0.1); let mudou = false;
       while (tempo >= quadros[indice].demora) {
         tempo -= quadros[indice].demora; indice = (indice + 1) % quadros.length; mudou = true;
       }
-      if (mudou) saida.putImageData(quadros[indice].imagem, 0, 0);
+      if (mudou) saida.putImageData(quadros[indice].imagem, recorte.x, recorte.y);
       return mudou;
     } };
   } catch (e) {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buscarMidia, validarArquivo, validarConteudo, validarDimensoes, validarUrl } from "./midia-tela";
+import { buscarMidia, regiaoCacheGif, validarArquivo, validarConteudo, validarDimensoes, validarUrl } from "./midia-tela";
 
 describe("validação de mídia", () => {
   it("recusa formato executável, arquivo vazio e excesso de bytes", () => {
@@ -42,5 +42,23 @@ describe("links e conteúdo", () => {
   it("limita bytes mesmo sem Content-Length", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Uint8Array(8 * 1024 * 1024 + 1), { headers: { "content-type": "image/gif" } })));
     await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/8 MB/);
+  });
+});
+
+describe("cache de GIF", () => {
+  it("comporta construção de 180 quadros sem guardar as barras do painel", () => {
+    const r = regiaoCacheGif(512, 512);
+    expect(r).toEqual({ x: 140, y: 0, largura: 360, altura: 360, maxQuadros: 240 });
+    expect(180 * r.largura * r.altura).toBeLessThan(32 * 1024 * 1024);
+  });
+  it("mantém o orçamento de memória em paisagens, retratos e imagens estreitas", () => {
+    for (const [w, h] of [[1920, 1080], [512, 1024], [1024, 512], [1, 2048], [2048, 1]]) {
+      const r = regiaoCacheGif(w, h);
+      expect(r.largura * r.altura * r.maxQuadros).toBeLessThanOrEqual(32 * 1024 * 1024);
+      expect(r.maxQuadros).toBeLessThanOrEqual(240);
+      expect(r.x + r.largura).toBeLessThanOrEqual(640);
+      expect(r.y + r.altura).toBeLessThanOrEqual(360);
+    }
+    expect(regiaoCacheGif(1920, 1080).maxQuadros).toBe(145);
   });
 });

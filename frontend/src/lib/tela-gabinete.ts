@@ -12,7 +12,11 @@ export const TELA = {
   fundo: "#071321",
   maxBytes: 8 * 1024 * 1024,
   maxDimensao: 2048,
-  maxPixelsAnimados: 32 * 1024 * 1024,
+  texturaLargura: 640,
+  texturaAltura: 360,
+  maxPixelsAnimados: 32 * 1024 * 1024, // área efetivamente retida no cache
+  maxPixelsDecodificados: 48 * 1024 * 1024, // trabalho de decodificação; patches não ficam retidos
+  maxQuadrosAnimados: 240,
   timeoutMs: 15000,
 } as const;
 

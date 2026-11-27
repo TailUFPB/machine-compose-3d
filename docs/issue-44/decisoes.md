@@ -55,3 +55,10 @@ Pedido do usuário: usar o PNG anexado e a animação da primeira seção de htt
 Adicionado TAIL (GIF) ao manifesto. O pedido explícito de uso da marca neste projeto substitui a restrição anterior de usar somente mídia CC0 para este item; a marca e o derivado não foram rotulados como CC0. Origem e créditos constam em LICENCA.md e no manifesto. Script e HTML de geração versionados, sem novas dependências de runtime.
 
 Validação: typecheck; 11 testes direcionados de geometria, mídia e persistência; dois testes de navegador (layout/vistas e logo TAIL com animação, pausa e restauração); build de produção. Todos passaram. Captura do gabinete revisada com o logo na tela.
+
+## Complemento — cinco GIFs na galeria padrão
+Adicionados os cinco GIFs transparentes de `artifacts/tail-gifs/` ao diretório público, com miniaturas estáticas e entradas no manifesto: TAIL — Construção, Coração, RGB, Energia e Asas. A galeria passa a ter nove opções, incluindo TAIL (GIF), Órbita, Faixas e Pulso (GIF). A escolha salva por build continua sendo restaurada.
+
+O GIF de construção tem 180 quadros, acima do limite anterior de 145. O cache agora retém apenas o retângulo ocupado pela imagem, sem duplicar as barras fixas de cada quadro. O orçamento de cache permanece em 32 Mi pixels (32 Mi × 4 bytes de ImageData); o GIF quadrado usa 360 × 360 por quadro e comporta 180 quadros dentro dele. Limite absoluto de 240 quadros e orçamento separado de 48 Mi pixels de patches processados (descartados após compor cada quadro). GIFs 16:9 ocupando o painel inteiro continuam limitados a 145 quadros. Erros mostram o limite calculado por proporção.
+
+Validação: `pnpm typecheck`, 126 testes unitários, 14 testes Playwright da tela e `pnpm build` passaram. O novo teste verifica as nove opções, reprodução e pausa dos cinco GIFs, barras preservadas e restauração da construção de 180 quadros. Captura da galeria revisada em desktop; teste existente também revisa layout a 390 px.
