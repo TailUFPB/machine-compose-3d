@@ -11,3 +11,7 @@ coverage/
 .env*.local
 backend/.cache/
 .taste-skill/
+
+# Artefatos de validação Playwright
+frontend/test-results/
+frontend/playwright-report/

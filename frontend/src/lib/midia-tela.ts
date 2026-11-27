@@ -90,7 +90,9 @@ export async function buscarMidia(texto: string, signal?: AbortSignal): Promise<
 async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela> {
   const { parseGIF, decompressFrame } = await import("gifuct-js");
   try {
-    const gif = parseGIF(await blob.arrayBuffer());
+    const dados = await blob.arrayBuffer();
+    if (dados.byteLength < 14) throw new Error("GIF incompleto ou corrompido.");
+    const gif = parseGIF(dados);
     const { width: w, height: h } = gif.lsd; validarDimensoes(w, h);
     const frames = gif.frames.filter((f) => "image" in f);
     if (!frames.length || frames.length * 640 * 360 > TELA.maxPixelsAnimados)

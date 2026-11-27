@@ -1,0 +1,58 @@
+# Tela no Gabinete — issue #44
+
+Na aba **3D**, abra **Tela no gabinete · personalização visual**. Escolha uma miniatura, envie um arquivo ou informe um link direto. O painel aparece dentro do gabinete, visível pela lateral. Use **Exibir tela no gabinete** para ocultar sem apagar; **Remover mídia** exclui a personalização salva. GIFs oferecem pausa/reprodução; com movimento reduzido começam pausados.
+
+A tela é decorativa: não é um componente físico, não muda preço, ficha, colisões ou compatibilidade. Sua posição é relativa ao gabinete e acompanha o chassi, inclusive nas vistas explodidas. A moldura não é uma subpeça física removível.
+
+## Mídias e limites
+
+- PNG, JPEG, WebP e GIF, até 8 MB e 2048 × 2048 pixels.
+- Ajuste contain em painel 16:9: imagem inteira, com barras quando necessário. Textura sRGB sem tone mapping.
+- GIFs: até 145 quadros de saída e 32 Mi pixels de patches decodificados. Quadros compostos em canvas, transparência e disposal 2/3; reprodução em loop, pausa sem reiniciar. A tela usa canvas 640 × 360 para limitar custo de GPU.
+- Links http/https diretos, sem credenciais, timeout de 15 s, MIME e assinatura validados. Páginas HTML e SVG não são aceitos. O servidor de origem precisa permitir CORS; se bloquear, baixe e envie o arquivo.
+- Galeria: padrões geométricos originais dedicados a CC0. Origem, autor e licença constam do manifesto `frontend/src/lib/galeria-tela.ts` e de `frontend/public/tela-gabinete/LICENCA.md`. Para ampliar, acrescente arquivos e entradas no manifesto. Script de regeneração usa Pillow apenas no desenvolvimento.
+
+## Persistência
+
+Mídia e configuração ficam juntas no IndexedDB, por id de build, somente neste navegador/origem. Links são baixados uma vez e seu blob é salvo; restaurar não requer o site externo. As gravações são serializadas e a restauração termina antes de habilitar os controles. Quota excedida, armazenamento indisponível e dados corrompidos produzem aviso sem impedir uso temporário. Aguarde o fim de “Salvando personalização…” antes de sair. Limpar os dados do navegador remove a personalização.
+
+Não há upload para o backend, sincronização entre dispositivos ou inclusão da mídia em builds compartilhadas.
+
+## Organização
+
+- `tela-gabinete.ts`: geometria, limites e ajuste contain.
+- `TelaGabinete3D.tsx`: moldura, textura e acompanhamento do gabinete.
+- `ControlesTelaGabinete.tsx` / CSS module: interface acessível e responsiva.
+- `useTelaGabinete.ts`: carregamento, cancelamento, seleção e restauração.
+- `midia-tela.ts`: validação, download, decodificação estática e GIF.
+- `persistencia-tela.ts`: IndexedDB, registro versionado e mensagens de falha.
+- `Cena3D.tsx` e `page.tsx`: integração e id da build.
+
+Sem object URLs: uploads usam createImageBitmap, fechado em finally. Texturas são descartadas no cleanup e materiais/geometrias declarativos seguem o ciclo do React Three Fiber. Ao trocar ou remover mídia, respostas antigas são ignoradas. A prévia só mantém um loop de desenho quando aberta e animando.
+
+## Validação
+
+Dentro de `frontend/`:
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm exec playwright test e2e/tela-gabinete.spec.ts e2e/cena.spec.ts
+pnpm build
+```
+
+Os testes de navegador usam a API seed local, conforme `playwright.config.ts`. A configuração existente espera `uv` no PATH; sem ele, inicie a API Python 3.11+ manualmente em localhost:8000 e o teste reutilizará o processo. Não precisa de chaves de serviço externo. Chromium pode ser instalado com `pnpm exec playwright install chromium`.
+
+Cobertura: galeria PNG/GIF, upload PNG/JPEG/WebP/GIF, animação e pausa por pixels, link, restauração sem download, isolamento de builds, remoção persistida, resposta atrasada, erro de formato/dimensões, quota, armazenamento bloqueado, corrupção, teclado, movimento reduzido e layout a 390 px. Capturas de montada, explodida, gabinete aberto e celular ficam em `frontend/test-results/` (ignorado pelo Git).
+
+Validação em Chromium desktop e viewport móvel emulado; Safari e dispositivo físico não foram verificados.
+
+## Sugestão de PR
+
+**Título:** feat: tela personalizável no gabinete 3D (#44)
+
+Adiciona painel decorativo ao gabinete com galeria CC0, upload de imagens/GIFs e link direto. Preserva proporção, permite pausar animações e salva mídia/configuração por build no IndexedDB. Downloads, formatos e dimensões são validados; falhas de mídia/armazenamento não interrompem a montagem. A tela acompanha as vistas montada e explodida, com controles acessíveis e responsivos.
+
+Validação: typecheck, testes unitários, testes de navegador da tela e regressão da cena, revisão visual desktop/celular e build de produção. Sem armazenamento no servidor ou compartilhamento da personalização.
+
+Closes #44.

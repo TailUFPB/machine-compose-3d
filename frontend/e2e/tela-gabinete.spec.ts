@@ -143,3 +143,71 @@ test("mídia de link restaura sem acessar novamente o site externo", async ({ pa
   await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
   expect(requisicoes).toBe(0);
 });
+
+test("revisão visual desktop e celular, teclado e vistas explodidas", async ({ page, request }, testInfo) => {
+  const id = await criarBuild(request); const erros = await abrirControles(page, id);
+  const orbita = page.getByRole("button", { name: "Escolher Órbita" });
+  await orbita.focus(); await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("montada.png") });
+  await page.getByTestId("explodir").click(); await page.waitForTimeout(1200);
+  await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("explodida.png") });
+  await page.getByRole("group", { name: "Abrir peça em vista explodida" }).getByRole("button", { name: "gabinete", exact: true }).click();
+  await page.waitForTimeout(1200);
+  await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("gabinete-aberto.png") });
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  await page.waitForTimeout(1200);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath("controles-celular.png"), fullPage: true });
+  const cards = await page.getByRole("group", { name: "Galeria de mídias" }).locator("button").all();
+  for (const card of cards) {
+    const box = (await card.boundingBox())!, img = (await card.locator("img").boundingBox())!;
+    expect(img.y + img.height).toBeLessThanOrEqual(box.y + box.height);
+  }
+  for (const b of await page.locator("details button").all()) {
+    const caixa = (await b.boundingBox())!; expect(caixa.x).toBeGreaterThanOrEqual(0); expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
+  }
+  expect(erros).toEqual([]);
+});
+
+test("remover durante download impede resposta atrasada de reaplicar mídia", async ({ page, request }) => {
+  const id = await criarBuild(request); await abrirControles(page, id);
+  await page.getByRole("button", { name: "Usar imagem inicial" }).click();
+  let liberar: () => void = () => {};
+  const aguardar = new Promise<void>((r) => { liberar = r; });
+  await page.route("https://midia.test/lento.gif", async (route) => {
+    await aguardar;
+    await route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif" }).catch(() => {});
+  });
+  await page.getByLabel("Link direto de imagem ou GIF").fill("https://midia.test/lento.gif");
+  await page.getByRole("button", { name: "Carregar link" }).click();
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Carregando");
+  await page.getByRole("button", { name: "Remover mídia" }).click(); liberar();
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Nenhuma mídia");
+  await salvo(page); await reabrir(page, id);
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Nenhuma mídia");
+});
+
+test("preferência de movimento reduzido inicia GIF pausado", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const id = await criarBuild(request); await abrirControles(page, id);
+  await page.getByRole("button", { name: "Escolher Pulso (GIF)" }).click();
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+});
+
+test("JPEG e WebP carregam; dimensões excessivas e GIF corrompido são recusados", async ({ page, request }) => {
+  const id = await criarBuild(request); const erros = await abrirControles(page, id);
+  const input = page.locator('input[type="file"]');
+  for (const arquivo of ["retrato.jpg", "retrato.webp"]) {
+    await input.setInputFiles(path.resolve(`e2e/fixtures/${arquivo}`));
+    await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
+  }
+  await input.setInputFiles(path.resolve("e2e/fixtures/grande.png"));
+  await expect(page.locator("details").getByRole("alert")).toContainText("pixels");
+  await input.setInputFiles({ name: "quebrado.gif", mimeType: "image/gif", buffer: Buffer.from("GIF89a") });
+  await expect(page.locator("details").getByRole("alert")).toContainText("GIF");
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked(); expect(erros).toEqual([]);
+});

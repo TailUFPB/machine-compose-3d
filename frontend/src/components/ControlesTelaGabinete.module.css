@@ -6,9 +6,9 @@
 .acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
 .previa { display: block; width: min(100%, 320px); height: auto; border-radius: .4rem; }
 .conteudo input { max-width: 100%; min-width: 0; }
-.conteudo input[type="url"] { width: 100%; padding: .6rem; }
+.conteudo input[type="url"] { box-sizing: border-box; width: 100%; padding: .6rem; }
 .conteudo [role="alert"] { border-left: 3px solid #f87171; padding: .5rem; overflow-wrap: anywhere; }
 
 .galeria { display: flex; flex-wrap: wrap; gap: .6rem; }
-.galeria button { display: grid; gap: .3rem; }
+.painel .galeria button { display: grid; gap: .3rem; height: auto; min-height: 0; padding: .5rem; white-space: normal; }
 .galeria img { display: block; max-width: 100%; object-fit: contain; }

@@ -15,7 +15,7 @@ describe("validação de mídia", () => {
 });
 
 describe("links e conteúdo", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
   it("recusa protocolos ativos e credenciais", () => {
     for (const url of ["javascript:alert(1)", "data:image/png;base64,a", "file:///tmp/a", "https://u:p@site.test/a", "relativo.gif"])
       expect(() => validarUrl(url)).toThrow();
@@ -32,6 +32,12 @@ describe("links e conteúdo", () => {
     await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/diretamente/);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/CORS/);
+  });
+  it("explica timeout de links", async () => {
+    const vencido = AbortSignal.abort(new DOMException("tempo", "TimeoutError"));
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(vencido);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(vencido.reason));
+    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/demorou demais/);
   });
   it("limita bytes mesmo sem Content-Length", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Uint8Array(8 * 1024 * 1024 + 1), { headers: { "content-type": "image/gif" } })));

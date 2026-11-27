@@ -26,3 +26,25 @@ Galeria inicial de três padrões geométricos próprios: Órbita e Faixas (PNG)
 
 ## Etapa 7
 IndexedDB `machine-compose-tela`, store `builds`, chave = id da build. Blob e configuração versionada na mesma transação; links/galeria salvam o conteúdo baixado e não são acessados novamente na restauração. Gravações são serializadas; remoção apaga o registro. Estado de restauração bloqueia controles para evitar sobrescrever a escolha salva. Falhas de quota, acesso bloqueado, registro inválido ou mídia corrompida geram aviso e permitem uso temporário. Não existe camada genérica de configuração no projeto (só helper específico de qualidade), por isso a configuração também está no registro atômico.
+
+## Etapa 8 — resultado
+- `pnpm typecheck`: passou em todas as etapas e na revisão final.
+- `pnpm test`: 124 testes em 12 arquivos passaram na revisão final.
+- `pnpm exec playwright test e2e/tela-gabinete.spec.ts e2e/cena.spec.ts`: 20 cenários verificados. A execução ampla passou 19/20; o último revelou mensagem imprecisa para GIF truncado. Corrigida a validação do cabeçalho, seu teste direcionado passou. Os demais cenários já estavam aprovados e não foram alterados por essa correção.
+- Teste existente de desempenho da cena: Apple M5 Pro / ANGLE Metal, 60,2 q/s parada e 60,0 q/s girando.
+- `pnpm build`: passou (Next 16.4.6).
+- Servidor `pnpm start`: os três testes principais (upload/GIF/link/remoção, galeria e revisão visual desktop/celular) passaram também no build de produção.
+- Revisão manual das capturas: montada, build explodida, gabinete aberto e celular 390 px. Corrigida sobreposição de miniaturas causada por altura fixa de `.btn.pequeno`; adicionada asserção de contenção da imagem no botão. Campo URL usa border-box. Sem overflow horizontal.
+- Preview só redesenha continuamente se estiver aberto e animando; erros de mídia associados aos campos. Capturas finais ficam no diretório ignorado de resultados Playwright.
+- Avisos existentes de depreciação do Three (`THREE.Clock` e CJS) continuam. Safari e celular físico não foram testados. Armazenamento no servidor e personalização em links compartilhados permanecem fora do escopo.
+
+## Checklist de pronto
+- [x] Galeria por miniatura, com origem/licença CC0 e manifesto ampliável.
+- [x] Link direto de GIF e upload de PNG/JPEG/WebP/GIF exibidos na tela 3D.
+- [x] Proporção preservada e textura sRGB.
+- [x] Pausa e preferência de movimento reduzido.
+- [x] Ativação, remoção, carregamento e erros acessíveis.
+- [x] Persistência por build e restauração de mídia/configuração.
+- [x] Falhas de quota, dados corrompidos e armazenamento bloqueado sem quebra da aplicação.
+- [x] Vistas montada/explodida revisadas e regressão de cena aprovada.
+- [x] Typecheck, testes pertinentes e build de produção aprovados.
