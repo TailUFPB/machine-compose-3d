@@ -7,3 +7,6 @@ Constantes e ajuste contain centralizados em `frontend/src/lib/tela-gabinete.ts`
 
 ## Etapa 2
 `TelaGabinete3D` renderiza CanvasTexture em sRGB, sem tone mapping na mídia. A imagem inicial é desenhada localmente. Posição usa a mesma função de animação do gabinete; o chassi acompanha montada/explodida e o tutorial. Ao inspecionar outra peça a tela fica oculta, como o gabinete. Textura é descartada no cleanup; materiais/geometrias declarativos são geridos pelo React Three Fiber.
+
+## Etapa 3
+Controles em disclosure acessível na aba 3D, desligados por padrão. Hook de estado separado, preview, ativação e remoção; mensagens de status e erro. Não há requisição nesta etapa: os estados de carregamento/erro serão usados pelo carregador de uploads/links.

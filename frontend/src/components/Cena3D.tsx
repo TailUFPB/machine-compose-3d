@@ -10,7 +10,9 @@ import { type Cabo, type Caixa, DICAS, DIRECAO, type EstadoPasso, type Regiao, t
 import { progressoExplosao } from "@/lib/peca";
 import { CARENCIA_S, type Escolha, type Nivel, desceAuto, guardarEscolha, lerEscolha, nivelInicial, rotuloQualidade } from "@/lib/qualidade";
 import Peca3D from "./Peca3D";
-import TelaGabinete3D, { imagemInicial } from "./TelaGabinete3D";
+import TelaGabinete3D from "./TelaGabinete3D";
+import ControlesTelaGabinete from "./ControlesTelaGabinete";
+import { useTelaGabinete } from "./useTelaGabinete";
 
 const ESCALA = 1 / 100;   // mm -> unidades da cena
 const DURACAO_PASSO = 1.2; // s
@@ -312,7 +314,7 @@ interface Props {
 }
 
 export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = null, onDestaque, previa = null, escNoPainel = false, folga = null, fluxoLigado: fluxoProp, onFluxo }: Props) {
-  const imagemTela = useMemo(imagemInicial, []);
+  const tela = useTelaGabinete();
   const [fluxoLocal, setFluxoLocal] = useState(false);
   const fluxoOn = fluxoProp !== undefined ? fluxoProp : fluxoLocal;
   const setFluxo = (v: boolean) => { if (fluxoProp === undefined) setFluxoLocal(v); onFluxo?.(v); };
@@ -515,6 +517,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
         </div>
         {cena.conflitos.length > 0 && <span className="pill neg">{cena.conflitos.length} {cena.conflitos.length === 1 ? "conflito" : "conflitos"} em vermelho</span>}
       </div>
+      {gab && <ControlesTelaGabinete tela={tela} />}
       {deToque && <p className="dica-toque" data-testid="dica-toque">Dois dedos giram e aproximam a cena.</p>}
       {!tutorial && modeladas.length > 0 && (
         <>
@@ -576,7 +579,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
           ) : (
             <Peca key={c.chave} c={c} posicao={posicaoDe(c)} apagada={aberto && !abreGab} onHover={hoverDe(c)} onToque={tocarNome(c.chave, c.nome)} />
           ))}
-          {gab && <TelaGabinete3D tam={gab.tam} posicao={posicaoDe(gab)} imagem={imagemTela} visivel={!aberto || abreGab} />}
+          {gab && tela.imagem && <TelaGabinete3D tam={gab.tam} posicao={posicaoDe(gab)} imagem={tela.imagem} visivel={tela.ativa && (!aberto || abreGab)} />}
           {cabos.map((c) => <Cabo3D key={c.id} c={c} visivel={caboVisivel(c)} reduzido={reduzido} onHover={setHover} onToque={tocarNome(c.id, c.nome)} />)}
           {mostraRegioes && regioes.map((r) => <Regiao3D key={r.conflitoId} r={r} cor={negativa} etiqueta={() => etiquetas.current[r.conflitoId] ?? null} />)}
           {/* mexer com o mouse só marca Livre: mudar o pedido mudaria a chave do Foco e reiniciaria a animação (puxão) */}

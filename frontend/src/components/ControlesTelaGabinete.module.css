@@ -1,0 +1,10 @@
+.painel { margin: 1rem 0; border: 1px solid var(--border, #64748b); border-radius: .6rem; padding: .8rem; }
+.painel summary { cursor: pointer; font-weight: 600; }
+.conteudo { display: grid; gap: .7rem; padding-top: .8rem; min-width: 0; }
+.conteudo p, .conteudo figure { margin: 0; }
+.conteudo label { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.previa { display: block; width: min(100%, 320px); height: auto; border-radius: .4rem; }
+.conteudo input { max-width: 100%; min-width: 0; }
+.conteudo input[type="url"] { width: 100%; padding: .6rem; }
+.conteudo [role="alert"] { border-left: 3px solid #f87171; padding: .5rem; overflow-wrap: anywhere; }
