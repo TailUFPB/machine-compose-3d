@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { validarArquivo, validarDimensoes } from "./midia-tela";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buscarMidia, validarArquivo, validarConteudo, validarDimensoes, validarUrl } from "./midia-tela";
 
 describe("validação de mídia", () => {
   it("recusa formato executável, arquivo vazio e excesso de bytes", () => {
@@ -11,5 +11,30 @@ describe("validação de mídia", () => {
   it("limita dimensões independentemente do tamanho comprimido", () => {
     expect(() => validarDimensoes(2048, 2048)).not.toThrow();
     for (const [w, h] of [[0, 1], [1, 2049], [NaN, 1]]) expect(() => validarDimensoes(w, h)).toThrow(/pixels/);
+  });
+});
+
+describe("links e conteúdo", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("recusa protocolos ativos e credenciais", () => {
+    for (const url of ["javascript:alert(1)", "data:image/png;base64,a", "file:///tmp/a", "https://u:p@site.test/a", "relativo.gif"])
+      expect(() => validarUrl(url)).toThrow();
+    expect(validarUrl("https://site.test/a.gif")).toBe("https://site.test/a.gif");
+  });
+  it("recusa MIME forjado e aceita assinatura de GIF", async () => {
+    await expect(validarConteudo(new Blob(["<html>"], { type: "image/gif" }))).rejects.toThrow(/conteúdo/);
+    await expect(validarConteudo(new Blob(["GIF89a"], { type: "image/gif" }))).resolves.toBeUndefined();
+  });
+  it("trata HTTP, página HTML e bloqueio de rede", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("erro", { status: 404 })));
+    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/404/);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("html", { headers: { "content-type": "text/html" } })));
+    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/diretamente/);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/CORS/);
+  });
+  it("limita bytes mesmo sem Content-Length", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Uint8Array(8 * 1024 * 1024 + 1), { headers: { "content-type": "image/gif" } })));
+    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/8 MB/);
   });
 });

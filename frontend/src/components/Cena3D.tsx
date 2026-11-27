@@ -579,7 +579,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
           ) : (
             <Peca key={c.chave} c={c} posicao={posicaoDe(c)} apagada={aberto && !abreGab} onHover={hoverDe(c)} onToque={tocarNome(c.chave, c.nome)} />
           ))}
-          {gab && tela.imagem && <TelaGabinete3D tam={gab.tam} posicao={posicaoDe(gab)} imagem={tela.imagem} visivel={tela.ativa && (!aberto || abreGab)} />}
+          {gab && tela.imagem && <TelaGabinete3D tam={gab.tam} posicao={posicaoDe(gab)} imagem={tela.imagem} atualizar={tela.midia?.atualizar} pausada={tela.pausada} visivel={tela.ativa && (!aberto || abreGab)} />}
           {cabos.map((c) => <Cabo3D key={c.id} c={c} visivel={caboVisivel(c)} reduzido={reduzido} onHover={setHover} onToque={tocarNome(c.id, c.nome)} />)}
           {mostraRegioes && regioes.map((r) => <Regiao3D key={r.conflitoId} r={r} cor={negativa} etiqueta={() => etiquetas.current[r.conflitoId] ?? null} />)}
           {/* mexer com o mouse só marca Livre: mudar o pedido mudaria a chave do Foco e reiniciaria a animação (puxão) */}

@@ -13,3 +13,10 @@ Controles em disclosure acessível na aba 3D, desligados por padrão. Hook de es
 
 ## Etapa 4
 PNG/JPEG/WebP até 8 MB e 2048 × 2048 pixels. Decodificação real via createImageBitmap, ajuste contain em canvas 640 × 360. Bitmap sempre fechado; não há object URLs a revogar. Troca/remoção cancela a aplicação de resultados antigos e preserva a mídia anterior em caso de erro. Testes cobrem formatos, bytes e dimensões.
+
+## Etapa 5
+`gifuct-js` 2.1.2 (MIT) é a única nova dependência direta: decodifica quadros e permite composição correta de patches/disposal 2 e 3 e pausa real na textura, sem depender de ImageDecoder. GIF limitado a 32 Mi pixels decodificados e 145 quadros de saída; decodificação cede a execução entre lotes. Atualização usa o relógio do R3F; movimento reduzido inicia pausado.
+
+Links são baixados diretamente pelo navegador, sem credenciais e sem referrer: somente http/https, timeout 15 s, 8 MB inclusive com streaming sem Content-Length, MIME permitido e assinatura conferida antes de decodificar. CORS não é contornado por proxy: mensagem orienta upload. Mídia anterior é preservada quando o link falha.
+
+Infra local de validação: Python 3.11 em /tmp (o Python padrão era 3.9), API seed e Next dev. Não foi alterada a infraestrutura do projeto.

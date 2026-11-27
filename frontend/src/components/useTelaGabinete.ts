@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { imagemInicial } from "./TelaGabinete3D";
-import { carregarMidia, type MidiaTela } from "@/lib/midia-tela";
+import { buscarMidia, carregarMidia, type MidiaTela } from "@/lib/midia-tela";
 
 export function useTelaGabinete() {
   const inicial = useMemo(imagemInicial, []);
@@ -9,14 +9,16 @@ export function useTelaGabinete() {
   const [ativa, setAtiva] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [pausada, setPausada] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const pedido = useRef<AbortController | null>(null);
   useEffect(() => () => pedido.current?.abort(), []);
   const cancelar = () => { pedido.current?.abort(); pedido.current = null; setCarregando(false); };
-  const upload = async (blob: Blob) => {
+  const carregar = async (origem: Blob | string) => {
     cancelar();
     const p = new AbortController(); pedido.current = p;
     setCarregando(true); setErro("");
     try {
+      const blob = typeof origem === "string" ? await buscarMidia(origem, p.signal) : origem;
       const m = await carregarMidia(blob, p.signal);
       if (p.signal.aborted) return;
       setMidia(m); setAtiva(true);
@@ -24,7 +26,7 @@ export function useTelaGabinete() {
       if (!p.signal.aborted) setErro(e instanceof Error ? e.message : "Falha ao carregar a mídia.");
     } finally { if (!p.signal.aborted) setCarregando(false); }
   };
-  return { imagem: midia?.canvas ?? null, midia, ativa, setAtiva, carregando, erro, upload,
+  return { imagem: midia?.canvas ?? null, midia, ativa, setAtiva, carregando, erro, upload: carregar, carregarLink: carregar, pausada, setPausada,
     escolherInicial: () => { cancelar(); setMidia({ canvas: inicial, animada: false }); setAtiva(true); setErro(""); },
     remover: () => { cancelar(); setMidia(null); setAtiva(false); setErro(""); },
   };
