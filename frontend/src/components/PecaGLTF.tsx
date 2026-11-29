@@ -1,48 +1,36 @@
 "use client";
 // Carregador opcional de modelos GLTF/GLB (Draco local em /draco/) por PerfilVisual,
 // com normalização por Box3 para `specs.dimensoes` e fallback imediato para `Peca3D` ao carregar, falhar ou explodir.
-import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { Component, type MutableRefObject, type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { type MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Box3, Color, type Group, type Mesh, type MeshStandardMaterial } from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { alvoDimensoesMm, normalizarCaixaGLTF } from "../lib/gltf";
 import Peca3D, { type PecaRenderProps } from "./Peca3D";
 
-useGLTF.setDecoderPath("/draco/");
-
 const PULSO = new Color("#ff2a1a");
 
-interface BoundaryProps {
-  renderFallback: () => ReactNode;
-  children: ReactNode;
-}
-
-class GLTFErrorBoundary extends Component<BoundaryProps, { erro: boolean }> {
-  state = { erro: false };
-  static getDerivedStateFromError() {
-    return { erro: true };
-  }
-  componentDidCatch() {
-    // Fallback silencioso para o renderizador procedural Peca3D.
-  }
-  render() {
-    return this.state.erro ? this.props.renderFallback() : this.props.children;
-  }
+function criarLoader(): GLTFLoader {
+  const draco = new DRACOLoader();
+  draco.setDecoderPath("/draco/");
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+  return loader;
 }
 
 type Props = PecaRenderProps & { tutorial?: boolean };
 
 function ModeloGLTFInterno({
-  url, c, escala, aberto, oculta, reduzido, posicao, saida, onClick, onHover,
+  cenaBruta, c, escala, aberto, oculta, reduzido, posicao, saida, onClick, onHover,
   destacada = false, corDestaque = "#66c0f4", onToque, perfil: perfilProp, saidaRef,
-}: Props & { url: string; saidaRef: MutableRefObject<number> }) {
-  const gltf = useGLTF(url, "/draco/");
+}: Props & { cenaBruta: Group; saidaRef: MutableRefObject<number> }) {
   const perfil = perfilProp !== undefined ? perfilProp : c.perfil_visual;
   const destaque = useMemo(() => new Color(corDestaque), [corDestaque]);
   const alvoMm = alvoDimensoesMm(c);
 
   const { cena, scale, offset, materiais } = useMemo(() => {
-    const clone = gltf.scene.clone(true);
+    const clone = cenaBruta.clone(true);
     const mats: { mat: MeshStandardMaterial; emissive: Color; intensity: number }[] = [];
     clone.traverse((obj) => {
       if (!(obj as Mesh).isMesh) return;
@@ -66,7 +54,7 @@ function ModeloGLTFInterno({
       ? { scale: [1, 1, 1] as [number, number, number], offset: [0, 0, 0] as [number, number, number] }
       : normalizarCaixaGLTF([box.min.x, box.min.y, box.min.z], [box.max.x, box.max.y, box.max.z], alvoMm);
     return { cena: clone, scale: norm.scale, offset: norm.offset, materiais: mats };
-  }, [gltf.scene, c.tipo, alvoMm[0], alvoMm[1], alvoMm[2]]);
+  }, [cenaBruta, c.tipo, alvoMm[0], alvoMm[1], alvoMm[2]]);
 
   useEffect(() => () => {
     for (const { mat } of materiais) mat.dispose();
@@ -139,27 +127,30 @@ export default function PecaGLTF(props: Props) {
   const perfil = props.perfil !== undefined ? props.perfil : props.c.perfil_visual;
   const modeloGLTF = perfil?.modelo;
   const saidaCompartilhada = useRef(0);
+  const url = modeloGLTF?.url && modeloGLTF.revisado ? modeloGLTF.url : null;
   const podeUsarGLTF = Boolean(
-    modeloGLTF?.url &&
-    modeloGLTF.revisado &&
+    url &&
     !props.explodida &&
     !(props.nivelExplosao && props.nivelExplosao > 0) &&
     !props.tutorial,
   );
+  const [carregado, setCarregado] = useState<{ url: string; cena: Group } | null>(null);
 
-  if (!modeloGLTF?.url || !modeloGLTF.revisado) {
+  useEffect(() => {
+    if (!url || !podeUsarGLTF) return;
+    let ativo = true;
+    const loader = criarLoader();
+    loader.loadAsync(url).then((gltf) => {
+      if (ativo) setCarregado({ url, cena: gltf.scene });
+    }).catch(() => {
+      if (ativo) setCarregado(null);
+    });
+    return () => { ativo = false; };
+  }, [url, podeUsarGLTF]);
+
+  if (!podeUsarGLTF || !url || carregado?.url !== url) {
     return <Peca3D {...props} saidaRef={saidaCompartilhada} />;
   }
 
-  return (
-    <GLTFErrorBoundary key={modeloGLTF.url} renderFallback={() => <Peca3D {...props} saidaRef={saidaCompartilhada} />}>
-      {podeUsarGLTF ? (
-        <Suspense fallback={<Peca3D {...props} saidaRef={saidaCompartilhada} />}>
-          <ModeloGLTFInterno {...props} url={modeloGLTF.url} saidaRef={saidaCompartilhada} />
-        </Suspense>
-      ) : (
-        <Peca3D {...props} saidaRef={saidaCompartilhada} />
-      )}
-    </GLTFErrorBoundary>
-  );
+  return <ModeloGLTFInterno {...props} cenaBruta={carregado.cena} saidaRef={saidaCompartilhada} />;
 }

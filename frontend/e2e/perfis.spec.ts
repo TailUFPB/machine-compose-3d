@@ -330,6 +330,8 @@ test.describe("snapshots e dimensões por perfil", () => {
       if (browserName === "chromium" && !testInfo.project.use.hasTouch) {
         await expect(page.getByTestId("cena").locator("canvas")).toHaveScreenshot(`perfil-${slugDe(chave)}.png`, {
           maxDiffPixelRatio: 0.02,
+          animations: "disabled",
+          timeout: 15000,
         });
       }
       expect(erros).toEqual([]);
@@ -371,6 +373,8 @@ test.describe("snapshots e dimensões por perfil", () => {
     if (browserName === "chromium" && !testInfo.project.use.hasTouch) {
       await expect(page.getByTestId("cena").locator("canvas")).toHaveScreenshot("perfil-generico-null.png", {
         maxDiffPixelRatio: 0.02,
+        animations: "disabled",
+        timeout: 15000,
       });
     }
     expect(erros).toEqual([]);

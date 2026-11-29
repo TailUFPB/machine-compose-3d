@@ -122,11 +122,11 @@ test.describe("celular", () => {
     test.skip(browserName !== "chromium", "Requer CDP do Chromium");
     await abrirCena(page, await criarBuild(request));
     await page.waitForTimeout(1500);
-    await cena(page).locator("canvas").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, 0));
     const antes = await camera(page), rolagem = await page.evaluate(() => scrollY);
     const c = await canvas(page);   // coordenadas na janela: o gesto começa em cima do canvas
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(c.x + c.width / 2), y: Math.round(Math.min(c.y + c.height * 0.7, 800)), yDistance: -250, gestureSourceType: "touch", speed: 600 });
+    await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(c.x + c.width / 2), y: Math.round(Math.min(c.y + c.height * 0.7, 700)), yDistance: -250, gestureSourceType: "touch", speed: 600 });
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(rolagem + 50);
     expect(await camera(page)).toEqual(antes);

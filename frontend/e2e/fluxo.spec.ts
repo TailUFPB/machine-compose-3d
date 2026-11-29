@@ -43,8 +43,7 @@ test.describe("fluxo de ar na cena", () => {
   test("pacote de ventoinhas aparece na cena", async ({ page, request }) => {
     const id = await criarBuild(request, ["case-h5-flow"]);
     await abrirCena(page, id);
-    const antes = await cena(page).getAttribute("data-ventoinhas");
-    expect(antes).toBe("1:1");
+    await expect(cena(page)).toHaveAttribute("data-ventoinhas", "1:1");
     expect((await request.post(`${API}/builds/${id}/itens`, { data: { componente_id: "ext-fan-3pack" } })).ok()).toBeTruthy();
     await abrirCena(page, id);
     await expect(cena(page)).toHaveAttribute("data-ventoinhas", "3:2");

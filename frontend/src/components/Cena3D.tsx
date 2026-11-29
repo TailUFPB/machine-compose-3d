@@ -262,13 +262,20 @@ function Foco({ alvo, distancia, vez = 0, direcao }: { alvo: Vec3; distancia: nu
     if (tela.dataset.alvo !== alvoAgora) tela.dataset.alvo = alvoAgora;
     if (desde.current.chave !== chave) desde.current = { chave, t: clock.elapsedTime, fim: false };
     if (desde.current.fim) return;
-    const acabou = clock.elapsedTime - desde.current.t > 1.2;
+    const acabou = clock.elapsedTime - desde.current.t > 1.0;
     const k = acabou ? 1 : 1 - Math.exp(-dt * 5);   // no fim encaixa exato (a vista Livre volta à posição inicial)
     controls.target.lerp(new Vector3(...alvo), k);
     if (direcao) dir.set(...direcao).normalize().multiplyScalar(distancia);
     else dir.copy(camera.position).sub(controls.target).normalize().multiplyScalar(distancia);
     camera.position.lerp(dir.add(controls.target), k);
-    controls.update();
+    const c = controls as unknown as { enableDamping?: boolean; update: () => void };
+    if (acabou && c.enableDamping) {
+      c.enableDamping = false;
+      c.update();
+      c.enableDamping = true;
+    } else {
+      c.update();
+    }
     if (acabou) desde.current.fim = true;
   });
   return null;
