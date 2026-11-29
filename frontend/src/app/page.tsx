@@ -183,6 +183,15 @@ export default function Pagina() {
   const salvarJogos = async (objetivos: Objetivos) => {
     if (build) atualizar(await api.atualizar(build.id, { objetivos }));
   };
+  const limparTudo = async () => {
+    if (!confirm("Apagar todas as builds salvas e as preferências deste navegador? Não dá para desfazer.")) return;
+    try {
+      await api.limpar();
+      try { localStorage.clear(); } catch { /* sem armazenamento */ }
+      setBuilds([]); setBuild(null); setProposta(null); setCena(null); setErro(null);
+      navegar("nova");
+    } catch (e) { setErro(mensagem(e)); }
+  };
   const semBuild = carregado && !build;
   const vistaAtual = semBuild || criando ? "nova" : vista;
   // etapa feita: o que já dá para afirmar com os dados da build
@@ -214,6 +223,7 @@ export default function Pagina() {
                 {builds.map((b) => <option key={b.id} value={b.id}>{rotuloBuild(b)}</option>)}
               </select>
             )}
+            {builds.length > 0 && <button className="btn" disabled={criando} onClick={limparTudo}>Limpar dados</button>}
             <button className="btn" disabled={criando} onClick={() => navegar("nova")}>Nova build</button>
           </div>
         </div>
