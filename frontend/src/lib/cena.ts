@@ -121,12 +121,22 @@ export function montarCena(cena: Cena): Caixa[] {
 
   // Radiador do water cooler: a face encosta no painel da frente (bocais para cima) ou do topo (bocais para a traseira).
   const noTopo = cooler?.specs.radiador_posicao === "topo";
+  let folgaFrente = 0;
   if (cooler && aio) {
     const m = aioRadiadorModelo(cooler.specs, cooler.perfil_visual ?? undefined), rot: Vec3 = noTopo ? [Math.PI, 0, Math.PI / 2] : [Math.PI, 0, 0];
     const tam = girar(m.tam, rot).map(Math.abs) as Vec3, pos = sobre(gabM.ancoras[noTopo ? "radiador_topo" : "radiador_frente"], m, "face", rot);
     if (noTopo) {   // o topo é mais largo que o radiador: ele vai para o lado do vidro o que for preciso para livrar a placa-mãe e a memória
       const livre = Math.max(-Infinity, ...caixas.filter((c) => c.tipo !== "gabinete" && [0, 1].every((k) => Math.abs(c.pos[k] - pos[k]) < (c.tam[k] + tam[k]) / 2)).map((c) => c.pos[2] + c.tam[2] / 2));
       pos[2] = Math.max(pos[2], Math.min(livre + 8 + tam[2] / 2, L / 2 - 1.5 - tam[2] / 2));
+    } else {
+      const cob = gabM.partes.find((s) => s.id === "cobertura");
+      if (cob) {
+        const yCob = cob.pos[1] + cob.tam[1] / 2;
+        if (pos[1] - tam[1] / 2 < yCob + 4) {
+          if (yCob + 4 + tam[1] <= A / 2 - 28) pos[1] = yCob + 4 + tam[1] / 2;
+          else folgaFrente = tam[0] + 4;
+        }
+      }
     }
     add(cooler, pos, tam, m, { chave: `${cooler.id}:radiador`, rot });
   }
@@ -154,9 +164,9 @@ export function montarCena(cena: Cena): Caixa[] {
     const fans = cena.fluxo?.ventoinhas;
     const ocultar = [...(aio && !fans ? [noTopo ? "fan-topo" : "fan-frontal"] : []),
       ...gabM.partes.filter((s) => g && /^slot-\d$/.test(s.id) && Math.abs(s.pos[1] - g.pos[1]) < g.tam[1] / 2).map((s) => s.id)];
-    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, [], ocultar, fans, gabCaixa.perfil_visual ?? undefined);
+    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, [], ocultar, fans, gabCaixa.perfil_visual ?? undefined, folgaFrente);
     // os cabos definem onde a cobertura da fonte precisa de passa-cabo
-    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, montarCabos(caixas).flatMap((c) => (c.passagem ? [c.passagem] : [])), ocultar, fans, gabCaixa.perfil_visual ?? undefined);
+    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, montarCabos(caixas).flatMap((c) => (c.passagem ? [c.passagem] : [])), ocultar, fans, gabCaixa.perfil_visual ?? undefined, folgaFrente);
   }
   return caixas;
 }

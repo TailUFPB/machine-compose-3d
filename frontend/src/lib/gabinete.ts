@@ -56,7 +56,7 @@ export function fonteModelo(specs: Record<string, any>): Modelo {
  * `fans`: ventoinhas do fluxo de ar (backend/app/fluxo.py); com a lista, desenha as do gabinete e do pacote nas vagas
  * pedidas (as do radiador vêm com o radiador) em vez de preencher `fans_inclusos`.
  */
-export function gabineteModelo(specs: Record<string, any>, passagens: { x: number; z: number }[] = [], ocultar: string[] = [], fans?: Ventoinha[], perfil?: PerfilVisual | null): Modelo {
+export function gabineteModelo(specs: Record<string, any>, passagens: { x: number; z: number }[] = [], ocultar: string[] = [], fans?: Ventoinha[], perfil?: PerfilVisual | null, folgaFrente = 0): Modelo {
   const g = perfil?.geometria;
   const d = specs.dimensoes ?? { c: 450, a: 460, l: 230 };
   const [C, A, L]: Vec3 = [d.c, d.a, d.l];
@@ -177,8 +177,9 @@ export function gabineteModelo(specs: Record<string, any>, passagens: { x: numbe
   if (hGaiola > 0) [-1, 1].forEach((s) => add(`gaiola${s}`, "Gaiola de discos", "lo", [gx, yBase + t + hGaiola / 2, s * 53], [150, hGaiola, 1], [0, -30, 0], 5, fBaia));
 
   if (A >= 400) {
-    // cobertura da fonte, com um passa-cabo redondo onde cada cabo sobe
-    const cx = (FAN + 2) / 2, w = C - 2 * t - FAN - 2, p = L - 2 * t, R = 7;
+    // cobertura da fonte, com um passa-cabo redondo onde cada cabo sobe (e recuo se houver radiador frontal descendo até o fundo)
+    const recuo = Math.max(FAN + 2, folgaFrente + FILTRO);
+    const cx = recuo / 2, w = C - 2 * t - recuo, p = L - 2 * t, R = 7;
     const furos = passagens.filter((f) => Math.abs(f.x - cx) < w / 2 - R - 1 && Math.abs(f.z) < p / 2 - R - 1).map((f) => ({ ...f, r: R }));
     add("cobertura", "Cobertura da fonte", "lo", [cx, fonteTopo + 8, 0], [w, t, p], [0, 0, 0], 4, "estimado", { tipo: "placa", furos });
     if (g?.cobertura_perfurada)
