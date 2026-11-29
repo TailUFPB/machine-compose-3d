@@ -79,6 +79,7 @@ export default function Pagina() {
   const [cena, setCena] = useState<Cena | null>(null);
   const [proposta, setProposta] = useState<Proposta | null>(null);
   const [aberta, setAberta] = useState<string | null>(null);       // peça aberta, comum à cena e ao painel
+  const [painelAberto, setPainelAberto] = useState(false);          // janela flutuante "Peças da build" na aba 3D
   const [folgaAtiva, setFolgaAtiva] = useState<Folga["id"] | null>(null);   // régua ligada na cena
   const [fluxoLigado, setFluxoLigado] = useState(false);                         // setas e partículas do ar na cena
   const [destaque, setDestaque] = useState<string | null>(null);   // peça sob o mouse, na lista ou na cena
@@ -113,6 +114,7 @@ export default function Pagina() {
     if (build && vista === "3d") api.cena(build.id).then(setCena).catch(() => setCena(null));
   }, [vista, build?.id, assinatura]);
   useEffect(() => { setAberta(null); setDestaque(null); }, [build?.id]);
+  useEffect(() => { if (aberta) setPainelAberto(true); }, [aberta]);   // peça aberta na cena: o detalhe dela está no painel
   useEffect(() => { setProposta(null); }, [build?.id, build?.objetivos.jogos.join(), build?.objetivos.resolucao, build?.objetivos.fps_alvo]);
 
   const mensagem = (e: unknown) => (e instanceof ErroApi || e instanceof Error ? e.message : String(e));
@@ -271,28 +273,28 @@ export default function Pagina() {
         )}
         {build && vistaAtual === "compra" && <ResultadoPainel build={build} catalogo={catalogo} onBuild={atualizar} />}
         {build && vistaAtual === "3d" && (
-          <>
-            <div className="titulo">
-              <div>
-                <h1>Montagem 3D</h1>
-                <p className="sub">Peças em escala pela ficha técnica. O que conflita fica em vermelho; o modo passo a passo mostra a ordem de montagem.</p>
-              </div>
-            </div>
-            <section className="card cena-com-painel" aria-label="Cena 3D">
-              {cena ? (
-                <>
-                  <Cena3D key={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
-                    onDestaque={setDestaque} previa={previa && { para: previa.para }} escNoPainel={!!(previa || pedindo || folgaAtiva)} folga={folga}
-                    fluxoLigado={fluxoLigado} onFluxo={setFluxoLigado} />
-                  <PainelPeca build={build} catalogo={catalogo} cena={cena} aberta={aberta} onAberta={setAberta}
-                    destaque={destaque} onDestaque={setDestaque} onBuild={atualizar}
-                    previa={previa} pedindo={pedindo} erroPrevia={erroPrevia}
-                    onPrevia={pedirPrevia} onCancelarPrevia={cancelarPrevia} onAplicarTroca={aplicarTroca}
-                    folgaAtiva={folga ? folgaAtiva : null} onFolga={setFolgaAtiva} onFluxo={() => setFluxoLigado(true)} />
-                </>
-              ) : <span className="carregando" />}
-            </section>
-          </>
+          <section className="card" aria-label="Cena 3D">
+            {cena ? (
+              <Cena3D key={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
+                onDestaque={setDestaque} previa={previa && { para: previa.para }} escNoPainel={!!(previa || pedindo || folgaAtiva)} folga={folga}
+                fluxoLigado={fluxoLigado} onFluxo={setFluxoLigado} onAdesivo={() => setPainelAberto(false)}
+                sobre={painelAberto ? (
+                  <div className="janela-painel">
+                    <button className="btn pequeno fechar" aria-label="Fechar peças da build" onClick={() => { setPainelAberto(false); setAberta(null); }}>✕</button>
+                    <PainelPeca build={build} catalogo={catalogo} cena={cena} aberta={aberta} onAberta={setAberta}
+                      destaque={destaque} onDestaque={setDestaque} onBuild={atualizar}
+                      previa={previa} pedindo={pedindo} erroPrevia={erroPrevia}
+                      onPrevia={pedirPrevia} onCancelarPrevia={cancelarPrevia} onAplicarTroca={aplicarTroca}
+                      folgaAtiva={folga ? folgaAtiva : null} onFolga={setFolgaAtiva} onFluxo={() => setFluxoLigado(true)} />
+                  </div>
+                ) : <button className="btn abrir-painel" onClick={() => setPainelAberto(true)}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                    <path d="M5.5 4h8M5.5 8h8M5.5 12h8" /><circle cx="2.5" cy="4" r=".6" fill="currentColor" /><circle cx="2.5" cy="8" r=".6" fill="currentColor" /><circle cx="2.5" cy="12" r=".6" fill="currentColor" />
+                  </svg>
+                  Peças da build
+                </button>} />
+            ) : <span className="carregando" />}
+          </section>
         )}
         {fonteDados && (
           <p className="fonte-dados">

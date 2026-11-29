@@ -4,13 +4,13 @@
 // Subpeças que andam juntas na explosão e têm o mesmo tom viram uma malha só (lib/peca.ts: lotes), com um contorno;
 // o rótulo de cada subpeça sai da faixa de triângulos atingida.
 import { Edges, Line } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { BoxGeometry, type BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, EdgesGeometry, ExtrudeGeometry, type Group, Matrix4, MeshStandardMaterial, Path, Shape, TubeGeometry, Vector2, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { loteDaFace } from "../lib/adesivo";
 import type { Caixa, Vec3 } from "../lib/cena";
 import { type Forma, type Lote, type Modelo, type Sub, type Tom, lotes, progressoExplosao } from "../lib/peca";
-import { partesVisiveis } from "../lib/qualidade";
 
 const TINTA = "#0b131c", ZERO: Vec3 = [0, 0, 0];
 const PULSO = new Color("#ff2a1a");   // conflito: tem prioridade sobre o destaque
@@ -138,7 +138,6 @@ const rotulo = (s: Sub) => s.fonte === "estimado" ? `${s.nome} (estimado)` : s.f
 
 const semRaio = () => null;
 
-/** `contorno` falso no modo Leve (peça fechada): sem as linhas de tinta, que custam desenho e montagem. */
 /** `faz`: projeta sombra. O gabinete não projeta, porque as paredes apagariam o interior. */
 function Parte({ l, mat, spin, contorno, faz }: { l: Lote; mat: (t: Tom) => MeshStandardMaterial; spin: React.RefObject<Group[]>; contorno: boolean; faz: boolean }) {
   const s = l.subs[0], fan = s.forma.tipo === "fan";
@@ -163,21 +162,28 @@ interface Props {
   c: Caixa; modelo: Modelo; escala: number; aberto: boolean; oculta: boolean; reduzido: boolean;
   posicao: (t: number) => Vec3 | null;   // posição montada (tutorial incluso), em mm
   saida: number;                         // quanto a placa sai do gabinete em +Z quando aberta, em mm
-  onClick: () => void; onHover: (n: string | null) => void;
+  onClick: (e: ThreeEvent<MouseEvent>) => void;
+  /** Ponteiro andando sobre a peça (null ao sair): a cena usa para a prévia do adesivo. */
+  onMover?: (e: ThreeEvent<PointerEvent> | null) => void;
+  /** Desenhados no espaço local da peça (mm, já com a posição e a rotação dela): os adesivos do gabinete andam junto. */
+  children?: React.ReactNode;
+  /** Presos a um painel (normal da face, no espaço local): quando a peça explode, andam com o painel daquela face. */
+  presos?: { normal: Vec3; ponto: Vec3; no: React.ReactNode }[];
+  /** O clique atravessa esta peça (colando adesivo: quem recebe é o gabinete atrás dela). */
+  passaClique?: boolean;
+  onHover: (n: string | null) => void;
   onToque?: (nome: string) => void;   // toque (dedo): a cena decide se mostra o nome ou abre
   destacada?: boolean;   // hover sincronizado com o painel ou candidata da prévia
   corDestaque?: string;
   moveis?: (t: number) => string[] | undefined;   // prefixos de id das subpeças a que `encaixe` se aplica; ausente = todas
   encaixe?: number | ((t: number) => number);   // subpeças móveis (travas, alavanca, parafusos): 0 = fechadas (padrão), 1 = abertas
-  leve?: boolean;   // qualidade Leve: fechada, sem pinos/contatos/trilhas e sem contorno (o gabinete mantém o contorno)
 }
 
-export default function Peca3D({ c, modelo, escala, aberto, oculta, reduzido, posicao, saida, onClick, onHover, encaixe = 0, moveis, destacada = false, corDestaque = "#66c0f4", leve = false, onToque }: Props) {
+export default function Peca3D({ c, modelo, escala, aberto, oculta, reduzido, posicao, saida, onClick, onHover, encaixe = 0, moveis, destacada = false, corDestaque = "#66c0f4", onToque, onMover, children, presos = [], passaClique = false }: Props) {
   const destaque = useMemo(() => new Color(corDestaque), [corDestaque]);
   const maxOrdem = Math.max(...modelo.partes.map((p) => p.ordem));
-  const enxuta = leve && !aberto;   // só muda a malha quando entra ou sai do Leve fechado (em Alta, abrir não refaz nada)
-  const grupos = useMemo(() => lotes(partesVisiveis(modelo.partes, enxuta, false)), [modelo, enxuta]);
-  const contorno = !enxuta || c.tipo === "gabinete";
+  const grupos = useMemo(() => lotes(modelo.partes), [modelo]);
+  const doLote = (i: number) => presos.filter((p) => loteDaFace(grupos, p.normal, p.ponto) === i).map((p) => p.no);
   const mats = useMemo(() => {
     const m = {} as Record<Tom, MeshStandardMaterial>;
     for (const t of Object.keys(COR) as Tom[]) m[t] = new MeshStandardMaterial({ color: COR[t], flatShading: true, emissive: "#ff2a1a", emissiveIntensity: 0, ...ACABAMENTO[t] });
@@ -229,14 +235,18 @@ export default function Peca3D({ c, modelo, escala, aberto, oculta, reduzido, po
   return (
     <group ref={raiz} scale={escala} rotation={c.rot}
       onPointerDown={(e) => { deDedo.current = e.pointerType === "touch"; }}
-      onClick={(e) => { e.stopPropagation(); if (deDedo.current && onToque) onToque(nome(e)); else onClick(); }}
-      onPointerOver={passar} onPointerMove={aberto ? passar : undefined}   // numa malha fundida o rótulo muda sem trocar de objeto
-      onPointerOut={(e) => { if (e.pointerType !== "touch") onHover(null); }}>
+      onClick={(e) => { if (passaClique) return; e.stopPropagation(); if (deDedo.current && onToque) onToque(nome(e)); else onClick(e); }}
+      onPointerOver={passar} onPointerMove={aberto || onMover ? (e) => { if (aberto) passar(e); onMover?.(e); } : undefined}   // numa malha fundida o rótulo muda sem trocar de objeto
+      onPointerOut={(e) => { if (e.pointerType !== "touch") onHover(null); onMover?.(null); }}>
       {grupos.map((l, i) => (
         <group key={l.subs[0].id} ref={(o) => { partes.current[i] = o; }} position={l.pos}>
-          <Parte l={l} mat={mat} spin={spin} contorno={contorno} faz={c.tipo !== "gabinete"} />
+          <Parte l={l} mat={mat} spin={spin} contorno faz={c.tipo !== "gabinete"} />
+          {/* o grupo do lote fica em l.pos: volta à origem da peça para o preso usar as coordenadas dela */}
+          <group position={[-l.pos[0], -l.pos[1], -l.pos[2]]}>{doLote(i)}</group>
         </group>
       ))}
+      {doLote(-1)}
+      {children}
     </group>
   );
 }

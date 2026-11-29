@@ -28,10 +28,13 @@ export async function abrirCena(page: Page, id: string): Promise<string[]> {
   await page.getByRole("navigation", { name: "Etapas" }).getByRole("link", { name: "3D" }).click();
   await expect(page.getByTestId("cena").locator("canvas")).toBeVisible();
   await expect(page.locator("canvas[data-alvo]")).toBeVisible();   // a câmera já rodou ao menos um quadro
+  await page.getByRole("button", { name: "Peças da build" }).click();   // a lista fica numa janela flutuante, fechada de início
   return erros;
 }
 
-/** Fixa a qualidade da cena (chave do localStorage) antes de a página carregar. */
-export async function qualidade(page: Page, escolha: "auto" | "alta" | "leve"): Promise<void> {
-  await page.addInitScript((e) => { try { localStorage.setItem("cena-qualidade", e); } catch { /* sem armazenamento */ } }, escolha);
+/** Um botão só alterna as vistas (Livre → Frente → Lateral → Topo): clica até chegar na pedida. */
+export async function irParaVista(page: Page, v: "livre" | "frente" | "lateral" | "topo"): Promise<void> {
+  const botao = page.getByTestId("vista");
+  for (let i = 0; i < 4 && (await botao.getAttribute("data-vista")) !== v; i++) await botao.click();
+  await expect(botao).toHaveAttribute("data-vista", v);
 }
