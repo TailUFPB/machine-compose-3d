@@ -1,15 +1,17 @@
 "use client";
 // Cena 3D paramétrica (React Three Fiber): build montada, explodida ou passo a passo.
-// Conflito físico vira região vermelha com a medida do excesso; a peça em conflito pulsa.
-import { Edges, Line, OrbitControls } from "@react-three/drei";
+// Seleção de peça mostra o modelo montado por padrão; controle contextual permite explodir/recolher (0-100%).
+import { Edges, Environment, Lightformer, Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, type MutableRefObject, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
-import { CatmullRomCurve3, Color, type Group, type InstancedMesh, type Mesh, MeshLambertMaterial, type MeshStandardMaterial, Object3D, Quaternion, TOUCH, TubeGeometry, Vector3 } from "three";
+import { ACESFilmicToneMapping, Box3, CatmullRomCurve3, Color, type Group, type InstancedMesh, type Mesh, MeshLambertMaterial, type MeshStandardMaterial, Object3D, Quaternion, SRGBColorSpace, TOUCH, TubeGeometry, Vector3 } from "three";
 import type { Cena, Folga } from "@/lib/api";
 import { type Cabo, type Caixa, DICAS, DIRECAO, type EstadoPasso, type Regiao, type Regua, type SetaAr, type Vec3, VISTA_DA_FOLGA, type Vista, caminhosDoAr, descricaoCena, descricaoFluxo, envelope, reguaDe, estadoPasso, focoDaPrevia, montarCabos, montarCena, posicaoExplodida, regioesDeConflito, setasDoFluxo } from "@/lib/cena";
+import { urlSeguraHttps } from "@/lib/gltf";
 import { progressoExplosao } from "@/lib/peca";
 import { CARENCIA_S, type Escolha, type Nivel, desceAuto, guardarEscolha, lerEscolha, nivelInicial, rotuloQualidade } from "@/lib/qualidade";
 import Peca3D from "./Peca3D";
+import PecaGLTF from "./PecaGLTF";
 
 const ESCALA = 1 / 100;   // mm -> unidades da cena
 const DURACAO_PASSO = 1.2; // s
@@ -34,6 +36,14 @@ function Peca({ c, posicao, apagada, onHover, onToque }: { c: Caixa; posicao: (t
   const ref = useRef<Mesh>(null);
   const gab = c.tipo === "gabinete";
   const transparente = gab || apagada;
+  const nomeGrupo = c.chave === c.id ? `peca-${c.id}` : `peca-${c.chave}`;
+  const dadosGrupo = useMemo(() => ({
+    id: c.chave === c.id ? c.id : c.chave,
+    componentId: c.id,
+    tamMm: c.tam,
+    perfil: c.perfil_visual?.chave ?? null,
+  }), [c.chave, c.id, c.tam, c.perfil_visual?.chave]);
+
   useFrame(({ clock }) => {
     const m = ref.current;
     if (!m) return;
@@ -43,7 +53,7 @@ function Peca({ c, posicao, apagada, onHover, onToque }: { c: Caixa; posicao: (t
     if (c.conflito) (m.material as MeshStandardMaterial).emissiveIntensity = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 4);
   });
   return (
-    <mesh ref={ref} position={mm(c.pos)} rotation={rotDe(c)} {...toque}
+    <mesh ref={ref} name={nomeGrupo} userData={dadosGrupo} position={mm(c.pos)} rotation={rotDe(c)} {...toque}
       onPointerOver={(e) => { if (!gab && e.pointerType !== "touch") { e.stopPropagation(); onHover(c.nome); } }} onPointerOut={(e) => { if (e.pointerType !== "touch") onHover(null); }}>
       <boxGeometry args={mm(c.tam)} />
       <meshStandardMaterial key={String(transparente)}   // trocar `transparent` exige material novo
@@ -132,10 +142,6 @@ function Medidor({ onAmostra }: { onAmostra: (qps: number) => void }) {
   return null;
 }
 
-/** Leva o alvo da órbita (e a distância da câmera) até o foco por ~1,2 s depois de cada troca; depois solta. `vez` refaz o mesmo foco. */
-/** Leva o alvo da órbita (e a distância da câmera) até o foco por ~1,2 s depois de cada troca; depois solta. `vez` refaz o mesmo foco.
- *  Com `direcao` (vista pronta), a câmera também vai para `alvo + direcao × distancia` e encaixa exata no fim.
- *  Arrastar com o mouse interrompe a animação: a câmera nunca puxa de volta enquanto a pessoa gira. */
 const COR_AR = { entrada: "#4aa3ff", saida: "#ff9a3c" };
 const CIMA = new Vector3(0, 1, 0);
 
@@ -189,6 +195,50 @@ function RolaComUmDedo() {
   const alvo = useThree((s) => s.events.connected) as HTMLElement | undefined;
   const tela = useThree((s) => s.gl.domElement);
   useEffect(() => { for (const el of [alvo, tela]) if (el) el.style.touchAction = "pan-y"; }, [controls, alvo, tela]);
+  return null;
+}
+
+/** Contrato somente-leitura para inspeção dimensional das peças em mundo (mm) via window.__MC3D_INSPECT__(). */
+function InspetorCena({ esc }: { esc: number }) {
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    const win = window as unknown as { __MC3D_INSPECT__?: () => unknown };
+    win.__MC3D_INSPECT__ = () => {
+      scene.updateMatrixWorld(true);
+      const resultado: { id: string; name: string; perfil: string | null; tamMm: Vec3; sizeMm: Vec3 }[] = [];
+      const caixa = new Box3();
+      const v = new Vector3();
+      const tamanho = new Vector3();
+
+      scene.traverse((obj) => {
+        if (!obj.name.startsWith("peca-") || !obj.userData?.tamMm) return;
+        caixa.makeEmpty();
+        obj.traverse((filho) => {
+          const m = filho as Mesh & { isLine?: boolean; isLine2?: boolean; isLineSegments?: boolean; isLineSegments2?: boolean; isInstancedMesh?: boolean };
+          if (!m.isMesh || m.isLine || m.isLine2 || m.isLineSegments || m.isLineSegments2 || m.isInstancedMesh) return;
+          const pos = m.geometry?.attributes?.position;
+          if (!pos || pos.count === 0) return;
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+            caixa.expandByPoint(v);
+          }
+        });
+        if (caixa.isEmpty()) return;
+        caixa.getSize(tamanho);
+        resultado.push({
+          id: String(obj.userData.id ?? obj.name.slice(5)),
+          name: obj.name,
+          perfil: (obj.userData.perfil as string | null | undefined) ?? null,
+          tamMm: obj.userData.tamMm as Vec3,
+          sizeMm: [tamanho.x / esc, tamanho.y / esc, tamanho.z / esc],
+        });
+      });
+      return resultado;
+    };
+    return () => {
+      delete win.__MC3D_INSPECT__;
+    };
+  }, [scene, esc]);
   return null;
 }
 
@@ -259,12 +309,14 @@ function Regua3D({ r, estado, etiquetas }: { r: Regua; estado: Folga["estado"]; 
   );
 }
 
-/** De onde vêm os dados da peça aberta: campos com ficha do fabricante (link) e itens estimados. */
+/** De onde vêm os dados da peça aberta: campos com ficha do fabricante (link), itens estimados e atribuição de modelo GLTF. */
 function DadosPeca({ c }: { c: Caixa }) {
   const porUrl = new Map<string, string[]>();
   for (const [campo, url] of Object.entries(c.origem)) porUrl.set(url, [...(porUrl.get(url) ?? []), campo.replaceAll("_", " ")]);
   const sitio = (u: string) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.host : null; } catch { return null; } };
   const est = c.modelo?.estimados ?? [];
+  const gltf = c.perfil_visual?.modelo;
+  const hostGltf = urlSeguraHttps(gltf?.fonte_url);
   return (
     <p className="dados-peca" data-testid="dados-peca">
       <strong>Dados desta peça.</strong>{" "}
@@ -273,6 +325,14 @@ function DadosPeca({ c }: { c: Caixa }) {
       ))}
       {porUrl.size ? "Demais medidas: ficha do catálogo. " : "Medidas: ficha do catálogo. "}
       {est.length ? `Estimado: ${est.join(", ")}.` : "Nada estimado."}
+      {gltf && (
+        <>
+          {" "}Modelo 3D: licença {gltf.licenca}, autor {gltf.autor}
+          {hostGltf && (
+            <> (<a href={gltf.fonte_url} target="_blank" rel="noreferrer">fonte {hostGltf}</a>)</>
+          )}.
+        </>
+      )}
     </p>
   );
 }
@@ -324,6 +384,26 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
   const [abertaLocal, setAbertaLocal] = useState<string | null>(null);   // `chave` da peça aberta, sem controle de fora
   const aberta = abertaProp !== undefined ? abertaProp : abertaLocal;
   const setAberta = (chave: string | null) => { if (abertaProp === undefined) setAbertaLocal(chave); onAberta?.(chave); };
+  const [nivelExplosao, setNivelExplosao] = useState(0);   // 0..100: explosão da peça selecionada (montada = 0 por padrão)
+  useEffect(() => { setNivelExplosao(0); }, [aberta]);
+  const [ledLigado, setLedLigado] = useState(true);
+  const [legendaAberta, setLegendaAberta] = useState(false);
+  const [contextoPerdido, setContextoPerdido] = useState(false);
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const ponteiroInicio = useRef<{ x: number; y: number } | null>(null);
+  const arrastouCanvas = useRef(false);
+  useEffect(() => {
+    if (!canvasEl) return;
+    const aoPerder = (e: Event) => { e.preventDefault(); setContextoPerdido(true); };
+    const aoRestaurar = () => { setContextoPerdido(false); };
+    canvasEl.addEventListener("webglcontextlost", aoPerder);
+    canvasEl.addEventListener("webglcontextrestored", aoRestaurar);
+    return () => {
+      canvasEl.removeEventListener("webglcontextlost", aoPerder);
+      canvasEl.removeEventListener("webglcontextrestored", aoRestaurar);
+    };
+  }, [canvasEl]);
+
   const [focado, setFocado] = useState<{ id: string; vez: number } | null>(null);   // conflito para onde a câmera foi
   const [hover, setHover] = useState<string | null>(null);
   // Toque (dedo): o primeiro toque numa peça mostra o nome e acende; o segundo na mesma peça abre
@@ -438,10 +518,10 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
     const p = caixas.find((c) => c.tipo !== "gabinete" && conflito.itens.includes(c.id)) ?? caixas.find((c) => conflito.itens.includes(c.id));
     if (r) { foco = mm(r.centro); distancia = Math.max(DE_FORA, distanciaDe(Math.max(...r.tam))); }
     else if (p) { foco = mm(p.pos); distancia = Math.max(DE_FORA, distanciaDe(Math.max(...p.tam))); }
-  }  if (!alvo && !doPasso.length && !explodida && !(previa && f) && !(conflito && !tutorial) && pedido) {
+  }
+  if (!alvo && !doPasso.length && !explodida && !(previa && f) && !(conflito && !tutorial) && pedido) {
     direcao = pedido.vista === "livre" ? CAM_INICIAL.toArray() as Vec3 : DIRECAO[pedido.vista];   // vista pronta: gabinete inteiro
   }
-
 
   const aberto = alvo != null;
   const mostraRegioes = !tutorial && !explodida && !aberto;   // as regiões valem para a build montada
@@ -465,72 +545,100 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
   }, [previa?.para]);
 
   if (!caixas.length) return <p className="vazio-bloco">Adicione peças para ver a montagem em 3D.</p>;
-  const rotulo = (c: Caixa) => {
-    const iguais = modeladas.filter((x) => x.tipo === c.tipo);
-    const r = ROTULO[c.tipo] ?? c.nome;
-    return iguais.length < 2 ? r : new Set(iguais.map((x) => x.nome)).size === iguais.length ? c.nome : `${r} ${iguais.indexOf(c) + 1}`;
-  };
   const irAoConflito = (id: string) => { setTutorial(false); setExplodida(false); setAberta(null); setFocado({ id, vez: (focado?.vez ?? 0) + 1 }); };
   return (
     <div>
       <div className="card-topo">
         <div className="acoes">
-          <button className="btn" data-testid="tutorial" aria-pressed={tutorial}
-            onClick={() => { setTutorial(!tutorial); setPasso(0); setAberta(null); setExplodida(false); setFocado(null); }}>
-            Passo a passo
-          </button>
-          {!tutorial && (
-            <button className="btn" data-testid="explodir" aria-pressed={explodida} onClick={() => { setExplodida(!explodida); setAberta(null); setFocado(null); }}>
-              Explodir build
+          <div className="vistas" role="group" aria-label="Modo">
+            <button type="button" className="btn pequeno" data-testid="modo-montada" aria-pressed={!tutorial && !explodida}
+              onClick={() => { setTutorial(false); setExplodida(false); setAberta(null); setFocado(null); }}>
+              Montada
             </button>
-          )}
-          {!tutorial && cena.fluxo && (
-            <button className="btn" data-testid="fluxo-ar" aria-pressed={fluxoOn} onClick={() => { const v = !fluxoOn; if (v) { setExplodida(false); setAberta(null); } setFluxo(v); }}>
-              Fluxo de ar
+            {!tutorial && (
+              <button type="button" className="btn pequeno" data-testid="modo-explodida" aria-pressed={explodida}
+                onClick={() => { setTutorial(false); setExplodida(!explodida); setAberta(null); setFocado(null); }}>
+                Explodir build
+              </button>
+            )}
+            <button type="button" className="btn pequeno" data-testid="modo-passo" aria-pressed={tutorial}
+              onClick={() => { setTutorial(!tutorial); setPasso(0); setAberta(null); setExplodida(false); setFocado(null); }}>
+              Passo a passo
             </button>
-          )}
+            {!tutorial && cena.fluxo && (
+              <button type="button" className="btn pequeno" data-testid="modo-fluxo" aria-pressed={fluxoOn}
+                onClick={() => { const v = !fluxoOn; if (v) { setExplodida(false); setAberta(null); } setFluxo(v); }}>
+                Fluxo de ar
+              </button>
+            )}
+          </div>
           {!tutorial && (
             <div className="vistas" role="group" aria-label="Vista">
               <span aria-hidden>Vista</span>
               {(["livre", "frente", "lateral", "topo"] as const).map((v) => (
-                <button key={v} className="btn pequeno" data-testid={`vista-${v}`} aria-pressed={vista === v} onClick={() => pedirVista(v)}>{NOME_VISTA[v]}</button>
+                <button key={v} type="button" className="btn pequeno" data-testid={`vista-${v}`} aria-pressed={vista === v} onClick={() => pedirVista(v)}>{NOME_VISTA[v]}</button>
               ))}
             </div>
           )}
           {tutorial && (
-            <>
-              <button className="btn" data-testid="anterior" onClick={() => setPasso(Math.max(0, passo - 1))} disabled={passo === 0}>Anterior</button>
-              <button className="btn" data-testid="proximo" onClick={() => setPasso(Math.min(total - 1, passo + 1))} disabled={passo >= total - 1}>Próximo</button>
-            </>
+            <div className="vistas" role="group" aria-label="Passos">
+              <button type="button" className="btn pequeno" data-testid="anterior" onClick={() => setPasso(Math.max(0, passo - 1))} disabled={passo === 0}>Anterior</button>
+              <button type="button" className="btn pequeno" data-testid="proximo" onClick={() => setPasso(Math.min(total - 1, passo + 1))} disabled={passo >= total - 1}>Próximo</button>
+            </div>
           )}
           <div className="vistas" role="group" aria-label="Qualidade">
             <span aria-hidden>Qualidade</span>
             {(["auto", "alta", "leve"] as const).map((q) => (
-              <button key={q} className="btn pequeno" data-testid={`qualidade-${q}`} aria-pressed={escolha === q} onClick={() => escolher(q)}>{NOME_QUALIDADE[q]}</button>
+              <button key={q} type="button" className="btn pequeno" data-testid={`qualidade-${q}`} aria-pressed={escolha === q} onClick={() => escolher(q)}>{NOME_QUALIDADE[q]}</button>
             ))}
             {escolha === "auto" && <span className="num">{rotuloQualidade(escolha, nivel)}</span>}
+          </div>
+          <div className="vistas" role="group" aria-label="Opções visuais">
+            <button type="button" className="btn pequeno" data-testid="toggle-led" aria-pressed={ledLigado} onClick={() => setLedLigado((v) => !v)}>
+              LED
+            </button>
+            <button type="button" className="btn pequeno" data-testid="toggle-legenda" aria-pressed={legendaAberta} onClick={() => setLegendaAberta((v) => !v)}>
+              Legenda
+            </button>
           </div>
         </div>
         {cena.conflitos.length > 0 && <span className="pill neg">{cena.conflitos.length} {cena.conflitos.length === 1 ? "conflito" : "conflitos"} em vermelho</span>}
       </div>
       {deToque && <p className="dica-toque" data-testid="dica-toque">Dois dedos giram e aproximam a cena.</p>}
-      {!tutorial && modeladas.length > 0 && (
-        <>
-          <div className="cena-pecas" role="group" aria-label="Abrir peça em vista explodida">
-            <span aria-hidden>Abrir peça</span>
-            {modeladas.map((c) => (
-              <button key={c.chave} className="btn pequeno" data-testid={`abrir-${c.chave}`} aria-pressed={alvo === c} title={c.nome}
-                onClick={() => setAberta(alvo === c ? null : c.chave)}>
-                {rotulo(c)}
-              </button>
-            ))}
-          </div>
-          <p className="passo" data-testid="dica">
-            {alvo ? `Vista explodida: ${alvo.nome}. Passe o mouse nas subpeças; Esc ou clique fora para fechar.`
-              : explodida ? "Build explodida: cada peça saiu na direção em que é instalada. Clique numa peça para abrir só ela; Esc volta à montada."
-              : "Clique numa peça, ou use os botões acima, para abrir a vista explodida dela."}
-          </p>
-        </>
+      {!tutorial && alvo && (
+        <div className="barra-peca" role="group" aria-label={`Controles de ${alvo.nome}`}>
+          <button
+            type="button"
+            className="btn pequeno"
+            data-testid="btn-explodir-peca"
+            aria-pressed={nivelExplosao > 0}
+            onClick={() => setNivelExplosao((n) => (n > 0 ? 0 : 100))}
+          >
+            {nivelExplosao > 0 ? "Recolher" : "Explodir"}
+          </button>
+          <label className="controle-slider">
+            <span>Explosão</span>
+            <input
+              type="range"
+              className="slider-explosao"
+              data-testid="slider-explosao-peca"
+              aria-label="Nível de explosão da peça"
+              min={0}
+              max={100}
+              step={1}
+              value={nivelExplosao}
+              onChange={(e) => setNivelExplosao(Number(e.target.value))}
+            />
+            <span className="num">{nivelExplosao}%</span>
+          </label>
+        </div>
+      )}
+      {!tutorial && (
+        <p className="passo" data-testid="dica">
+          {alvo ? `Peça selecionada: ${alvo.nome}. Use Explodir ou o controle deslizante para abrir as camadas; Esc fecha.`
+            : explodida ? "Build explodida: cada peça saiu na direção em que é instalada. Clique numa peça para inspecioná-la; Esc volta à montada."
+            : "Clique numa peça da cena ou da lista ao lado para inspecioná-la."}
+        </p>
       )}
       {tutorial && total > 0 && (
         <p className="passo" data-testid="passo-texto" aria-live="polite"><strong>Passo {passo + 1} de {total}.</strong> {cena.passos[passo]?.texto}</p>
@@ -549,28 +657,68 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
         {mostraRegioes && regioes.map((r) => medida(r) && (
           <span key={r.conflitoId} ref={(el) => { etiquetas.current[r.conflitoId] = el; }} className="medida" data-testid="medida-cena">{medida(r)}</span>
         ))}
-        <SemWebGL><Canvas shadows={leve ? false : "percentage"} dpr={leve ? 1 : [1, 2]} camera={{ position: CAM_INICIAL.toArray(), fov: 45 }} onPointerDown={(e) => { ultimoDedo.current = e.pointerType === "touch"; }}
-          onPointerMissed={() => { limparToque(); if (!(previa && ultimoDedo.current)) setAberta(null); }}   // na prévia, o dedo no vazio só apaga o nome
+        {contextoPerdido && (
+          <div className="aviso-webgl-contexto" role="alert" data-testid="aviso-webgl-contexto">
+            Contexto 3D interrompido pelo navegador. Aguardando restauração automática da placa gráfica…
+          </div>
+        )}
+        <SemWebGL><Canvas shadows={leve ? false : "percentage"} dpr={leve ? 1 : [1, 2]}
+          gl={{ antialias: !leve, powerPreference: "high-performance", toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+          camera={{ position: CAM_INICIAL.toArray(), fov: 45 }}
+          onPointerDown={(e) => { ultimoDedo.current = e.pointerType === "touch"; ponteiroInicio.current = { x: e.clientX, y: e.clientY }; arrastouCanvas.current = false; }}
+          onPointerMove={(e) => {
+            if (!ponteiroInicio.current) return;
+            if (Math.hypot(e.clientX - ponteiroInicio.current.x, e.clientY - ponteiroInicio.current.y) > 4) arrastouCanvas.current = true;
+          }}
+          onPointerUp={() => { ponteiroInicio.current = null; }}
+          onPointerMissed={() => {
+            limparToque();
+            if (arrastouCanvas.current) { arrastouCanvas.current = false; return; }
+            if (!(previa && ultimoDedo.current)) setAberta(null);
+          }}   // na prévia, o dedo no vazio só apaga o nome; arraste de órbita não fecha a peça aberta
           onCreated={({ gl }) => {   // a descrição textual fica ligada ao próprio canvas
+            gl.toneMapping = ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.05;
+            gl.outputColorSpace = SRGBColorSpace;
             gl.domElement.setAttribute("role", "img");
             gl.domElement.setAttribute("aria-label", "Montagem 3D da build");
             gl.domElement.setAttribute("aria-describedby", idDescricao);
+            setCanvasEl(gl.domElement);
           }}>
-          <hemisphereLight args={["#dbe8ff", "#2a2f3a", 0.8]} />   {/* céu frio em cima, chão escuro embaixo: dá volume às faces */}
-          <directionalLight position={[5, 8, 5]} intensity={1.1} castShadow={!leve} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005}
+          <hemisphereLight args={["#dbe8ff", "#2a2f3a", 0.75]} />   {/* céu frio em cima, chão escuro embaixo: dá volume às faces */}
+          <directionalLight position={[5, 8, 5]} intensity={1.15} castShadow={!leve} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005}
             shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-camera-near={1} shadow-camera-far={25} />
+          {!leve && (
+            <Environment resolution={128} frames={1}>
+              <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[4, 6, 4]} rotation={[-Math.PI / 4, Math.PI / 4, 0]} scale={[6, 4, 1]} />
+              <Lightformer form="rect" intensity={1.1} color="#c8dcff" position={[-6, 3, -3]} rotation={[0, Math.PI / 2, 0]} scale={[5, 4, 1]} />
+              <Lightformer form="ring" intensity={0.9} color="#e2ecff" position={[0, 7, -5]} rotation={[Math.PI / 2, 0, 0]} scale={[5, 5, 1]} />
+            </Environment>
+          )}
           {gab && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, (-gab.tam[1] / 2 - 2) * ESCALA, 0]} receiveShadow raycast={semRaio}>
             <planeGeometry args={[40, 40]} /><shadowMaterial opacity={0.35} />
           </mesh>}   {/* chão invisível: só recebe a sombra do gabinete */}
           <directionalLight position={[-6, 3, -4]} intensity={0.45} />   {/* contraluz fraco: separa a silhueta do fundo */}
           {caixas.map((c) => c.modelo ? (
-            <Peca3D key={c.chave} c={c} modelo={c.modelo} escala={ESCALA} aberto={alvo === c} oculta={aberto && alvo !== c && !abreGab}
-              reduzido={reduzido} saida={saidaDe(c)} posicao={posicaoDe(c)}
-              encaixe={tutorial ? (t) => estadoEm(t).pecas[c.chave]?.encaixe ?? 0 : 0}
-              moveis={tutorial ? (t) => estadoEm(t).pecas[c.chave]?.moveis : undefined}
-              onClick={() => !tutorial && setAberta(alvo === c ? null : c.chave)} onHover={hoverDe(c)}
-              destacada={c.tipo !== "gabinete" && (destaque === c.id || previa?.para === c.id || toque?.chave === c.chave)} corDestaque={destaqueCor} leve={leve}
-              onToque={tocar(c)} />
+            c.perfil_visual?.modelo?.url && c.perfil_visual.modelo.revisado ? (
+              <PecaGLTF key={c.chave} c={c} modelo={c.modelo} escala={ESCALA} aberto={alvo === c} oculta={aberto && alvo !== c && !abreGab}
+                reduzido={reduzido} saida={saidaDe(c)} posicao={posicaoDe(c)}
+                encaixe={tutorial ? (t) => estadoEm(t).pecas[c.chave]?.encaixe ?? 0 : 0}
+                moveis={tutorial ? (t) => estadoEm(t).pecas[c.chave]?.moveis : undefined}
+                onClick={() => !tutorial && setAberta(c.chave)} onHover={hoverDe(c)}
+                destacada={c.tipo !== "gabinete" && (destaque === c.id || previa?.para === c.id || toque?.chave === c.chave)} corDestaque={destaqueCor} leve={leve}
+                onToque={tocar(c)} perfil={c.perfil_visual} explodida={explodida}
+                nivelExplosao={alvo === c ? nivelExplosao / 100 : 0} ledLigado={ledLigado} tutorial={tutorial} />
+            ) : (
+              <Peca3D key={c.chave} c={c} modelo={c.modelo} escala={ESCALA} aberto={alvo === c} oculta={aberto && alvo !== c && !abreGab}
+                reduzido={reduzido} saida={saidaDe(c)} posicao={posicaoDe(c)}
+                encaixe={tutorial ? (t) => estadoEm(t).pecas[c.chave]?.encaixe ?? 0 : 0}
+                moveis={tutorial ? (t) => estadoEm(t).pecas[c.chave]?.moveis : undefined}
+                onClick={() => !tutorial && setAberta(c.chave)} onHover={hoverDe(c)}
+                destacada={c.tipo !== "gabinete" && (destaque === c.id || previa?.para === c.id || toque?.chave === c.chave)} corDestaque={destaqueCor} leve={leve}
+                onToque={tocar(c)} perfil={c.perfil_visual} explodida={explodida}
+                nivelExplosao={alvo === c ? nivelExplosao / 100 : 0} ledLigado={ledLigado} />
+            )
           ) : (
             <Peca key={c.chave} c={c} posicao={posicaoDe(c)} apagada={aberto && !abreGab} onHover={hoverDe(c)} onToque={tocarNome(c.chave, c.nome)} />
           ))}
@@ -578,8 +726,10 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
           {mostraRegioes && regioes.map((r) => <Regiao3D key={r.conflitoId} r={r} cor={negativa} etiqueta={() => etiquetas.current[r.conflitoId] ?? null} />)}
           {/* mexer com o mouse só marca Livre: mudar o pedido mudaria a chave do Foco e reiniciaria a animação (puxão) */}
           {escolha === "auto" && !leve && <Medidor onAmostra={amostrar} />}
-          <OrbitControls makeDefault onStart={() => setVista("livre")} touches={{ ONE: undefined, TWO: TOUCH.DOLLY_ROTATE }} />
+          <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={1.8} maxDistance={16} maxPolarAngle={Math.PI * 0.52}
+            onStart={() => setVista("livre")} touches={{ ONE: undefined, TWO: TOUCH.DOLLY_ROTATE }} />
           <RolaComUmDedo />
+          <InspetorCena esc={ESCALA} />
           <Foco alvo={foco} distancia={distancia} vez={`${focado?.vez ?? 0}:${direcao ? pedido?.vez ?? 0 : 0}`} direcao={direcao} />
           {regua && folga && <Regua3D r={regua} estado={folga.estado} etiquetas={etiquetasRegua} />}
           {setas.map((s, i) => <SetaVentoinha key={i} s={s} />)}
@@ -594,18 +744,20 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
       )}
       <p id={idDescricao} className="sr" data-testid="descricao-cena">{descricao}</p>
       {alvo && <DadosPeca c={alvo} />}
-      <ul className="legenda" aria-label="Legenda">
-        {caixas.filter((c, i) => c.tipo !== "gabinete" && caixas.findIndex((x) => x.id === c.id) === i).map((c) => (
-          <li key={c.id}><i style={{ background: c.conflito ? NEGATIVA : c.cor }} />{c.nome}</li>
-        ))}
-      </ul>
+      {legendaAberta && (
+        <ul className="legenda" aria-label="Legenda">
+          {caixas.filter((c, i) => c.tipo !== "gabinete" && caixas.findIndex((x) => x.id === c.id) === i).map((c) => (
+            <li key={c.id}><i style={{ background: c.conflito ? NEGATIVA : (c.perfil_visual?.paleta?.lo ?? c.cor) }} />{c.nome}</li>
+          ))}
+        </ul>
+      )}
       {cena.conflitos.length > 0 && (
         <ul className="conflitos" aria-label="Conflitos">
           {cena.conflitos.map((c) => {
             const m = medida(regioes.find((r) => r.conflitoId === c.id));
             return (
               <li key={c.id}>
-                <button className="conflito" data-testid="conflito" aria-current={focado?.id === c.id ? "true" : undefined}
+                <button type="button" className="conflito" data-testid={`chip-conflito-${c.id}`} aria-current={focado?.id === c.id ? "true" : undefined}
                   title="Levar a câmera até o conflito" onClick={() => irAoConflito(c.id)}>
                   <span className="pill neg">Conflito</span>
                   <span>{c.descricao}</span>

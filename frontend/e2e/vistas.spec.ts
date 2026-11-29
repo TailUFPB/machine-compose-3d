@@ -1,6 +1,6 @@
 // Vistas prontas da câmera e régua de folga (docs/superpowers/specs/2026-11-14-vistas-folgas-design.md).
 import { type Page, expect, test } from "@playwright/test";
-import { abrirCena, criarBuild } from "./apoio";
+import { API, abrirCena, criarBuild } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const camera = (page: Page) => page.locator("canvas[data-camera]").getAttribute("data-camera");
@@ -74,7 +74,7 @@ test.describe("folgas no painel", () => {
 
   test("folga que não cabe aparece com o excesso", async ({ page, request }) => {
     const id = await criarBuild(request, ["case-nr200p"]);
-    await request.post(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/builds/${id}/trocar`, { data: { de: GPU, para: "rtx-4080s" } });
+    await request.post(`${API}/builds/${id}/trocar`, { data: { de: GPU, para: "rtx-4080s" } });
     await abrirCena(page, id);
     await expect(folga(page, "gpu")).toContainText("passa 10 mm");
     await expect(folga(page, "gpu")).toHaveClass(/nao_cabe/);
@@ -119,7 +119,7 @@ test.describe("vistas: casos da revisão final", () => {
 
   test("depois de clicar num conflito, a vista Topo ainda move a câmera", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request, ["case-nr200p"]));
-    await page.getByTestId("conflito").first().click();
+    await page.locator('[data-testid^="chip-conflito-"]').first().click();
     await parada(page);
     await page.getByTestId("vista-topo").click();
     await parada(page);

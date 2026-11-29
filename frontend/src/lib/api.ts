@@ -1,4 +1,5 @@
 // Cliente da API FastAPI. Tipos espelham backend/app/modelos.py.
+import type { PerfilVisual } from "./peca";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -24,7 +25,7 @@ export interface Build {
 export interface Preco { min: number | null; med: number | null; max: number | null; qtd_lojas: number; confianca: string | null }
 export interface Componente {
   id: string; tipo: Tipo; marca: string; modelo: string; nome: string; specs: Record<string, any>; fonte: string;
-  compativel: boolean; motivo: string | null; preco: Preco;
+  compativel: boolean; motivo: string | null; preco: Preco; perfil_visual?: string | null;
 }
 export interface Proposta { itens: BuildItem[]; achados: Achado[]; tentativas: number; convergiu: boolean; avisos: string[]; custo_estimado: number | null; custo_minimo: number | null }
 export interface Estimativa {
@@ -62,9 +63,23 @@ export function ehOfertaUnica(qtdLojas?: number | null): boolean {
   return qtdLojas === 1;
 }
 export interface Importacao { itens: BuildItem[]; nao_reconhecidas: string[]; avisos: string[] }
+export interface PecaCena {
+  id: string;
+  tipo: Tipo;
+  nome: string;
+  specs: Record<string, any>;
+  origem?: Record<string, string>;
+  perfil_visual?: PerfilVisual | null;
+}
+
+export interface PerfisVisuaisResposta {
+  arquiteturas: Record<string, PerfilVisual>;
+  perfis: Record<string, PerfilVisual>;
+}
+
 export interface Cena {
   /** `origem`: URL da ficha para os campos de `specs` que vieram de extração (campo → URL). */
-  pecas: { id: string; tipo: Tipo; nome: string; specs: Record<string, any>; origem?: Record<string, string> }[];
+  pecas: PecaCena[];
   conflitos: { id: string; itens: string[]; descricao: string; severidade: Severidade }[];
   passos: { tipo: Tipo; texto: string }[];
   folgas?: Folga[];
@@ -134,6 +149,7 @@ export const api = {
     req<{ a: Estimativa[]; b: Estimativa[]; custo_a: number; custo_b: number }>(`/comparar?a=${a}&b=${b}&resolucao=${resolucao}`),
   resultado: (id: string) => req<Resultado>(`/builds/${id}/resultado`),
   cena: (id: string) => req<Cena>(`/builds/${id}/cena`),
+  perfisVisuais: () => req<PerfisVisuaisResposta>("/perfis-visuais"),
   trocar: (id: string, de: string, para: string) => post<Build>(`/builds/${id}/trocar`, { de, para }),
   previa: (id: string, de: string, para: string) => post<CenaPrevia>(`/builds/${id}/cena/previa`, { de, para }),
   async exportar(id: string, override = false, confirmacao = ""): Promise<Blob> {

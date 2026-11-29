@@ -20,6 +20,7 @@ class Componente(BaseModel):
     specs: dict[str, Any]
     specs_origem: dict[str, dict[str, str]] = Field(default_factory=dict)   # campo -> {url, coletado_em} (ficha extraída)
     fonte: str
+    perfil_visual: str | None = None
 
     @property
     def nome(self) -> str:

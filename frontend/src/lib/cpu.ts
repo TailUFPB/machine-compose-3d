@@ -1,6 +1,6 @@
 // CPU e cooler a ar procedurais. Referencial local dos dois: x, y = planta sobre o soquete, z = para fora da placa-mãe.
 import type { Vec3 } from "./cena";
-import { type Modelo, type Sub, montador } from "./peca";
+import { type Modelo, type PerfilVisual, type Sub, montador } from "./peca";
 
 // Encapsulamento por soquete (mm): AM4 é PGA (pinos na CPU), os outros são LGA (contatos planos).
 const ENCAPSULAMENTO: Record<string, { w: number; h: number; pinos: number }> = {
@@ -30,7 +30,8 @@ export function cpuModelo(specs: Record<string, any>): Modelo {
 }
 
 /** Cooler a ar em torre: base, suporte, heatpipes, pilha de aletas, tampa e fan soprando para a traseira (+x). */
-export function coolerModelo(specs: Record<string, any>): Modelo {
+export function coolerModelo(specs: Record<string, any>, perfil?: PerfilVisual | null): Modelo {
+  const g = perfil?.geometria;
   const h: number = specs.altura_mm ?? 155;
   const fanMm: number = specs.fan_mm ?? (h < 140 ? 92 : 120);
   const nFans: number = specs.fans ?? 1;
@@ -49,16 +50,33 @@ export function coolerModelo(specs: Record<string, any>): Modelo {
   const zPilha = z0 + Math.max(32, h - fanMm - 3), altPilha = h / 2 - 3 - zPilha;
   const passo = 2.5, n = Math.floor(altPilha / passo);
   add("aletas", "Pilha de aletas", "metal", [0, 0, zPilha + (n * passo) / 2], [PILHA, largura, n * passo], [0, 0, 0], 2, "estimado", { tipo: "aletas", n, passo, esp: 0.5, eixo: "z" });
+  const maxD = (nPipes - 1) / 2, maxY = largura / 2 - 3;
+  const passoPipe = maxD > 0 ? Math.max(0, Math.min(9, (maxY - 22) / maxD)) : 0;
   for (let i = 0; i < nPipes; i++) {
-    const y = (i - (nPipes - 1) / 2) * 9 + Math.sign(i - (nPipes - 1) / 2) * 22;   // fora da base e do suporte
+    const d = i - maxD;
+    const y = d * passoPipe + Math.sign(d) * 22;   // fora da base e do suporte, dentro da largura do cooler
     add(`heatpipe-${i}`, "Heatpipe", "cobre", [(i % 2 ? 1 : -1) * 9, y, z0 + 4 + (zPilha + n * passo - z0 - 4) / 2], [6, 6, zPilha + n * passo - z0 - 4], [0, 0, 0], 2, specs.heatpipes == null ? "estimado" : "ficha", { tipo: "cilindro", raio: 3, eixo: "z" });
   }
-  add("tampa", "Tampa superior", "lo", [0, 0, h / 2 - 1.5], [PILHA, largura, 3], [0, 0, 32], 0);
+  if (g?.tampa_estilo === "torre-dupla") {
+    [-1, 1].forEach((s, i) => add(`tampa-${i}`, `Tampa superior ${i + 1}`, "lo", [s * (PILHA / 4 + 1), 0, h / 2 - 1.5], [PILHA / 2 - 2, largura, 3], [0, 0, 32], 0, "ficha"));
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sy], i) =>
+      add(`heatpipe-ponta-${i}`, "Ponta do heatpipe", "metal", [sx * (PILHA / 4 + 1), sy * largura * 0.25, h / 2 + 0.15], [4, 4, 0.3], [0, 0, 32], 0, "ficha", { tipo: "cilindro", raio: 2, eixo: "z" }));
+  } else {
+    add("tampa", "Tampa superior", "lo", [0, 0, h / 2 - 1.5], [PILHA, largura, 3], [0, 0, 32], 0);
+    if (g?.tampa_estilo === "matriz") {
+      const mLarg = largura - (perfil?.led ? 10 : 6);
+      add("tampa-matriz", "Matriz da tampa", "mid", [0, perfil?.led ? -1.5 : 0, h / 2 + 0.15], [PILHA - 4, mLarg, 0.3], [0, 0, 32], 0, "ficha",
+        { tipo: "grade", n: [6, Math.max(8, Math.round(largura / 10)), 1], cheio: 0.65 });
+    }
+  }
+  if (perfil?.led)
+    add("led-cooler", "Iluminação LED do cooler", "led", [0, largura / 2 - 2, h / 2 + 0.15], [PILHA - 6, 2.5, 0.3], [0, 0, 32], 0, "ficha");
+  const pas = g?.fan_estilo === "axial-ring" ? 11 : g?.fan_estilo === "torx" ? 7 : 9;
   const zFan = h / 2 - 3 - fanMm / 2 - (largura - fanMm) / 2 + 2;
   for (let i = 0; i < Math.min(2, nFans); i++) {
     const lado = i === 0 ? -1 : 1;
     add(`fan-${i}`, `Fan ${fanMm} mm`, "hi", [lado * (PILHA / 2 + FAN / 2), 0, Math.max(zFan, z0 + 8 + fanMm / 2)], [FAN, fanMm, fanMm], [lado * 62, 0, 0], 1,
-      specs.fan_mm == null ? "estimado" : "ficha", { tipo: "fan", raio: fanMm / 2 - 2, pas: 9, eixo: "x" });
+      specs.fan_mm == null ? "estimado" : "ficha", { tipo: "fan", raio: fanMm / 2 - 2, pas, eixo: "x" });
   }
   return { tam: [2 * meiaX, largura, h], partes, estimados: [...(specs.fans == null || specs.fan_mm == null ? ["fans"] : []), ...(specs.heatpipes == null ? ["heatpipes"] : [])], ancoras: { base: [0, 0, z0] } };
 }

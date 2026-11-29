@@ -1,0 +1,286 @@
+{
+  "arquiteturas": {
+    "arq/nvidia-rtx-30": {
+      "tipo": "gpu",
+      "fonte": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/",
+      "conector_padrao": "8pin",
+      "slots_tipicos": [2, 3],
+      "backplate": true
+    },
+    "arq/nvidia-rtx-40": {
+      "tipo": "gpu",
+      "fonte": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/",
+      "conector_padrao": "12VHPWR",
+      "slots_tipicos": [2, 3.5],
+      "backplate": true
+    },
+    "arq/nvidia-rtx-50": {
+      "tipo": "gpu",
+      "fonte": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/",
+      "conector_padrao": "12V-2x6",
+      "slots_tipicos": [2, 3],
+      "backplate": true
+    },
+    "arq/amd-rdna-2": {
+      "tipo": "gpu",
+      "fonte": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series.html",
+      "conector_padrao": "8pin",
+      "slots_tipicos": [2, 3],
+      "backplate": true
+    },
+    "arq/amd-rdna-3": {
+      "tipo": "gpu",
+      "fonte": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series.html",
+      "conector_padrao": "8pin",
+      "slots_tipicos": [2, 3],
+      "backplate": true
+    },
+    "arq/amd-rdna-4": {
+      "tipo": "gpu",
+      "fonte": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series.html",
+      "conector_padrao": "8pin",
+      "slots_tipicos": [2, 3],
+      "backplate": true
+    }
+  },
+  "perfis": {
+    "nvidia/founders-edition": {
+      "tipo": "gpu",
+      "herda": "arq/nvidia-rtx-40",
+      "fonte": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+      "paleta": {
+        "lo": "#23272e",
+        "mid": "#6e7681",
+        "hi": "#a8b2bd",
+        "metal": "#8c96a3",
+        "escuro": "#14171c",
+        "led": "#f4f7fb"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.35, "roughness": 0.45 },
+        "mid": { "metalness": 0.55, "roughness": 0.32 },
+        "hi": { "metalness": 0.5, "roughness": 0.35 }
+      },
+      "led": { "cor": "#f4f7fb", "estilo": "logo", "intensidade": 0.8 },
+      "geometria": {
+        "shroud": "flow-through",
+        "backplate_estilo": "ventilado",
+        "fan_estilo": "axial-ring",
+        "conector_pos": "central-inclinado"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "asus/tuf-gaming": {
+      "tipo": "gpu",
+      "herda": "arq/nvidia-rtx-40",
+      "fonte": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4070tis-o16g-gaming/",
+      "slots_tipicos": 3.25,
+      "paleta": {
+        "lo": "#1f2329",
+        "mid": "#3a404a",
+        "hi": "#555d6b",
+        "lit": "#d4a017",
+        "metal": "#7c8594",
+        "escuro": "#14171b",
+        "led": "#f5b82e"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.3, "roughness": 0.55 },
+        "mid": { "metalness": 0.45, "roughness": 0.42 }
+      },
+      "led": { "cor": "#f5b82e", "estilo": "barra", "intensidade": 1.0 },
+      "geometria": {
+        "shroud": "angular",
+        "backplate_estilo": "ventilado",
+        "fan_estilo": "axial-ring",
+        "conector_pos": "borda"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "msi/ventus": {
+      "tipo": "gpu",
+      "herda": "arq/nvidia-rtx-40",
+      "fonte": "https://storage-asset.msi.com/datasheet/vga/global/GeForce-RTX-4070-VENTUS-2X-12G-OC.pdf",
+      "conector_padrao": "8pin",
+      "slots_tipicos": 2,
+      "paleta": {
+        "lo": "#262a30",
+        "mid": "#8b95a5",
+        "hi": "#c2cad4",
+        "metal": "#9ba5b4",
+        "escuro": "#181b20"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.2, "roughness": 0.6 },
+        "mid": { "metalness": 0.45, "roughness": 0.38 }
+      },
+      "led": null,
+      "geometria": {
+        "shroud": "dois-tons",
+        "backplate_estilo": "escovado",
+        "fan_estilo": "torx",
+        "conector_pos": "borda"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "noctua/nh-d15": {
+      "tipo": "cooler",
+      "herda": null,
+      "fonte": "https://www.noctua.at/en/products/nh-d15-g2",
+      "paleta": {
+        "lo": "#c8b59b",
+        "mid": "#b3bec9",
+        "hi": "#5c3a21",
+        "metal": "#c0cad4",
+        "cobre": "#b8b0a8",
+        "escuro": "#3b2314"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.05, "roughness": 0.65 },
+        "hi": { "metalness": 0.05, "roughness": 0.7 },
+        "metal": { "metalness": 0.6, "roughness": 0.3 }
+      },
+      "led": null,
+      "geometria": {
+        "tampa_estilo": "torre-dupla"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "deepcool/ak-series": {
+      "tipo": "cooler",
+      "herda": null,
+      "fonte": "https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Performance-CPU-Cooler/2021/15222.shtml",
+      "paleta": {
+        "lo": "#181c22",
+        "mid": "#2b313b",
+        "hi": "#39414e",
+        "lit": "#20b2aa",
+        "metal": "#424a56",
+        "escuro": "#111419"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.15, "roughness": 0.62 },
+        "metal": { "metalness": 0.4, "roughness": 0.45 }
+      },
+      "led": null,
+      "geometria": {
+        "tampa_estilo": "matriz"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "arctic/liquid-freezer": {
+      "tipo": "cooler",
+      "herda": null,
+      "fonte": "https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A",
+      "paleta": {
+        "lo": "#1d2229",
+        "mid": "#2f3640",
+        "hi": "#485260",
+        "lit": "#4da6ff",
+        "metal": "#687382",
+        "escuro": "#12151a",
+        "led": "#4da6ff"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.2, "roughness": 0.55 },
+        "mid": { "metalness": 0.35, "roughness": 0.45 }
+      },
+      "led": { "cor": "#4da6ff", "estilo": "anel", "intensidade": 0.9 },
+      "geometria": {
+        "tampa_estilo": "bomba-anel"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "lian-li/lancool": {
+      "tipo": "gabinete",
+      "herda": null,
+      "fonte": "https://lian-li.com/product/lancool-216/",
+      "paleta": {
+        "lo": "#20242b",
+        "mid": "#2e343e",
+        "hi": "#4c5563",
+        "vidro": "#a8c7e6",
+        "escuro": "#13161b"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.35, "roughness": 0.52 },
+        "mid": { "metalness": 0.25, "roughness": 0.6 }
+      },
+      "led": null,
+      "geometria": {
+        "frente": "malha",
+        "lateral": "vidro",
+        "barra_cabos": false
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "nzxt/h-flow": {
+      "tipo": "gabinete",
+      "herda": null,
+      "fonte": "https://nzxt.com/pt-intl/products/h5-flow",
+      "paleta": {
+        "lo": "#1b1e23",
+        "mid": "#2c313a",
+        "hi": "#d8dee6",
+        "vidro": "#b5d0eb",
+        "escuro": "#101216"
+      },
+      "acabamento": {
+        "lo": { "metalness": 0.25, "roughness": 0.58 },
+        "mid": { "metalness": 0.2, "roughness": 0.62 }
+      },
+      "led": null,
+      "geometria": {
+        "frente": "perfurada",
+        "lateral": "vidro",
+        "barra_cabos": true
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "asus/prime": {
+      "tipo": "placa_mae",
+      "herda": null,
+      "fonte": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/",
+      "paleta": {
+        "pcb": "#1f262c",
+        "lo": "#38414b",
+        "mid": "#adb7c2",
+        "hi": "#cfd7e0",
+        "metal": "#b8c2cc",
+        "escuro": "#171b20"
+      },
+      "acabamento": {
+        "mid": { "metalness": 0.55, "roughness": 0.35 },
+        "metal": { "metalness": 0.6, "roughness": 0.32 }
+      },
+      "led": null,
+      "geometria": {
+        "vrm_estilo": "prata"
+      },
+      "estimados": ["paleta", "acabamento"]
+    },
+    "gigabyte/gaming-x": {
+      "tipo": "placa_mae",
+      "herda": null,
+      "fonte": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12",
+      "paleta": {
+        "pcb": "#191c20",
+        "lo": "#272c33",
+        "mid": "#3a414c",
+        "hi": "#5d6776",
+        "lit": "#ff7a29",
+        "metal": "#6e7887",
+        "escuro": "#121519"
+      },
+      "acabamento": {
+        "mid": { "metalness": 0.45, "roughness": 0.42 },
+        "metal": { "metalness": 0.5, "roughness": 0.38 }
+      },
+      "led": null,
+      "geometria": {
+        "vrm_estilo": "robusto"
+      },
+      "estimados": ["paleta", "acabamento"]
+    }
+  }
+}

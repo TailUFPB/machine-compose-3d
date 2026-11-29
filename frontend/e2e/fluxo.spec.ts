@@ -1,10 +1,10 @@
 // Fluxo de ar na cena (docs/superpowers/specs/2026-11-14-fluxo-de-ar-design.md): botão liga setas e partículas,
-// some ao explodir ou abrir peça, Esc desliga, pacote de ventoinhas aparece, taxa de quadros com o fluxo ligado.
+// some ao explodir ou selecionar peça, Esc desliga, pacote de ventoinhas aparece, taxa de quadros com o fluxo ligado.
 import { type Page, expect, test } from "@playwright/test";
-import { API, abrirCena, criarBuild, qualidade } from "./apoio";
+import { API, SOFTWARE_RENDERER_RE, abrirCena, criarBuild, qualidade } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
-const botao = (page: Page) => page.getByTestId("fluxo-ar");
+const botao = (page: Page) => page.getByTestId("modo-fluxo");
 
 test.describe("fluxo de ar na cena", () => {
   test("botão liga e desliga o fluxo", async ({ page, request }) => {
@@ -21,14 +21,14 @@ test.describe("fluxo de ar na cena", () => {
     expect(erros).toEqual([]);
   });
 
-  test("fluxo some ao explodir e ao abrir peça", async ({ page, request }) => {
+  test("fluxo some ao explodir e ao selecionar peça", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
     await botao(page).click();
-    await page.getByTestId("explodir").click();
+    await page.getByTestId("modo-explodida").click();
     await expect(cena(page)).toHaveAttribute("data-fluxo", "off");
-    await page.getByTestId("explodir").click();
+    await page.getByTestId("modo-explodida").click();
     await botao(page).click();
-    await page.locator('[data-testid^="abrir-"]').last().click();
+    await page.locator('[data-testid^="linha-"]').first().click();
     await expect(cena(page)).toHaveAttribute("data-fluxo", "off");
   });
 
@@ -58,7 +58,7 @@ test.describe("fluxo de ar na cena", () => {
     expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
   });
 
-  test("taxa de quadros com o fluxo ligado, em Alta", async ({ page, request }) => {
+  test("taxa de quadros com o fluxo ligado, em Alta", { tag: "@gpu" }, async ({ page, request }) => {
     await qualidade(page, "alta");
     await abrirCena(page, await criarBuild(request));
     await botao(page).click();
@@ -77,7 +77,8 @@ test.describe("fluxo de ar na cena", () => {
     const relato = `fluxo ligado (Alta) · renderizador: ${renderizador} · ${qps.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
-    expect(qps, relato).toBeGreaterThanOrEqual(/swiftshader|llvmpipe|software/i.test(renderizador) ? 10 : 30);
+    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
+    expect(qps, relato).toBeGreaterThanOrEqual(software ? 10 : 30);
   });
 });
 
@@ -110,10 +111,10 @@ test.describe("fluxo de ar no painel", () => {
 test.describe("fluxo de ar: casos de borda", () => {
   test("clicar no painel com a build explodida monta a build e liga o fluxo", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("explodir").click();
+    await page.getByTestId("modo-explodida").click();
     await page.getByTestId("fluxo-painel").click();
     await expect(cena(page)).toHaveAttribute("data-fluxo", "on");
-    await expect(page.getByTestId("explodir")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("modo-explodida")).toHaveAttribute("aria-pressed", "false");
   });
 
   test("Esc com régua e fluxo ligados tira um de cada vez, sem fechar nada", async ({ page, request }) => {
