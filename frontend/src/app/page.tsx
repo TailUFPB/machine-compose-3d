@@ -167,13 +167,24 @@ export default function Pagina() {
     ),
   };
 
-  const criar = async (f: Metas) => { atualizar(await api.criar(f), true); navegar("visao"); };
+  const [criando, setCriando] = useState(false);   // build nova no modo agente: a tela só muda quando o agente terminar
+  const criar = async (f: Metas) => {
+    setCriando(true);
+    try {
+      const b = await api.criar(f);
+      atualizar(b, true);
+      // modo agente: escolher "Agente" e criar já é o clique que aceita a proposta (perfil padrão; "Montar de novo" mostra as outras).
+      // Erro do agente aparece no Resumo (agente.proposta), com a build já criada.
+      if (f.modo === "agente") await agenteAcao.rodar(async () => { await api.agente(b.id); atualizar(await api.aplicar(b.id, { proposta: true })); });
+      navegar("visao");
+    } finally { setCriando(false); }
+  };
   const salvarMetas = async (f: Metas) => { if (build) { atualizar(await api.atualizar(build.id, f)); navegar("visao"); } };
   const salvarJogos = async (objetivos: Objetivos) => {
     if (build) atualizar(await api.atualizar(build.id, { objetivos }));
   };
   const semBuild = carregado && !build;
-  const vistaAtual = semBuild ? "nova" : vista;
+  const vistaAtual = semBuild || criando ? "nova" : vista;
   // etapa feita: o que já dá para afirmar com os dados da build
   const feita: Record<string, boolean> = {
     metas: !!build, pecas: !!build?.itens.length, revisao: !!build?.itens.length && bloqueantes === 0,
@@ -184,7 +195,7 @@ export default function Pagina() {
       <header className="topo">
         <div className="topo-in">
           <Marca onClick={() => navegar("visao")} />
-          {build && (
+          {build && !criando && (
             <nav className="passos" aria-label="Etapas">
               <a href="#" aria-current={vistaAtual === "visao" ? "page" : undefined} onClick={(e) => { e.preventDefault(); navegar("visao"); }}>Resumo</a>
               {ETAPAS.map((v, i) => (
@@ -199,11 +210,11 @@ export default function Pagina() {
           )}
           <div className="topo-dir">
             {builds.length > 0 && (
-              <select value={build?.id ?? ""} aria-label="Trocar de build" onChange={(e) => { setBuild(builds.find((b) => b.id === e.target.value) ?? null); navegar("visao"); }}>
+              <select value={build?.id ?? ""} aria-label="Trocar de build" disabled={criando} onChange={(e) => { setBuild(builds.find((b) => b.id === e.target.value) ?? null); navegar("visao"); }}>
                 {builds.map((b) => <option key={b.id} value={b.id}>{rotuloBuild(b)}</option>)}
               </select>
             )}
-            <button className="btn" onClick={() => navegar("nova")}>Nova build</button>
+            <button className="btn" disabled={criando} onClick={() => navegar("nova")}>Nova build</button>
           </div>
         </div>
       </header>
@@ -221,7 +232,8 @@ export default function Pagina() {
               </div>
             </div>
             {vistaAtual === "nova"
-              ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar("visao") : undefined} rotulo="Criar build" />
+              ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar("visao") : undefined} rotulo="Criar build"
+                  rotuloOcupado={(f) => (f.modo === "agente" ? "Montando com o agente…" : "Criando…")} />
               : <Entrada key={build?.id} inicial={metasDaBuild} onEnviar={salvarMetas} onCancelar={() => navegar("visao")} rotulo="Salvar metas" />}
           </>
         )}
