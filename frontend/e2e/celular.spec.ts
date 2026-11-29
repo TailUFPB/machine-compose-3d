@@ -171,6 +171,7 @@ test.describe("celular", () => {
   });
 
   test("cabo ainda não ligado não engole o toque: no passo a passo, o toque acha o mesmo que o mouse", async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await abrirCena(page, await criarBuild(request));
     await page.getByTestId("modo-passo").click();
     for (let i = 0; i < 4; i++) await page.getByTestId("proximo").click();   // placa, CPU, cooler e memória no lugar; cabos ainda não
@@ -178,7 +179,7 @@ test.describe("celular", () => {
     const c = await canvas(page);
     const diferentes: string[] = [];
     for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
-      const p: [number, number] = [c.x + (c.width * i) / 8, c.y + (c.height * j) / 8];
+      const p: [number, number] = [Math.round(c.x + (c.width * i) / 8), Math.round(c.y + (c.height * j) / 8)];
       await page.touchscreen.tap(c.x + 2, c.y + 2);   // limpa o toque anterior (canto vazio)
       await page.mouse.move(...p);
       await page.waitForTimeout(80);
