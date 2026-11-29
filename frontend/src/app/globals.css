@@ -305,3 +305,15 @@ legend { color: var(--label); }
 .passo-extra { margin-top: 10px; }
 .passo-extra progress { width: 100%; height: 6px; accent-color: var(--hue, #66c0f4); }
 .dica-passo { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Aba 3D em tela cheia: o canvas solta a largura máxima e a cena ocupa a altura que sobra */
+.canvas.largo { max-width: none; }
+.canvas.largo .cena { height: max(520px, calc(100dvh - 300px)); }
+@media (max-width: 640px) { .canvas.largo .cena { height: 360px; } }
+
+/* Transição entre abas (View Transitions): o topo fica, o canvas muda de largura em vez de piscar */
+.topo { view-transition-name: topo; }
+.canvas { view-transition-name: canvas; }
+::view-transition-group(canvas) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+::view-transition-old(canvas), ::view-transition-new(canvas) { height: 100%; object-fit: none; object-position: top center; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

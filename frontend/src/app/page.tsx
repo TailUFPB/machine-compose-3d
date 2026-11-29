@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Entrada, ErroBloco, Jogos, type Metas, Montagem, PropostaCard, ResultadoPainel, Revisao, useAcao, VisaoGeral,
@@ -42,15 +43,26 @@ function Marca({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Troca de aba com View Transition nativa: o canvas anima até a largura nova (a aba 3D ocupa a tela toda). */
+function trocarCom(mudar: () => void) {
+  if (!document.startViewTransition) return mudar();
+  document.startViewTransition(() => flushSync(mudar)).ready.catch(() => {});   // pulada por outra transição: sem erro
+}
+
 function useVista(): [string, (v: string) => void] {
   const [vista, setVista] = useState("visao");
+  const atual = useRef(vista);
+  atual.current = vista;
   useEffect(() => {
-    const ler = () => setVista(location.hash.slice(1) || "visao");
-    ler();
+    setVista(location.hash.slice(1) || "visao");
+    const ler = () => {   // voltar/avançar do navegador; o hashchange disparado pelo próprio ir() não anima de novo
+      const v = location.hash.slice(1) || "visao";
+      if (v !== atual.current) trocarCom(() => setVista(v));
+    };
     addEventListener("hashchange", ler);
     return () => removeEventListener("hashchange", ler);
   }, []);
-  const ir = useCallback((v: string) => { location.hash = v === "visao" ? "" : v; setVista(v); scrollTo(0, 0); }, []);
+  const ir = useCallback((v: string) => { trocarCom(() => { location.hash = v === "visao" ? "" : v; setVista(v); scrollTo(0, 0); }); }, []);
   return [vista, ir];
 }
 
@@ -229,7 +241,7 @@ export default function Pagina() {
         </div>
       </header>
 
-      <main className="canvas">
+      <main className={`canvas ${build && vistaAtual === "3d" ? "largo" : ""}`}>
         {erro && <ErroBloco erro={erro} onTentar={() => setTentativa((t) => t + 1)} />}
         {!carregado && !erro && <><span className="carregando" style={{ width: 320, height: 24 }} /><span className="carregando" /></>}
 
