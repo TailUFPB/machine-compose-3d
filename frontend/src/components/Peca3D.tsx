@@ -170,8 +170,8 @@ const rotulo = (s: Sub) => s.fonte === "estimado" ? `${s.nome} (estimado)` : s.f
 const semRaio = () => null;
 
 /** `contorno` falso no modo Leve (peça fechada): sem as linhas de tinta, que custam desenho e montagem. */
-/** `faz`: projeta sombra. O gabinete não projeta, porque as paredes apagariam o interior. */
-function Parte({ l, mat, spin, contorno, faz }: { l: Lote; mat: (t: Tom, curvo: boolean) => MeshStandardMaterial; spin: React.RefObject<Group[]>; contorno: boolean; faz: boolean }) {
+/** `faz`: projeta sombra (exceto vidro). `recebe`: só na peça aberta ou no gabinete, para o teto/paredes não escurecerem o interior montado. */
+function Parte({ l, mat, spin, contorno, faz, recebe }: { l: Lote; mat: (t: Tom, curvo: boolean) => MeshStandardMaterial; spin: React.RefObject<Group[]>; contorno: boolean; faz: boolean; recebe: boolean }) {
   const s = l.subs[0], fan = s.forma.tipo === "fan";
   const m = useMemo(() => (fan ? null : malhaLote(l, contorno)), [l, fan, contorno]);
   useEffect(() => () => m?.geo.dispose(), [m]);
@@ -179,7 +179,7 @@ function Parte({ l, mat, spin, contorno, faz }: { l: Lote; mat: (t: Tom, curvo: 
   const material = m.misto ? [mat(s.tom, false), mat(s.tom, true)] : mat(s.tom, m.curvo);
   // o vidro não intercepta cliques nas peças de dentro
   return (
-    <mesh geometry={m.geo} material={material} userData={{ faixas: m.faixas }} castShadow={faz && s.tom !== "vidro"} receiveShadow {...(s.tom === "vidro" ? { raycast: semRaio } : {})}>
+    <mesh geometry={m.geo} material={material} userData={{ faixas: m.faixas }} castShadow={faz && s.tom !== "vidro"} receiveShadow={recebe} {...(s.tom === "vidro" ? { raycast: semRaio } : {})}>
       {m.contorno.length > 0 && <Line segments points={m.contorno} color={TINTA} lineWidth={1} raycast={semRaio} />}
     </mesh>
   );
@@ -346,7 +346,7 @@ export default function Peca3D({
     >
       {grupos.map((l, i) => (
         <group key={l.subs[0].id} ref={(o) => { partes.current[i] = o; }} position={l.pos}>
-          <Parte l={l} mat={mat} spin={spin} contorno={contorno} faz={c.tipo !== "gabinete"} />
+          <Parte l={l} mat={mat} spin={spin} contorno={contorno} faz={true} recebe={aberto || c.tipo === "gabinete"} />
         </group>
       ))}
     </group>
