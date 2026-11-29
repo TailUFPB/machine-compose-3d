@@ -380,6 +380,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
   const idDescricao = useId();
   const [tutorial, setTutorial] = useState(false);
   const [passo, setPasso] = useState(0);
+  const [passoVez, setPassoVez] = useState(0);
   const [explodida, setExplodida] = useState(false);
   const [abertaLocal, setAbertaLocal] = useState<string | null>(null);   // `chave` da peça aberta, sem controle de fora
   const aberta = abertaProp !== undefined ? abertaProp : abertaLocal;
@@ -505,9 +506,8 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
     const b = base(alvo);
     foco = mm([b[0], b[1], b[2] + saidaDe(alvo)]);
     distancia = abreGab ? CAM_INICIAL.length() * 1.35 : distanciaDe(Math.max(...alvo.tam));
-  } else if (doPasso.length) {
-    const e = envelope(doPasso);
-    foco = mm(e.centro); distancia = Math.max(DE_FORA, distanciaDe(e.maior));
+  } else if (tutorial) {
+    foco = [0, 0, 0]; distancia = CAM_INICIAL.length() * 1.15; direcao = DIRECAO.lateral;
   } else if (explodida) {
     const e = envelope(caixas.map((c) => ({ pos: posicaoExplodida(c, 1), tam: c.tam })));
     foco = mm(e.centro); distancia = Math.max(distancia, e.maior * ESCALA * 1.25 + 1.6);
@@ -562,7 +562,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
               </button>
             )}
             <button type="button" className="btn pequeno" data-testid="modo-passo" aria-pressed={tutorial}
-              onClick={() => { setTutorial(!tutorial); setPasso(0); setAberta(null); setExplodida(false); setFocado(null); }}>
+              onClick={() => { const ligando = !tutorial; setTutorial(ligando); setPasso(0); if (ligando) setPassoVez((v) => v + 1); setAberta(null); setExplodida(false); setFocado(null); }}>
               Passo a passo
             </button>
             {!tutorial && cena.fluxo && (
@@ -730,7 +730,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
             onStart={() => setVista("livre")} touches={{ ONE: undefined, TWO: TOUCH.DOLLY_ROTATE }} />
           <RolaComUmDedo />
           <InspetorCena esc={ESCALA} />
-          <Foco alvo={foco} distancia={distancia} vez={`${focado?.vez ?? 0}:${direcao ? pedido?.vez ?? 0 : 0}`} direcao={direcao} />
+          <Foco alvo={foco} distancia={distancia} vez={`${focado?.vez ?? 0}:${tutorial ? passoVez : direcao ? pedido?.vez ?? 0 : 0}`} direcao={direcao} />
           {regua && folga && <Regua3D r={regua} estado={folga.estado} etiquetas={etiquetasRegua} />}
           {setas.map((s, i) => <SetaVentoinha key={i} s={s} />)}
           {fluxoVisivel && <Particulas caminhos={caminhos} n={leve ? 24 : 60} parado={reduzido} />}
