@@ -75,8 +75,9 @@ export function gabineteModelo(specs: Record<string, any>, passagens: { x: numbe
   const xTopo = Array.from({ length: nTopo }, (_, i) => (i - (nTopo - 1) / 2) * 130);
   const xFrente = -C / 2 + t + FILTRO;   // face interna da frente, depois do filtro: onde fans e radiador encostam
 
+  const [peC, peL, peOffC, peOffL] = g?.pes_largos ? [46, 34, 38, 26] : [24, 24, 30, 20];
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) =>
-    add(`pe-${i}`, "Pé", "escuro", [sx * (C / 2 - 30), -A / 2 + PE / 2, sz * (L / 2 - 20)], [24, PE, 24], [0, -30, 0], 5));
+    add(`pe-${i}`, "Pé", "escuro", [sx * (C / 2 - peOffC), -A / 2 + PE / 2, sz * (L / 2 - peOffL)], [peC, PE, peL], [0, -30, 0], 5));
   add("fundo", "Fundo", "lo", [0, yBase + t / 2, 0], [C, t, L], [0, -30, 0], 5, "ficha");
   add("topo", "Topo ventilado", "lo", [0, A / 2 - t / 2, 0], [C, t, L], [0, 90, 0], 1, "ficha", { tipo: "placa", furos: xTopo.map((x) => ({ x, z: 0, r: 58 })) });
   if (nTopo) {
@@ -108,9 +109,11 @@ export function gabineteModelo(specs: Record<string, any>, passagens: { x: numbe
   if (g?.frente === "malha")
     add("entrada-ar", "Entrada de ar frontal (malha)", "escuro", [-C / 2 - 0.1, yMeio, 0], [0.2, alt * 0.8, L * 0.65], [-100, 0, 0], 2, "ficha",
       { tipo: "grade", n: [1, Math.round((alt * 0.8) / 8), Math.round((L * 0.65) / 8)], cheio: 0.45 });
-  else if (g?.frente === "perfurada")
-    add("entrada-ar", "Entrada de ar frontal (perfurada)", "escuro", [-C / 2 - 0.1, yMeio, 0], [0.2, alt * 0.75, L * 0.55], [-100, 0, 0], 2, "ficha",
-      { tipo: "grade", n: [1, Math.round((alt * 0.75) / 10), Math.round((L * 0.55) / 10)], cheio: 0.5 });
+  else if (g?.frente === "perfurada") {
+    const fH = g.frente_cheia ? alt * 0.94 : alt * 0.75, fL = g.frente_cheia ? L * 0.88 : L * 0.55, passo = g.frente_cheia ? 7 : 10;
+    add("entrada-ar", "Entrada de ar frontal (perfurada)", "escuro", [-C / 2 - 0.1, yMeio, 0], [0.2, fH, fL], [-100, 0, 0], 2, "ficha",
+      { tipo: "grade", n: [1, Math.round(fH / passo), Math.round(fL / passo)], cheio: 0.45 });
+  }
   else if (g?.frente === "vidro")
     add("entrada-ar", "Painel frontal de vidro", "vidro", [-C / 2 - 0.1, yMeio, 0], [0.2, alt * 0.9, L * 0.85], [-100, 0, 0], 2, "ficha");
   else
@@ -125,7 +128,19 @@ export function gabineteModelo(specs: Record<string, any>, passagens: { x: numbe
   const lateral = specs.lateral ?? g?.lateral;
   const fLateral: Fonte = specs.lateral ? "ficha" : "estimado", zLat = L / 2 - t / 2, wLat = C - 2 * t, B = 18;
   if (!specs.lateral) estimados.push("vidro");
-  if (lateral !== "chapa") add("vidro", "Lateral de vidro", "vidro", [0, yMeio, zLat], [wLat, alt, t], [0, 0, 120], 0, fLateral);
+  if (lateral !== "chapa") {
+    if (g?.lateral_inferior_perfurada && A >= 400) {
+      const yBaseLat = yBase + t, yDiv = fonteTopo + 8 - t / 2, hInf = yDiv - yBaseLat, hVidro = A / 2 - t - yDiv;
+      add("vidro", "Lateral de vidro", "vidro", [0, yDiv + hVidro / 2, zLat], [wLat, hVidro, t], [0, 0, 120], 0, fLateral);
+      if (hInf > 10) {
+        add("lateral-inferior", "Painel lateral inferior (perfurado)", "mid", [0, yBaseLat + hInf / 2, zLat], [wLat, hInf, t], [0, 0, 120], 0, "ficha");
+        add("lateral-inferior-grade", "Ventilação lateral inferior", "escuro", [0, yBaseLat + hInf / 2, zLat + t / 2 + 0.1], [wLat * 0.9, hInf * 0.72, 0.2], [0, 0, 120], 0, "ficha",
+          { tipo: "grade", n: [Math.round((wLat * 0.9) / 8), Math.round((hInf * 0.72) / 8), 1], cheio: 0.45 });
+      }
+    } else {
+      add("vidro", "Lateral de vidro", "vidro", [0, yMeio, zLat], [wLat, alt, t], [0, 0, 120], 0, fLateral);
+    }
+  }
   else [-1, 1].forEach((s, i) => {
     add(`lateral-chapa-${i}`, "Lateral de chapa (em corte)", "lo", [0, yMeio + s * (alt / 2 - B / 2), zLat], [wLat, B, t], [0, 0, 120], 0, fLateral);
     add(`lateral-chapa-${i + 2}`, "Lateral de chapa (em corte)", "lo", [s * (wLat / 2 - B / 2), yMeio, zLat], [B, alt - 2 * B, t], [0, 0, 120], 0, fLateral);
@@ -166,6 +181,9 @@ export function gabineteModelo(specs: Record<string, any>, passagens: { x: numbe
     const cx = (FAN + 2) / 2, w = C - 2 * t - FAN - 2, p = L - 2 * t, R = 7;
     const furos = passagens.filter((f) => Math.abs(f.x - cx) < w / 2 - R - 1 && Math.abs(f.z) < p / 2 - R - 1).map((f) => ({ ...f, r: R }));
     add("cobertura", "Cobertura da fonte", "lo", [cx, fonteTopo + 8, 0], [w, t, p], [0, 0, 0], 4, "estimado", { tipo: "placa", furos });
+    if (g?.cobertura_perfurada)
+      add("cobertura-grade", "Malha da cobertura da fonte", "escuro", [cx, fonteTopo + 8 + t / 2 + 0.1, L / 4], [w * 0.7, 0.2, p * 0.35], [0, 0, 0], 4, "ficha",
+        { tipo: "grade", n: [Math.round((w * 0.7) / 8), 1, Math.round((p * 0.35) / 8)], cheio: 0.45 });
     if (perfil?.led)
       add("cobertura-led", "Iluminação LED da cobertura", "led", [cx, fonteTopo + 8 + t / 2 + 0.4, L / 2 - t - 1], [w * 0.6, 0.8, 1.5], [0, 0, 0], 4, "ficha");
   }

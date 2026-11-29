@@ -109,7 +109,11 @@ class GeometriaPerfil(BaseModel):
     conector_pos: Literal["borda", "central-inclinado", "central"] | None = None
     tampa_estilo: Literal["padrao", "matriz", "torre-dupla", "bomba-anel"] | None = None
     frente: Literal["malha", "perfurada", "vidro"] | None = None
+    frente_cheia: bool | None = None
     lateral: Literal["vidro", "chapa"] | None = None
+    lateral_inferior_perfurada: bool | None = None
+    cobertura_perfurada: bool | None = None
+    pes_largos: bool | None = None
     barra_cabos: bool | None = None
     vrm_estilo: Literal["padrao", "robusto", "prata"] | None = None
 

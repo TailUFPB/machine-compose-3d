@@ -232,7 +232,11 @@
       "led": null,
       "geometria": {
         "frente": "perfurada",
+        "frente_cheia": true,
         "lateral": "vidro",
+        "lateral_inferior_perfurada": true,
+        "cobertura_perfurada": true,
+        "pes_largos": true,
         "barra_cabos": true
       },
       "estimados": ["paleta", "acabamento"]

@@ -33,7 +33,11 @@ export interface GeometriaPerfil {
   conector_pos?: "borda" | "central-inclinado" | "central";
   tampa_estilo?: "padrao" | "matriz" | "torre-dupla" | "bomba-anel";
   frente?: "malha" | "perfurada" | "vidro";
+  frente_cheia?: boolean;
   lateral?: "vidro" | "chapa";
+  lateral_inferior_perfurada?: boolean;
+  cobertura_perfurada?: boolean;
+  pes_largos?: boolean;
   barra_cabos?: boolean;
   vrm_estilo?: "padrao" | "robusto" | "prata";
 }
