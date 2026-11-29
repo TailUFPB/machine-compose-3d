@@ -1,11 +1,11 @@
 // Vistas prontas da câmera e régua de folga (docs/superpowers/specs/2026-11-14-vistas-folgas-design.md).
 import { type Page, expect, test } from "@playwright/test";
-import { API, abrirCena, criarBuild } from "./apoio";
+import { API, abrirCena, criarBuild, esperarCameraEstavel } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const camera = (page: Page) => page.locator("canvas[data-camera]").getAttribute("data-camera");
-/** Espera a câmera parar de andar (a animação de foco dura ~1,2 s). */
-const parada = async (page: Page) => { await page.waitForTimeout(1500); return camera(page); };
+/** Espera a câmera parar de andar (a animação de foco dura ~1,0 s e estabiliza nos quadros seguintes). */
+const parada = async (page: Page) => { await esperarCameraEstavel(page, 1200); return camera(page); };
 
 test.describe("vistas prontas", () => {
   test("vistas mudam a câmera e girar volta para Livre", async ({ page, request }) => {

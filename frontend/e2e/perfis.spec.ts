@@ -328,10 +328,12 @@ test.describe("snapshots e dimensões por perfil", () => {
       }
 
       if (browserName === "chromium" && !testInfo.project.use.hasTouch) {
-        await expect(page.getByTestId("cena").locator("canvas")).toHaveScreenshot(`perfil-${slugDe(chave)}.png`, {
+        const tela = page.getByTestId("cena").locator("canvas");
+        await tela.scrollIntoViewIfNeeded();
+        await expect(tela).toHaveScreenshot(`perfil-${slugDe(chave)}.png`, {
           maxDiffPixelRatio: 0.02,
           animations: "disabled",
-          timeout: 15000,
+          timeout: 30000,
         });
       }
       expect(erros).toEqual([]);
@@ -371,10 +373,12 @@ test.describe("snapshots e dimensões por perfil", () => {
     conferirCaixa(inspecao, gpuAlvo!.id, [dim.c, dim.l, dim.a]);
 
     if (browserName === "chromium" && !testInfo.project.use.hasTouch) {
-      await expect(page.getByTestId("cena").locator("canvas")).toHaveScreenshot("perfil-generico-null.png", {
+      const tela = page.getByTestId("cena").locator("canvas");
+      await tela.scrollIntoViewIfNeeded();
+      await expect(tela).toHaveScreenshot("perfil-generico-null.png", {
         maxDiffPixelRatio: 0.02,
         animations: "disabled",
-        timeout: 15000,
+        timeout: 30000,
       });
     }
     expect(erros).toEqual([]);

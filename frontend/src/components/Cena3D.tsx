@@ -188,6 +188,8 @@ function Particulas({ caminhos, n, parado }: { caminhos: Vec3[][]; n: number; pa
   );
 }
 
+const TOQUES = { ONE: undefined, TWO: TOUCH.DOLLY_ROTATE };
+
 /** O OrbitControls grava `touch-action: none` no elemento em que escuta (o contêiner de eventos do R3F) ao conectar:
  *  1 dedo precisa rolar a página; 2 dedos são da cena. */
 function RolaComUmDedo() {
@@ -734,7 +736,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
           {/* mexer com o mouse só marca Livre: mudar o pedido mudaria a chave do Foco e reiniciaria a animação (puxão) */}
           {escolha === "auto" && !leve && <Medidor onAmostra={amostrar} />}
           <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={1.8} maxDistance={16} maxPolarAngle={Math.PI * 0.52}
-            onStart={() => setVista("livre")} touches={{ ONE: undefined, TWO: TOUCH.DOLLY_ROTATE }} />
+            onStart={() => setVista("livre")} touches={TOQUES} />
           <RolaComUmDedo />
           <InspetorCena esc={ESCALA} />
           <Foco alvo={foco} distancia={distancia} vez={`${focado?.vez ?? 0}:${tutorial ? passoVez : direcao ? pedido?.vez ?? 0 : 0}`} direcao={direcao} />
