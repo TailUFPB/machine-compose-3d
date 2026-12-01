@@ -308,7 +308,7 @@ for cid, titulo_errado, preco in [("rtx-4060-8g", "NVIDIA GeForce RTX 4060 Ti 8G
                      "url": LOJAS["Mercado Livre"].format(titulo_errado.lower().replace(" ", "-")),
                      "coletado_em": AGORA.isoformat()})
 
-SAIDA.write_text(json.dumps({"aviso": "Dados FICTÍCIOS para demonstração. Fonte: seed:demo.",
+SAIDA.write_text(json.dumps({"aviso": "Preços e FPS FICTÍCIOS para demonstração (seed:demo). Fichas técnicas com a fonte indicada em cada peça.",
                              "componentes": componentes, "jogos": JOGOS, "resolucoes": RESOLUCOES, "preset": PRESET,
                              "benchmarks": benchmarks, "anuncios": anuncios, "historico_precos": historico},
                             ensure_ascii=False, indent=1))
