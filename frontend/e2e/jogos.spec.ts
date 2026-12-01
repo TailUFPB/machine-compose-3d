@@ -16,7 +16,6 @@ test("cria uma build sem metas de jogos e configura o desempenho depois de monta
   await page.getByRole("button", { name: "Ir para Peças" }).click();
   await expect(page).toHaveURL(/#pecas$/);
 
-  await page.getByRole("link", { name: "Resumo" }).click();
   await page.getByRole("button", { name: "Montar com o agente" }).click();
   await page.getByRole("button", { name: "Aplicar na build" }).click();
   await expect(page.getByRole("button", { name: "Montar de novo" })).toBeVisible();

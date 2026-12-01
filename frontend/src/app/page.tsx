@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Entrada, ErroBloco, Jogos, type Metas, Montagem, PropostaCard, ResultadoPainel, Revisao, useAcao, VisaoGeral,
+  Entrada, ErroBloco, Jogos, type Metas, Pecas, PropostaCard, Revisao, useAcao,
 } from "@/components/Paineis";
 import {
   api, type Build, type Cena, type CenaPrevia, type Componente, type ConsumoSerper, ErroApi, type Folga, formatarConsumoSerper, type Objetivos, type Proposta,
@@ -16,17 +16,16 @@ const Cena3D = dynamic(() => import("@/components/Cena3D"), { ssr: false, loadin
 
 const METAS_INICIAIS: Metas = { modo: "agente", orcamento: 6000, cep: "" };
 
-// a visão geral é o "Resumo"; as etapas seguem a ordem de quem monta um PC
-const VISTAS = [
-  { id: "visao", nome: "Resumo" },
+// etapas em linha (issue #46): o que entra, as peças (com resumo e compra), a montagem, a conferência e os jogos
+const ETAPAS = [
   { id: "metas", nome: "Metas" },
   { id: "pecas", nome: "Peças" },
+  { id: "3d", nome: "3D" },
   { id: "revisao", nome: "Revisão" },
   { id: "jogos", nome: "Jogos" },
-  { id: "3d", nome: "3D" },
-  { id: "compra", nome: "Compra" },
 ] as const;
-const ETAPAS = VISTAS.slice(1);
+const INICIO = "pecas";
+const conhecida = (v: string) => v === "nova" || ETAPAS.some((e) => e.id === v);
 
 /** Marca: um gabinete visto de frente com a ventoinha, no matiz dos dados. */
 function Marca({ onClick }: { onClick: () => void }) {
@@ -43,14 +42,14 @@ function Marca({ onClick }: { onClick: () => void }) {
 }
 
 function useVista(): [string, (v: string) => void] {
-  const [vista, setVista] = useState("visao");
+  const [vista, setVista] = useState(INICIO);
   useEffect(() => {
-    const ler = () => setVista(location.hash.slice(1) || "visao");
+    const ler = () => { const v = location.hash.slice(1); setVista(conhecida(v) ? v : INICIO); };   // #visao e #compra antigos caem em Peças
     ler();
     addEventListener("hashchange", ler);
     return () => removeEventListener("hashchange", ler);
   }, []);
-  const ir = useCallback((v: string) => { location.hash = v === "visao" ? "" : v; setVista(v); scrollTo(0, 0); }, []);
+  const ir = useCallback((v: string) => { location.hash = v; setVista(v); scrollTo(0, 0); }, []);
   return [vista, ir];
 }
 
@@ -167,8 +166,8 @@ export default function Pagina() {
     ),
   };
 
-  const criar = async (f: Metas) => { atualizar(await api.criar(f), true); navegar("visao"); };
-  const salvarMetas = async (f: Metas) => { if (build) { atualizar(await api.atualizar(build.id, f)); navegar("visao"); } };
+  const criar = async (f: Metas) => { atualizar(await api.criar(f), true); navegar(INICIO); };
+  const salvarMetas = async (f: Metas) => { if (build) { atualizar(await api.atualizar(build.id, f)); navegar(INICIO); } };
   const salvarJogos = async (objetivos: Objetivos) => {
     if (build) atualizar(await api.atualizar(build.id, { objetivos }));
   };
@@ -183,23 +182,22 @@ export default function Pagina() {
     <>
       <header className="topo">
         <div className="topo-in">
-          <Marca onClick={() => navegar("visao")} />
+          <Marca onClick={() => navegar(INICIO)} />
           {build && (
             <nav className="passos" aria-label="Etapas">
-              <a href="#" aria-current={vistaAtual === "visao" ? "page" : undefined} onClick={(e) => { e.preventDefault(); navegar("visao"); }}>Resumo</a>
               {ETAPAS.map((v, i) => (
                 <a key={v.id} href={`#${v.id}`} aria-current={vistaAtual === v.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); navegar(v.id); }}>
                   <span className={`n ${feita[v.id] && vistaAtual !== v.id ? "feito" : ""}`} aria-hidden>{feita[v.id] && vistaAtual !== v.id ? <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5.2l2 2L8 3" /></svg> : i + 1}</span>
                   {v.nome}
                   {feita[v.id] && <span className="sr"> (feito)</span>}
-                  {v.id === "revisao" && abertos.length > 0 && <span className={`alerta num ${bloqueantes ? "neg" : ""}`} aria-label={`${abertos.length} abertos`}>{abertos.length}</span>}
+                  {v.id === "revisao" && abertos.length > 0 && <span className={`alerta num ${bloqueantes ? "neg" : ""}`} aria-label={`${abertos.length} abertos`} title="Problemas abertos">{abertos.length} {abertos.length === 1 ? "aberto" : "abertos"}</span>}
                 </a>
               ))}
             </nav>
           )}
           <div className="topo-dir">
             {builds.length > 0 && (
-              <select value={build?.id ?? ""} aria-label="Trocar de build" onChange={(e) => { setBuild(builds.find((b) => b.id === e.target.value) ?? null); navegar("visao"); }}>
+              <select value={build?.id ?? ""} aria-label="Trocar de build" onChange={(e) => { setBuild(builds.find((b) => b.id === e.target.value) ?? null); navegar(INICIO); }}>
                 {builds.map((b) => <option key={b.id} value={b.id}>{rotuloBuild(b)}</option>)}
               </select>
             )}
@@ -221,21 +219,17 @@ export default function Pagina() {
               </div>
             </div>
             {vistaAtual === "nova"
-              ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar("visao") : undefined} rotulo="Criar build" />
-              : <Entrada key={build?.id} inicial={metasDaBuild} onEnviar={salvarMetas} onCancelar={() => navegar("visao")} rotulo="Salvar metas" />}
+              ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar(INICIO) : undefined} rotulo="Criar build" />
+              : <Entrada key={build?.id} inicial={metasDaBuild} onEnviar={salvarMetas} onCancelar={() => navegar(INICIO)} rotulo="Salvar metas" />}
           </>
         )}
 
-        {build && vistaAtual === "visao" && (
-          <VisaoGeral build={build} catalogo={catalogo} ir={navegar} agente={agente} podeEstimar={podeEstimar} />
-        )}
-        {build && vistaAtual === "pecas" && <Montagem build={build} catalogo={catalogo} onBuild={atualizar} agente={agente} />}
+        {build && vistaAtual === "pecas" && <Pecas build={build} catalogo={catalogo} onBuild={atualizar} ir={navegar} agente={agente} podeEstimar={podeEstimar} />}
         {build && vistaAtual === "revisao" && <Revisao build={build} catalogo={catalogo} onBuild={atualizar} />}
         {build && vistaAtual === "jogos" && (
           <Jogos key={build.id} build={build} builds={builds} rotulo={rotulo} onSalvar={salvarJogos}
             podeEstimar={podeEstimar} irParaPecas={() => navegar("pecas")} />
         )}
-        {build && vistaAtual === "compra" && <ResultadoPainel build={build} catalogo={catalogo} onBuild={atualizar} />}
         {build && vistaAtual === "3d" && (
           <>
             <div className="titulo">
