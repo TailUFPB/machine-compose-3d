@@ -313,6 +313,7 @@ class _Dicas(BaseModel):
     achados: list[_Dica]
 
 
+# Campo None é dado que não foi lido (ex.: QVL da placa): não vai para o LLM, que leria como "a placa não tem".
 SEM_USO_NA_REVISAO = {"portas_traseiras", "saidas", "backplate", "heatpipes"}   # só desenham a peça na cena
 
 
@@ -333,7 +334,7 @@ def _confere(por_id: dict[str, Componente], ev: dict) -> bool:
 
 def _passada_llm(p: dict[str, Componente], ja: list[Achado], obj: Objetivos | None) -> list[Achado]:
     por_id = {c.id: c for c in p.values()}
-    pecas = {t: {"id": c.id, "nome": c.nome, "specs": {k: v for k, v in c.specs.items() if k not in SEM_USO_NA_REVISAO}}
+    pecas = {t: {"id": c.id, "nome": c.nome, "specs": {k: v for k, v in c.specs.items() if k not in SEM_USO_NA_REVISAO and v is not None}}
              for t, c in sorted(p.items())}
     dump = lambda x: json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     r = llm_mod.completar_json(
