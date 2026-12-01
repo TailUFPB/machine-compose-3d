@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 
+from pydantic import BaseModel
+
 from . import llm, upgrades
 from .compat.consolidador import PESO, revisar_build
 from .compat.regras import consumo_estimado
@@ -196,6 +198,15 @@ def build_ja_tenho(build: Build) -> set[str]:
     return {i.componente_id for i in build.itens if i.ja_tenho}
 
 
+class _Justificativa(BaseModel):
+    id: str
+    texto: str
+
+
+class _Justificativas(BaseModel):   # lista em vez de {"<id>": texto}: schema estrito não aceita chave livre
+    justificativas: list[_Justificativa]
+
+
 def _justificar(store: Store, build: Build, comps: list[Componente], fixos: set[str], usar_llm: bool = True) -> dict[str, str]:
     res, alvo = build.objetivos.resolucao, build.objetivos.fps_alvo
     referencia = f"alvo de {alvo} FPS em {res} nos jogos escolhidos" if build.objetivos.jogos else f"referência do catálogo de {alvo} FPS em {res}"
@@ -222,9 +233,11 @@ def _justificar(store: Store, build: Build, comps: list[Componente], fixos: set[
     if not usar_llm:
         return texto
     r = llm.completar_json("justificativas", "Reescreva cada justificativa de peça em português claro, sem inventar números. "
-                           'Formato: {"<id>": "texto"}', json.dumps(texto, ensure_ascii=False))
-    if r and set(r) == set(texto) and all(isinstance(v, str) for v in r.values()):
-        texto = r
+                           'Formato: {"justificativas": [{"id": "<id>", "texto": "..."}]}',
+                           json.dumps(texto, ensure_ascii=False), _Justificativas)
+    novo = {j["id"]: j["texto"] for j in (r or {}).get("justificativas", [])}
+    if set(novo) == set(texto):
+        texto = novo
     return texto
 
 
