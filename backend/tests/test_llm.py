@@ -72,3 +72,69 @@ def test_revisao_faz_uma_chamada_por_combinacao_de_pecas(store, monkeypatch):
     assert len(chamadas) == 1   # uma leitura do conjunto, e a repetição sai do cache
     revisores.revisar(store, itens("rtx-4070s", "psu-a750gl"))
     assert len(chamadas) == 2 and chamadas[0].startswith("PEÇAS: ")   # peças primeiro: prefixo estável para o cache
+
+
+def _fallbacks(monkeypatch, provider="anthropic"):
+    from app import chaves
+    chaves._ate.clear()
+    s = get_settings()
+    monkeypatch.setattr(s, "llm_provider", provider)
+    monkeypatch.setattr(s, "llm_model", "principal")
+    monkeypatch.setattr(s, "llm_fallbacks", json.dumps([{"provider": "openrouter", "model": "a,b", "api_key": "k"}]))
+
+
+def test_fallback_passa_ao_proximo_endpoint_e_poe_o_que_falhou_de_molho(monkeypatch):
+    _fallbacks(monkeypatch)
+    chamados = []
+    class Cota(Exception):
+        status_code = 429
+    def chamar(ep, system, user):
+        chamados.append(ep["model"])
+        if ep["provider"] == "anthropic":
+            raise Cota("sem cota")
+        return '{"ok": 1}'
+    monkeypatch.setattr(llm, "_chamar", chamar)
+    assert llm._texto("s", "u") == '{"ok": 1}'
+    assert llm._texto("s", "u2") == '{"ok": 1}'
+    assert chamados == ["principal", "a,b", "a,b"]   # 2ª chamada pula o principal em cooldown
+
+
+def test_fallback_todos_falham_cai_no_determinismo(monkeypatch):
+    _fallbacks(monkeypatch)
+    def chamar(ep, system, user):
+        raise RuntimeError("fora")
+    monkeypatch.setattr(llm, "_chamar", chamar)
+    assert llm.completar_json("x", "s", "u-todos-falham") is None
+
+
+def test_openrouter_com_lista_de_modelos_vai_em_models(monkeypatch):
+    openai = pytest.importorskip("openai")
+    visto = {}
+    class Falso:
+        def __init__(self, **kw):
+            self.chat = self
+            self.completions = self
+        def create(self, **kw):
+            visto.update(kw)
+            msg = type("M", (), {"content": "{}"})
+            return type("R", (), {"choices": [type("C", (), {"message": msg})]})
+    monkeypatch.setattr(openai, "OpenAI", Falso)
+    llm._chamar({"provider": "openrouter", "model": "m1, m2", "api_key": "k", "base_url": ""}, "s", "u")
+    assert visto["model"] == "m1" and visto["extra_body"]["models"] == ["m1", "m2"]
+
+
+def test_serper_rotaciona_chaves(monkeypatch):
+    import io, urllib.error
+    from app import chaves
+    chaves._ate.clear()
+    monkeypatch.setattr(get_settings(), "serper_api_key", "ruim, boa")
+    usadas = []
+    def abrir(req, timeout):
+        usadas.append(req.headers["X-api-key"])
+        if req.headers["X-api-key"] == "ruim":
+            raise urllib.error.HTTPError(req.full_url, 429, "cota", {}, None)
+        return io.BytesIO(b'{"organic": []}')
+    monkeypatch.setattr(chaves.urllib.request, "urlopen", abrir)
+    assert chaves.post_serper("http://x", {}) == {"organic": []}
+    assert chaves.post_serper("http://x", {}) == {"organic": []}
+    assert usadas == ["ruim", "boa", "boa"]
