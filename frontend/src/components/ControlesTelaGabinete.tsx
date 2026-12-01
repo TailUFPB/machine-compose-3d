@@ -31,7 +31,7 @@ export default function ControlesTelaGabinete({ tela }: { tela: ControleTela }) 
           <img src={item.miniatura} alt="" width={128} height={72} /><span>{item.titulo}</span>
         </button>)}
       </div>
-      <small>Padrões CC0 · logo TAIL/UFPB · <a href="/tela-gabinete/LICENCA.md" target="_blank" rel="noreferrer">Créditos e licenças</a></small>
+      <small>Padrões CC0 · logo TAIL/UFPB · arte do projeto · <a href="/tela-gabinete/LICENCA.md" target="_blank" rel="noreferrer">Créditos e licenças</a></small>
       <label>Enviar imagem (PNG, JPEG, WebP ou GIF; até 8 MB e 2048 × 2048)
         <input type="file" aria-describedby={tela.erro ? id : undefined} accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => {
           const arquivo = e.target.files?.[0]; e.target.value = "";

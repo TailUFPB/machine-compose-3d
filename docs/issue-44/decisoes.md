@@ -62,3 +62,12 @@ Adicionados os cinco GIFs transparentes de `artifacts/tail-gifs/` ao diretório 
 O GIF de construção tem 180 quadros, acima do limite anterior de 145. O cache agora retém apenas o retângulo ocupado pela imagem, sem duplicar as barras fixas de cada quadro. O orçamento de cache permanece em 32 Mi pixels (32 Mi × 4 bytes de ImageData); o GIF quadrado usa 360 × 360 por quadro e comporta 180 quadros dentro dele. Limite absoluto de 240 quadros e orçamento separado de 48 Mi pixels de patches processados (descartados após compor cada quadro). GIFs 16:9 ocupando o painel inteiro continuam limitados a 145 quadros. Erros mostram o limite calculado por proporção.
 
 Validação: `pnpm typecheck`, 126 testes unitários, 14 testes Playwright da tela e `pnpm build` passaram. O novo teste verifica as nove opções, reprodução e pausa dos cinco GIFs, barras preservadas e restauração da construção de 180 quadros. Captura da galeria revisada em desktop; teste existente também revisa layout a 390 px.
+
+## Complemento — baleia na galeria padrão
+Incluída somente a baleia naturalista aprovada (gravura/aquarela), com GIF original 800 × 400 e miniatura. A galeria tem dez itens. O registro de origem diferencia arte criada para o projeto dos padrões CC0 e da marca TAIL.
+
+Para os 240 quadros da baleia, o cache reduz proporcionalmente a resolução para 528 × 264, preservando todos os quadros, a proporção e a duração, dentro do orçamento anterior de 32 Mi pixels de ImageData. Patches são processados e descartados individualmente, com limite separado de 80 Mi pixels de trabalho. O arquivo original permanece inalterado.
+
+Durante a validação, uma resposta do efeito inicial cancelado pelo StrictMode podia substituir a build já escolhida. Adicionado cleanup para ignorar essa resposta, com teste que atrasa o primeiro carregamento de builds.
+
+Verificação: typecheck, 129 testes unitários, 16 testes de navegador e build de produção aprovados. Reprodução, pausa e restauração da baleia conferidas, além da galeria, upload, link direto, quota e troca de builds.

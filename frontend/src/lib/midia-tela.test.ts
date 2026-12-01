@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buscarMidia, regiaoCacheGif, validarArquivo, validarConteudo, validarDimensoes, validarUrl } from "./midia-tela";
+import { buscarMidia, dimensoesCacheGif, regiaoCacheGif, validarArquivo, validarConteudo, validarDimensoes, validarUrl } from "./midia-tela";
 
 describe("validação de mídia", () => {
   it("recusa formato executável, arquivo vazio e excesso de bytes", () => {
@@ -48,17 +48,38 @@ describe("links e conteúdo", () => {
 describe("cache de GIF", () => {
   it("comporta construção de 180 quadros sem guardar as barras do painel", () => {
     const r = regiaoCacheGif(512, 512);
-    expect(r).toEqual({ x: 140, y: 0, largura: 360, altura: 360, maxQuadros: 240 });
+    expect(r).toEqual({ x: 140, y: 0, largura: 360, altura: 360, maxQuadrosSemReducao: 240 });
     expect(180 * r.largura * r.altura).toBeLessThan(32 * 1024 * 1024);
   });
   it("mantém o orçamento de memória em paisagens, retratos e imagens estreitas", () => {
     for (const [w, h] of [[1920, 1080], [512, 1024], [1024, 512], [1, 2048], [2048, 1]]) {
       const r = regiaoCacheGif(w, h);
-      expect(r.largura * r.altura * r.maxQuadros).toBeLessThanOrEqual(32 * 1024 * 1024);
-      expect(r.maxQuadros).toBeLessThanOrEqual(240);
+      expect(r.largura * r.altura * r.maxQuadrosSemReducao).toBeLessThanOrEqual(32 * 1024 * 1024);
+      expect(r.maxQuadrosSemReducao).toBeLessThanOrEqual(240);
       expect(r.x + r.largura).toBeLessThanOrEqual(640);
       expect(r.y + r.altura).toBeLessThanOrEqual(360);
     }
-    expect(regiaoCacheGif(1920, 1080).maxQuadros).toBe(145);
+    expect(regiaoCacheGif(1920, 1080).maxQuadrosSemReducao).toBe(145);
+  });
+});
+
+describe("resolução adaptativa do cache", () => {
+  it("comporta todos os 240 quadros da baleia dentro dos mesmos 32 Mi pixels", () => {
+    const r = regiaoCacheGif(800, 400);
+    const c = dimensoesCacheGif(r.largura, r.altura, 240);
+    expect(c).toEqual({ largura: 528, altura: 264 });
+    expect(c.largura * c.altura * 240).toBeLessThanOrEqual(32 * 1024 * 1024);
+  });
+  it("preserva a resolução de animações que já cabem no orçamento", () => {
+    expect(dimensoesCacheGif(360, 360, 180)).toEqual({ largura: 360, altura: 360 });
+    expect(dimensoesCacheGif(640, 360, 80)).toEqual({ largura: 640, altura: 360 });
+  });
+  it("mantém o limite de memória com qualquer proporção no máximo de quadros", () => {
+    for (const [w, h] of [[1920, 1080], [512, 1024], [1024, 512], [1, 2048], [2048, 1]]) {
+      const r = regiaoCacheGif(w, h), c = dimensoesCacheGif(r.largura, r.altura, 240);
+      expect(c.largura * c.altura * 240).toBeLessThanOrEqual(32 * 1024 * 1024);
+      expect(c.largura).toBeLessThanOrEqual(r.largura);
+      expect(c.altura).toBeLessThanOrEqual(r.altura);
+    }
   });
 });

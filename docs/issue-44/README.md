@@ -8,7 +8,7 @@ A tela é decorativa: não é um componente físico, não muda preço, ficha, co
 
 - PNG, JPEG, WebP e GIF, até 8 MB e 2048 × 2048 pixels.
 - Ajuste contain em painel 16:9: imagem inteira, com barras quando necessário. Textura sRGB sem tone mapping.
-- GIFs: até 240 quadros, limitados também por 32 Mi pixels efetivamente retidos no cache e 48 Mi pixels de trabalho de decodificação. As barras fixas do painel não são copiadas para cada quadro. O limite por proporção continua sendo 145 quadros quando a imagem ocupa os 640 × 360 completos; uma imagem quadrada usa 360 × 360 e comporta os 180 quadros da construção. Quadros compostos em canvas, transparência e disposal 2/3; reprodução em loop, pausa sem reiniciar. A tela usa canvas 640 × 360 para limitar custo de GPU.
+- GIFs: até 240 quadros, limitados também por 32 Mi pixels efetivamente retidos no cache e 80 Mi pixels de trabalho de decodificação. A resolução do cache diminui proporcionalmente quando necessário, preservando quantidade de quadros, proporção e duração. As barras fixas do painel não são copiadas para cada quadro. Até 145 quadros de 640 × 360 cabem sem redução de resolução; uma imagem quadrada usa 360 × 360 e comporta os 180 quadros da construção sem redução. A baleia, com 240 quadros, usa cache de 528 × 264 e continua exibida no painel com proporção preservada. Quadros compostos em canvas, transparência e disposal 2/3; reprodução em loop, pausa sem reiniciar. A tela usa canvas 640 × 360 para limitar custo de GPU.
 - Links http/https diretos, sem credenciais, timeout de 15 s, MIME e assinatura validados. Páginas HTML e SVG não são aceitos. O servidor de origem precisa permitir CORS; se bloquear, baixe e envie o arquivo.
 - Galeria: padrões geométricos originais dedicados a CC0 e animação do logo TAIL fornecido pelo usuário. A marca e a animação derivada não são CC0; os créditos distinguem os dois grupos. Origem, autor e licença constam do manifesto `frontend/src/lib/galeria-tela.ts` e de `frontend/public/tela-gabinete/LICENCA.md`. Para ampliar, acrescente arquivos e entradas no manifesto. Script de regeneração usa Pillow apenas no desenvolvimento.
 
@@ -63,6 +63,10 @@ Na galeria, escolha **TAIL (GIF)**: logo original em ciano/azul, flutuação sua
 
 Regenerar: `node docs/issue-44/gerar-tail.mjs` na raiz (Playwright do frontend e Python/Pillow). O PNG de entrada permanece inalterado; o desenho vetorial e o movimento estão em `tail-animacao.html`. Créditos da marca em `frontend/public/tela-gabinete/LICENCA.md`.
 
-## Galeria padrão: nove opções
+## Galeria padrão: dez opções
 
 Além de TAIL (GIF), Órbita, Faixas e Pulso (GIF), estão disponíveis por miniatura: **TAIL — Construção (GIF)**, **TAIL — Coração (GIF)**, **TAIL — RGB (GIF)**, **TAIL — Energia (GIF)** e **TAIL — Asas (GIF)**. Os GIFs transparentes de 512 × 512 foram incluídos em `frontend/public/tela-gabinete/` com miniaturas estáticas. Escolher um deles usa os mesmos controles, pausa e persistência por build. A galeria é padrão para todas as builds; a seleção salva de cada build continua sendo restaurada.
+
+### Baleia (GIF)
+
+A baleia naturalista em gravura/aquarela está disponível na galeria padrão, com miniatura e os mesmos controles de reprodução, pausa e persistência por build. O GIF público é uma cópia sem alterações de `artifacts/baleia/baleia_nadando.gif`: 800 × 400, 240 quadros, 8 s e 30 fps médios. A animação infantil anterior não faz parte da galeria. Créditos e origem em `frontend/public/tela-gabinete/LICENCA.md`.

@@ -232,7 +232,7 @@ test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabi
   test.setTimeout(90_000);
   const id = await criarBuild(request), erros = await abrirControles(page, id);
   const galeria = page.getByRole("group", { name: "Galeria de mídias" });
-  await expect(galeria.getByRole("button")).toHaveCount(9);
+  await expect(galeria.getByRole("button")).toHaveCount(10);
   const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   for (const nome of ["Construção", "Coração", "RGB", "Energia", "Asas"]) {
     await galeria.getByRole("button", { name: `Escolher TAIL — ${nome} (GIF)` }).click();
@@ -256,4 +256,50 @@ test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabi
   await expect(page.locator("details")).toContainText("TAIL — Construção (GIF)");
   await page.locator("details").screenshot({ path: testInfo.outputPath("galeria-padrao.png") });
   expect(erros).toEqual([]);
+});
+
+test("baleia naturalista integra a galeria padrão, anima, pausa e restaura", async ({ page, request }, testInfo) => {
+  test.setTimeout(90_000);
+  const id = await criarBuild(request), erros = await abrirControles(page, id);
+  const galeria = page.getByRole("group", { name: "Galeria de mídias" });
+  await expect(galeria.getByRole("button")).toHaveCount(10);
+  await galeria.getByRole("button", { name: "Escolher Baleia (GIF)" }).click();
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 20_000 });
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+  const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const inicial = await imagem(); await expect.poll(imagem).not.toBe(inicial);
+  await page.getByRole("button", { name: "Pausar GIF" }).click(); await page.waitForTimeout(80);
+  const pausada = await imagem(); await page.waitForTimeout(250); expect(await imagem()).toBe(pausada);
+  await salvo(page); await reabrir(page, id);
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("details")).toContainText("Baleia (GIF)");
+  await page.getByRole("button", { name: "Reproduzir GIF" }).click(); await page.waitForTimeout(4000);
+  await page.getByRole("button", { name: "Pausar GIF" }).click();
+  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("baleia-gabinete.png") });
+  await page.getByRole("img", { name: "Prévia da mídia da tela" }).screenshot({ path: testInfo.outputPath("baleia-previa.png") });
+  expect(erros).toEqual([]);
+});
+
+test("resposta inicial atrasada não substitui a build com personalização selecionada", async ({ page, request }) => {
+  const a = await criarBuild(request); await criarBuild(request);
+  let liberar: () => void = () => {};
+  const gate = new Promise<void>((resolve) => { liberar = resolve; });
+  let contador = 0;
+  let primeira: import("@playwright/test").Request | null = null;
+  await page.route("**/builds", async (route) => {
+    const n = ++contador;
+    if (n === 1) primeira = route.request();
+    const response = await route.fetch();
+    if (n === 1) await gate;
+    await route.fulfill({ response });
+  });
+  await abrirControles(page, a);
+  await page.getByRole("button", { name: "Usar imagem inicial" }).click(); await salvo(page);
+  const atrasada = page.waitForResponse((response) => response.request() === primeira);
+  liberar(); await (await atrasada).finished();
+  // Wait for the response's React commit rather than an arbitrary network-idle delay.
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect(page.getByLabel("Trocar de build")).toHaveValue(a);
+  await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
 });

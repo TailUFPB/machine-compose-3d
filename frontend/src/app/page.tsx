@@ -79,9 +79,11 @@ export default function Pagina() {
   const agenteAcao = useAcao();
 
   useEffect(() => {
+    let cancelado = false;
     setErro(null);
     Promise.all([api.saude(), api.jogos(), api.catalogo(), api.builds()])
       .then(([s, j, c, b]) => {
+        if (cancelado) return;
         setFonteDados(s.dados);
         setConsumoSerper(s.consumo_serper ?? null);
         setJogos(j.jogos);
@@ -90,7 +92,8 @@ export default function Pagina() {
         if (b.length) setBuild(b[b.length - 1]);
         setCarregado(true);
       })
-      .catch(() => setErro("Não deu para falar com a API. Confira se o backend está rodando."));
+      .catch(() => { if (!cancelado) setErro("Não deu para falar com a API. Confira se o backend está rodando."); });
+    return () => { cancelado = true; };
   }, [tentativa]);
 
   const atualizar = useCallback((b: Build) => {
