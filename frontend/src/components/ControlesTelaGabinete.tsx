@@ -27,7 +27,8 @@ export default function ControlesTelaGabinete({ tela }: { tela: ControleTela }) 
       <p>Decoração virtual. Não altera hardware, preço ou compatibilidade.</p>
       <label><input type="checkbox" checked={tela.ativa} disabled={!tela.imagem} onChange={(e) => tela.setAtiva(e.target.checked)} /> Exibir tela no gabinete</label>
       <div className={styles.galeria} role="group" aria-label="Galeria de mídias">
-        {GALERIA_TELA.map((item) => <button type="button" className="btn pequeno" key={item.id} onClick={() => void tela.escolherGaleria(item)} aria-label={`Escolher ${item.titulo}`}>
+        {GALERIA_TELA.map((item) => <button type="button" className="btn pequeno" key={item.id} onClick={() => void tela.escolherGaleria(item)} aria-label={`Escolher ${item.titulo}`} aria-pressed={tela.galeriaId === item.id}>
+          {tela.galeriaId === item.id && <span className={styles.selecionada} aria-hidden="true">✓</span>}
           <img src={item.miniatura} alt="" width={128} height={72} /><span>{item.titulo}</span>
         </button>)}
       </div>
@@ -39,8 +40,9 @@ export default function ControlesTelaGabinete({ tela }: { tela: ControleTela }) 
         }} />
       </label>
       <form onSubmit={(e) => { e.preventDefault(); void tela.carregarLink(link); }}>
-        <label htmlFor={`${id}-url`}>Link direto de imagem ou GIF</label>
-        <input id={`${id}-url`} aria-describedby={tela.erro ? id : undefined} type="url" value={link} required placeholder="https://exemplo.com/animacao.gif" onChange={(e) => setLink(e.target.value)} />
+        <label htmlFor={`${id}-url`}>Link de imagem ou GIF</label>
+        <input id={`${id}-url`} aria-describedby={tela.erro ? id : undefined} type="url" value={link} required placeholder="https://tenor.com/... ou link direto do arquivo" onChange={(e) => setLink(e.target.value)} />
+        <small className={styles.ajuda}>Aceita arquivo direto ou a página de um GIF do Tenor.</small>
         <button className="btn pequeno" type="submit">Carregar link</button>
       </form>
       {tela.midia?.animada && <button type="button" className="btn pequeno" aria-pressed={tela.pausada} onClick={() => tela.setPausada(!tela.pausada)}>{tela.pausada ? "Reproduzir GIF" : "Pausar GIF"}</button>}

@@ -32,7 +32,7 @@ test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) 
   await page.waitForTimeout(600);
   expect(await pixels(page)).toEqual(parado);
   await page.route("https://midia.test/tela.gif", (route) => route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif", headers: { "access-control-allow-origin": "*" } }));
-  await page.getByLabel("Link direto de imagem ou GIF").fill("https://midia.test/tela.gif");
+  await page.getByLabel("Link de imagem ou GIF").fill("https://midia.test/tela.gif");
   await page.getByRole("button", { name: "Carregar link" }).click();
   await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await page.getByRole("button", { name: "Remover mídia" }).click();
@@ -134,7 +134,7 @@ test("armazenamento indisponível não impede personalização", async ({ page, 
 test("mídia de link restaura sem acessar novamente o site externo", async ({ page, request }) => {
   const id = await criarBuild(request); await abrirControles(page, id);
   await page.route("https://midia.test/salvo.gif", (route) => route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif" }));
-  await page.getByLabel("Link direto de imagem ou GIF").fill("https://midia.test/salvo.gif");
+  await page.getByLabel("Link de imagem ou GIF").fill("https://midia.test/salvo.gif");
   await page.getByRole("button", { name: "Carregar link" }).click();
   await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible(); await salvo(page);
   let requisicoes = 0;
@@ -182,7 +182,7 @@ test("remover durante download impede resposta atrasada de reaplicar mídia", as
     await aguardar;
     await route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif" }).catch(() => {});
   });
-  await page.getByLabel("Link direto de imagem ou GIF").fill("https://midia.test/lento.gif");
+  await page.getByLabel("Link de imagem ou GIF").fill("https://midia.test/lento.gif");
   await page.getByRole("button", { name: "Carregar link" }).click();
   await expect(page.locator("details").getByRole("status").first()).toContainText("Carregando");
   await page.getByRole("button", { name: "Remover mídia" }).click(); liberar();
@@ -302,4 +302,92 @@ test("resposta inicial atrasada não substitui a build com personalização sele
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(page.getByLabel("Trocar de build")).toHaveValue(a);
   await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
+});
+
+test("galeria destaca a seleção, restaura o destaque e limpa ao aplicar outra origem", async ({ page, request }, testInfo) => {
+  const id = await criarBuild(request); const erros = await abrirControles(page, id);
+  const galeria = page.getByRole("group", { name: "Galeria de mídias" });
+  const orbita = galeria.getByRole("button", { name: "Escolher Órbita" });
+  const faixas = galeria.getByRole("button", { name: "Escolher Faixas" });
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Exibir tela no gabinete").uncheck();
+  await expect(orbita).toHaveAttribute("aria-pressed", "true");
+  await page.locator('input[type="file"]').setInputFiles({ name: "quebrado.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
+  await expect(page.locator("details").getByRole("alert")).toBeVisible();
+  await expect(orbita).toHaveAttribute("aria-pressed", "true");
+  await faixas.focus(); await page.keyboard.press("Enter");
+  await expect(faixas).toHaveAttribute("aria-pressed", "true");
+  await expect(orbita).toHaveAttribute("aria-pressed", "false");
+  await salvo(page); await reabrir(page, id);
+  await expect(faixas).toHaveAttribute("aria-pressed", "true");
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath("selecao-galeria.png"), fullPage: true });
+  await page.locator('input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Usar imagem inicial" }).click();
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await faixas.click(); await expect(faixas).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Remover mídia" }).click();
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+test("restaura destaque de uma escolha salva antes do identificador da galeria", async ({ page, request }) => {
+  const id = await criarBuild(request); await abrirControles(page, id);
+  const orbita = page.getByRole("button", { name: "Escolher Órbita" });
+  await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true"); await salvo(page);
+  await page.evaluate(async (id) => {
+    await new Promise<void>((resolve, reject) => {
+      const r = indexedDB.open("machine-compose-tela", 1);
+      r.onsuccess = () => {
+        const db = r.result, tx = db.transaction("builds", "readwrite"), store = tx.objectStore("builds");
+        const atual = store.get(id);
+        atual.onsuccess = () => { const antigo = atual.result; delete antigo.galeriaId; store.put(antigo, id); };
+        tx.oncomplete = () => { db.close(); resolve(); }; tx.onerror = () => reject(tx.error);
+      };
+    });
+  }, id);
+  await reabrir(page, id); await expect(orbita).toHaveAttribute("aria-pressed", "true");
+});
+
+const LINK_TENOR_TESTE = "https://tenor.com/pt-BR/view/neymar-microwave-edit-neymar-edit-gif-12158801810963356936";
+
+test("página do Tenor usa o resolvedor e restaura o blob sem nova consulta", async ({ page, request }) => {
+  const id = await criarBuild(request), erros = await abrirControles(page, id);
+  let consultas = 0;
+  await page.route("**/api/midia/tenor?*", (route) => {
+    consultas++;
+    expect(new URL(route.request().url()).searchParams.get("url")).toBe(LINK_TENOR_TESTE);
+    return route.fulfill({ path: path.resolve("e2e/fixtures/cores.gif"), contentType: "image/gif" });
+  });
+  const galeria = page.getByRole("group", { name: "Galeria de mídias" });
+  await page.getByRole("button", { name: "Escolher Órbita" }).click();
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await page.getByLabel("Link de imagem ou GIF").fill(LINK_TENOR_TESTE);
+  await page.getByRole("button", { name: "Carregar link" }).click();
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  await expect(page.locator("details")).toContainText("GIF do Tenor");
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
+  const inicio = await pixels(page); await expect.poll(() => pixels(page)).not.toEqual(inicio);
+  await page.getByRole("button", { name: "Pausar GIF" }).click(); await salvo(page);
+  await reabrir(page, id);
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+  await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
+  expect(consultas).toBe(1); expect(erros).toEqual([]);
+});
+
+test("erro do Tenor mantém a seleção anterior e mostra orientação específica", async ({ page, request }) => {
+  const id = await criarBuild(request); await abrirControles(page, id);
+  const faixas = page.getByRole("button", { name: "Escolher Faixas" });
+  await faixas.click(); await expect(faixas).toHaveAttribute("aria-pressed", "true");
+  await page.route("**/api/midia/tenor?*", (route) => route.fulfill({ status: 413, contentType: "application/json", body: JSON.stringify({ erro: "As versões deste GIF no Tenor excedem o limite de 8 MB." }) }));
+  await page.getByLabel("Link de imagem ou GIF").fill(LINK_TENOR_TESTE);
+  await page.getByRole("button", { name: "Carregar link" }).click();
+  await expect(page.locator("details").getByRole("alert")).toContainText("8 MB");
+  await expect(faixas).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("img", { name: "Prévia da mídia da tela" })).toBeVisible();
 });

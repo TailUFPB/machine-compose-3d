@@ -1,3 +1,4 @@
+import { ehLinkTenor } from "./link-tenor";
 import { ajustarImagem, TELA } from "./tela-gabinete";
 
 export interface MidiaTela {
@@ -78,10 +79,15 @@ export async function buscarMidia(texto: string, signal?: AbortSignal): Promise<
   const limite = AbortSignal.timeout(TELA.timeoutMs);
   const combinado = signal ? AbortSignal.any([signal, limite]) : limite;
   try {
-    const r = await fetch(url, { signal: combinado, mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
-    if (!r.ok) throw new Error(`Não foi possível baixar a mídia (HTTP ${r.status}).`);
+    const viaTenor = ehLinkTenor(url);
+    const destino = viaTenor ? `/api/midia/tenor?${new URLSearchParams({ url })}` : url;
+    const r = await fetch(destino, { signal: combinado, mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!r.ok) {
+      const erro = viaTenor ? await r.json().catch(() => null) : null;
+      throw new Error(typeof erro?.erro === "string" ? erro.erro : `Não foi possível baixar a mídia (HTTP ${r.status}).`);
+    }
     const tipo = (r.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-    if (!TIPOS.includes(tipo)) throw new Error("O link deve apontar diretamente para PNG, JPEG, WebP ou GIF, não uma página.");
+    if (!TIPOS.includes(tipo)) throw new Error("Use um arquivo PNG, JPEG, WebP ou GIF direto, ou a página de um GIF do Tenor.");
     if (Number(r.headers.get("content-length")) > TELA.maxBytes) throw new Error("A mídia do link excede 8 MB.");
     if (!r.body) throw new Error("O link retornou uma resposta vazia.");
     const leitor = r.body.getReader(), partes: Uint8Array<ArrayBuffer>[] = [];

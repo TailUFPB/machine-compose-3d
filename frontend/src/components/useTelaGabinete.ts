@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ItemGaleria } from "@/lib/galeria-tela";
+import { GALERIA_TELA, type ItemGaleria } from "@/lib/galeria-tela";
 import { imagemInicial } from "./TelaGabinete3D";
+import { ehLinkTenor } from "@/lib/link-tenor";
 import { buscarMidia, carregarMidia, type MidiaTela } from "@/lib/midia-tela";
 import { guardarTela, lerTela, mensagemPersistencia, type RegistroTela } from "@/lib/persistencia-tela";
 
 export function useTelaGabinete(buildId?: string) {
   const inicial = useMemo(imagemInicial, []);
   const [midia, setMidia] = useState<MidiaTela | null>(null);
+  const [galeriaId, definirGaleriaId] = useState<string | null>(null);
   const [ativa, definirAtiva] = useState(false);
   const [pausada, definirPausada] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [carregando, setCarregando] = useState(false);
@@ -32,7 +34,10 @@ export function useTelaGabinete(buildId?: string) {
           const m = r.inicial ? { canvas: inicial, animada: false } : r.blob ? await carregarMidia(r.blob, p.signal) : null;
           if (p.signal.aborted) return;
           const pausa = r.pausada || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          registro.current = { ...r, pausada: pausa };
+          // Compatibilidade com registros anteriores ao identificador da galeria.
+          const selecionada = r.galeriaId === undefined ? GALERIA_TELA.find((item) => item.titulo === r.titulo)?.id ?? null : r.galeriaId;
+          registro.current = { ...r, pausada: pausa, galeriaId: selecionada };
+          definirGaleriaId(selecionada);
           setMidia(m); definirAtiva(r.ativa); definirPausada(pausa);
         }
       } catch (e) { if (!p.signal.aborted) setAviso(mensagemPersistencia(e)); }
@@ -53,7 +58,7 @@ export function useTelaGabinete(buildId?: string) {
     }).finally(() => { if (vivo.current && v === versaoGravacao.current) setSalvando(false); });
   };
   const cancelar = () => { pedido.current?.abort(); pedido.current = null; setCarregando(false); };
-  const carregar = async (origem: Blob | string, titulo = "Mídia do usuário") => {
+  const carregar = async (origem: Blob | string, titulo = "Mídia do usuário", idGaleria: string | null = null) => {
     cancelar();
     const p = new AbortController(); pedido.current = p;
     setCarregando(true); setErro("");
@@ -61,23 +66,23 @@ export function useTelaGabinete(buildId?: string) {
       const blob = typeof origem === "string" ? await buscarMidia(origem, p.signal) : origem;
       const m = await carregarMidia(blob, p.signal);
       if (p.signal.aborted) return;
-      setMidia(m); definirAtiva(true);
-      salvar({ versao: 1, blob, inicial: false, ativa: true, pausada, titulo });
+      setMidia(m); definirAtiva(true); definirGaleriaId(idGaleria);
+      salvar({ versao: 1, blob, inicial: false, ativa: true, pausada, titulo, galeriaId: idGaleria });
     } catch (e) {
       if (!p.signal.aborted) setErro(e instanceof Error ? e.message : "Falha ao carregar a mídia.");
     } finally { if (!p.signal.aborted) setCarregando(false); }
   };
-  return { imagem: midia?.canvas ?? null, midia, ativa, carregando, restaurando, salvando, erro, aviso,
+  return { imagem: midia?.canvas ?? null, midia, galeriaId, ativa, carregando, restaurando, salvando, erro, aviso,
     titulo: registro.current?.titulo ?? "",
-    upload: (blob: Blob) => carregar(blob), carregarLink: (url: string) => carregar(url), pausada,
+    upload: (blob: Blob) => carregar(blob), carregarLink: (url: string) => carregar(url, ehLinkTenor(url) ? "GIF do Tenor" : "Mídia por link"), pausada,
     setAtiva: (v: boolean) => { definirAtiva(v); if (registro.current) salvar({ ...registro.current, ativa: v }); },
     setPausada: (v: boolean) => { definirPausada(v); if (registro.current) salvar({ ...registro.current, pausada: v }); },
-    escolherGaleria: (item: ItemGaleria) => carregar(new URL(item.arquivo, window.location.origin).href, item.titulo),
+    escolherGaleria: (item: ItemGaleria) => carregar(new URL(item.arquivo, window.location.origin).href, item.titulo, item.id),
     escolherInicial: () => {
-      cancelar(); setMidia({ canvas: inicial, animada: false }); definirAtiva(true); setErro("");
-      salvar({ versao: 1, blob: null, inicial: true, ativa: true, pausada, titulo: "Imagem inicial" });
+      cancelar(); definirGaleriaId(null); setMidia({ canvas: inicial, animada: false }); definirAtiva(true); setErro("");
+      salvar({ versao: 1, blob: null, inicial: true, ativa: true, pausada, titulo: "Imagem inicial", galeriaId: null });
     },
-    remover: () => { cancelar(); setMidia(null); definirAtiva(false); setErro(""); salvar(null); },
+    remover: () => { cancelar(); definirGaleriaId(null); setMidia(null); definirAtiva(false); setErro(""); salvar(null); },
   };
 }
 export type ControleTela = ReturnType<typeof useTelaGabinete>;

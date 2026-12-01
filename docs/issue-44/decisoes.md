@@ -71,3 +71,11 @@ Para os 240 quadros da baleia, o cache reduz proporcionalmente a resolução par
 Durante a validação, uma resposta do efeito inicial cancelado pelo StrictMode podia substituir a build já escolhida. Adicionado cleanup para ignorar essa resposta, com teste que atrasa o primeiro carregamento de builds.
 
 Verificação: typecheck, 129 testes unitários, 16 testes de navegador e build de produção aprovados. Reprodução, pausa e restauração da baleia conferidas, além da galeria, upload, link direto, quota e troca de builds.
+
+## Refinamento — destaque da mídia escolhida
+Miniaturas recebem borda, fundo e marca visual quando selecionadas, com `aria-pressed` e foco de teclado distinto. O ID opcional da galeria é salvo no mesmo registro IndexedDB v1, sem migração destrutiva. Registros antigos são reconhecidos pelo título. Upload/link/imagem inicial removem a seleção após sucesso; erros não trocam a mídia nem o destaque. Ocultar a tela preserva a seleção.
+
+## Correção — link de página do Tenor
+O exemplo fornecido era uma página HTML e o GIF original excedia 8 MiB, por isso o carregamento direto não funcionava. Adicionado resolvedor Next.js com lista fechada de hosts HTTPS e validação de cada redirect; lê metadados do post exato e seleciona a maior versão GIF compatível com o limite. O caso real usa a variante de 935.046 bytes do mesmo GIF. Demais hosts continuam com download direto via navegador, sujeito a CORS; não foi criado proxy arbitrário. Sem dependências novas, chave de API ou relaxamento do limite de uploads.
+
+Verificações finais: typecheck e 145 testes unitários (incluindo HTML, variantes, limite de bytes, timeout, cancelamento, domínios forjados e redirects para rede interna); 20 testes de navegador da tela; um teste real do link enviado, opt-in por TENOR_REAL=1; build de produção com a rota dinâmica aprovada. Seleção revisada visualmente em desktop e layout a 390 px coberto pelo teste existente.

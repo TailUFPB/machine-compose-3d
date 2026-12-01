@@ -1,12 +1,13 @@
 // Registro atômico: mídia e configuração não podem divergir. Nunca vai ao backend.
 export const BANCO_TELA = "machine-compose-tela";
 export interface RegistroTela {
-  versao: 1; blob: Blob | null; inicial: boolean; ativa: boolean; pausada: boolean; titulo: string;
+  versao: 1; blob: Blob | null; inicial: boolean; ativa: boolean; pausada: boolean; titulo: string; galeriaId?: string | null;
 }
 export function validarRegistro(valor: unknown): RegistroTela {
   const r = valor as RegistroTela | null;
   if (!r || r.versao !== 1 || !(r.blob === null || r.blob instanceof Blob) ||
     typeof r.inicial !== "boolean" || typeof r.ativa !== "boolean" || typeof r.pausada !== "boolean" ||
+    (r.galeriaId !== undefined && r.galeriaId !== null && (typeof r.galeriaId !== "string" || !/^[a-z0-9_-]{1,80}$/.test(r.galeriaId))) ||
     typeof r.titulo !== "string" || r.titulo.length > 300 || (r.inicial && r.blob !== null) ||
     (r.ativa && !r.inicial && r.blob === null)) throw new Error("Personalização salva inválida.");
   return r;

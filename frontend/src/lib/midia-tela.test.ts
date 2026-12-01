@@ -29,7 +29,7 @@ describe("links e conteúdo", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("erro", { status: 404 })));
     await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/404/);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("html", { headers: { "content-type": "text/html" } })));
-    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/diretamente/);
+    await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/direto/);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/CORS/);
   });
@@ -38,6 +38,19 @@ describe("links e conteúdo", () => {
     vi.spyOn(AbortSignal, "timeout").mockReturnValue(vencido);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(vencido.reason));
     await expect(buscarMidia("https://site.test/a.gif")).rejects.toThrow(/demorou demais/);
+  });
+  it("encaminha página e CDN do Tenor ao resolvedor local", async () => {
+    const baixar = vi.fn().mockImplementation(() => Promise.resolve(new Response("GIF89a", { headers: { "content-type": "image/gif" } })));
+    vi.stubGlobal("fetch", baixar);
+    const url = "https://tenor.com/pt-BR/view/neymar-edit-gif-12345";
+    expect((await buscarMidia(url)).type).toBe("image/gif");
+    expect(baixar.mock.calls[0][0]).toBe(`/api/midia/tenor?${new URLSearchParams({ url })}`);
+    await buscarMidia("https://media1.tenor.com/m/id/arquivo.gif");
+    expect(baixar.mock.calls[1][0]).toMatch(/^\/api\/midia\/tenor\?/);
+  });
+  it("mostra o erro específico do resolvedor do Tenor", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ erro: "As versões deste GIF excedem 8 MB." }, { status: 413 })));
+    await expect(buscarMidia("https://tenor.com/view/arquivo-gif-12345")).rejects.toThrow(/excedem 8 MB/);
   });
   it("limita bytes mesmo sem Content-Length", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Uint8Array(8 * 1024 * 1024 + 1), { headers: { "content-type": "image/gif" } })));

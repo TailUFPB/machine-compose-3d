@@ -10,5 +10,10 @@
 .conteudo [role="alert"] { border-left: 3px solid #f87171; padding: .5rem; overflow-wrap: anywhere; }
 
 .galeria { display: flex; flex-wrap: wrap; gap: .6rem; }
-.painel .galeria button { display: grid; gap: .3rem; height: auto; min-height: 0; padding: .5rem; white-space: normal; }
+.painel .galeria button { position: relative; display: grid; gap: .3rem; height: auto; min-height: 0; padding: .5rem; white-space: normal; }
 .galeria img { display: block; max-width: 100%; object-fit: contain; }
+
+.painel .galeria button[aria-pressed="true"] { outline: 2px solid #66c0f4; outline-offset: 2px; background: #21465c; }
+.painel .galeria button:focus-visible { outline: 3px solid #e6f4ff; outline-offset: 4px; }
+.selecionada { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #66c0f4; color: #102332; font-weight: 700; }
+.ajuda { display: block; margin: .35rem 0; }
