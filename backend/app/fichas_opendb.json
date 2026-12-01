@@ -1,0 +1,710 @@
+{
+ "r5-5500": {
+  "registro": "AMD Ryzen 5 5500",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+  "specs": {
+   "socket": "AM4",
+   "tdp": 65,
+   "nucleos": 6,
+   "cooler_incluso": true,
+   "memoria": [
+    "DDR4"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500.html"
+ },
+ "r5-5600": {
+  "registro": "AMD Ryzen 5 5600",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+  "specs": {
+   "socket": "AM4",
+   "tdp": 65,
+   "nucleos": 6,
+   "cooler_incluso": true,
+   "memoria": [
+    "DDR4"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html"
+ },
+ "r7-5700x3d": {
+  "registro": "AMD Ryzen 7 5700X3D",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/e11970e8-4f2c-426d-872c-92c0f4160ec4.json",
+  "specs": {
+   "socket": "AM4",
+   "tdp": 105,
+   "nucleos": 8,
+   "memoria": [
+    "DDR4"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-7-5700x3d.html"
+ },
+ "r5-7600": {
+  "registro": "AMD Ryzen 5 7600",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 65,
+   "nucleos": 6,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html"
+ },
+ "r5-7600x": {
+  "registro": "AMD Ryzen 5 7600X",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 105,
+   "nucleos": 6,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600x.html"
+ },
+ "r7-7700": {
+  "registro": "AMD Ryzen 7 7700",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 65,
+   "nucleos": 8,
+   "cooler_incluso": true,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7700.html"
+ },
+ "r7-7800x3d": {
+  "registro": "AMD Ryzen 7 7800X3D",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 120,
+   "nucleos": 8,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html"
+ },
+ "r5-9600x": {
+  "registro": "AMD Ryzen 5 9600X",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 65,
+   "nucleos": 6,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600x.html"
+ },
+ "r7-9700x": {
+  "registro": "AMD Ryzen 7 9700X",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 65,
+   "nucleos": 8,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html"
+ },
+ "r7-9800x3d": {
+  "registro": "AMD Ryzen 7 9800X3D",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 120,
+   "nucleos": 8,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html"
+ },
+ "r9-9900x": {
+  "registro": "AMD Ryzen 9 9900X",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+  "specs": {
+   "socket": "AM5",
+   "tdp": 120,
+   "nucleos": 12,
+   "memoria": [
+    "DDR5"
+   ],
+   "gpu_integrada": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x.html"
+ },
+ "i5-12400f": {
+  "registro": "Intel Core i5 12400F",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+  "specs": {
+   "socket": "LGA1700",
+   "tdp": 65,
+   "nucleos": 6,
+   "cooler_incluso": true,
+   "memoria": [
+    "DDR4",
+    "DDR5"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html"
+ },
+ "i5-13400f": {
+  "registro": "Intel Core i5 13400F",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+  "specs": {
+   "socket": "LGA1700",
+   "tdp": 65,
+   "nucleos": 10,
+   "cooler_incluso": true,
+   "memoria": [
+    "DDR4",
+    "DDR5"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.intel.com/content/www/us/en/products/sku/230501/intel-core-i513400f-processor-20m-cache-up-to-4-60-ghz/specifications.html"
+ },
+ "i5-14600kf": {
+  "registro": "Intel Core i5 14600KF",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/54157058-0ff5-4208-9466-5ce1e985ca7a.json",
+  "specs": {
+   "socket": "LGA1700",
+   "tdp": 125,
+   "nucleos": 14,
+   "memoria": [
+    "DDR4",
+    "DDR5"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.intel.com/content/www/us/en/products/sku/236778/intel-core-i5-processor-14600kf-24m-cache-up-to-5-30-ghz/specifications.html"
+ },
+ "i7-14700kf": {
+  "registro": "Intel Core i7 14700KF",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/402c2508-a75c-4f4d-9d09-778349ae72bb.json",
+  "specs": {
+   "socket": "LGA1700",
+   "tdp": 125,
+   "nucleos": 20,
+   "memoria": [
+    "DDR4",
+    "DDR5"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.intel.com/content/www/us/en/products/sku/236789/intel-core-i7-processor-14700kf-33m-cache-up-to-5-60-ghz/specifications.html"
+ },
+ "mb-a620m-hdv": {
+  "registro": "ASRock A620 M-HDV/M.2+ AM5 DDR5 Micro ATX",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/42464c95-0c03-403d-b724-2c13e99b466d.json",
+  "specs": {
+   "socket": "AM5",
+   "chipset": "A620",
+   "memoria": "DDR5",
+   "slots_ram": 2,
+   "form_factor": "mATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "mb-b650m-a": {
+  "registro": "Asus PRIME B650M-A II",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+  "specs": {
+   "socket": "AM5",
+   "chipset": "B650",
+   "memoria": "DDR5",
+   "slots_ram": 4,
+   "form_factor": "mATX",
+   "bios_flashback": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.asus.com/ph/motherboards-components/motherboards/prime/prime-b650m-a-ii/techspec/"
+ },
+ "mb-b650-gx-ax": {
+  "registro": "GIGABYTE B650 GAMING X AX AM5 DDR5 ATX",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+  "specs": {
+   "socket": "AM5",
+   "chipset": "B650",
+   "memoria": "DDR5",
+   "slots_ram": 4,
+   "form_factor": "ATX",
+   "bios_flashback": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.gigabyte.com/ph/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp"
+ },
+ "mb-b850-tomahawk": {
+  "registro": "MSI MAG B850 TOMAHAWK WIFI",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+  "specs": {
+   "socket": "AM5",
+   "chipset": "B850",
+   "memoria": "DDR5",
+   "slots_ram": 4,
+   "form_factor": "ATX",
+   "bios_flashback": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification"
+ },
+ "mb-b650i-strix": {
+  "registro": "Asus ROG STRIX B650E-I GAMING WIFI",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/26638e1d-9239-4909-ab05-d3ea6057fbdc.json",
+  "specs": {
+   "socket": "AM5",
+   "chipset": "B650E",
+   "memoria": "DDR5",
+   "slots_ram": 2,
+   "form_factor": "ITX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "mb-b550m-vdh": {
+  "registro": "MSI B550M PRO-VDH",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+  "specs": {
+   "socket": "AM4",
+   "chipset": "B550",
+   "memoria": "DDR4",
+   "slots_ram": 4,
+   "form_factor": "mATX",
+   "bios_flashback": true
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.msi.com/Motherboard/B550M-PRO-VDH"
+ },
+ "mb-b550-aorus": {
+  "registro": "GIGABYTE B550 AORUS ELITE V2 AM4 DDR4 ATX",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+  "specs": {
+   "socket": "AM4",
+   "chipset": "B550",
+   "memoria": "DDR4",
+   "slots_ram": 4,
+   "form_factor": "ATX",
+   "bios_flashback": true
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp"
+ },
+ "mb-b760m-d4": {
+  "registro": "MSI B760 PRO B760M-A DDR4 Micro ATX",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/a9974457-2c3a-4eca-80f2-6df7b476cbf6.json",
+  "specs": {
+   "socket": "LGA1700",
+   "chipset": "B760",
+   "memoria": "DDR4",
+   "slots_ram": 4,
+   "form_factor": "mATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "mb-b760-tuf-d5": {
+  "registro": "ASUS TUF GAMING B760-PLUS WIFI",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/127513aa-3cbb-4faf-ae4d-3ca310b0eb26.json",
+  "specs": {
+   "socket": "LGA1700",
+   "chipset": "B760",
+   "memoria": "DDR5",
+   "slots_ram": 4,
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760-plus-wifi/techspec/"
+ },
+ "mb-z790-ud": {
+  "registro": "Gigabyte Z790 UD DDR5 ATX",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/bd01b18d-09a4-4eda-b7dd-3be9822ab529.json",
+  "specs": {
+   "socket": "LGA1700",
+   "chipset": "Z790",
+   "memoria": "DDR5",
+   "slots_ram": 4,
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ram-fury-d5-16": {
+  "registro": "Kingston FURY Beast Black DDR5-5600 CL40 16GB (2x8GB)",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+  "specs": {
+   "ddr": "DDR5",
+   "capacidade_gb": 16,
+   "modulos": 2,
+   "velocidade": 5600,
+   "part_number": "KF556C40BBK2-16"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ram-fury-d5-32": {
+  "registro": "Kingston FURY Beast Black DDR5-6000 CL30 32GB (2x16GB)",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+  "specs": {
+   "ddr": "DDR5",
+   "capacidade_gb": 32,
+   "modulos": 2,
+   "velocidade": 6000,
+   "part_number": "KF560C30BBK2-32"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ram-lancer-d5-32": {
+  "registro": "ADATA XPG LANCER RGB Black DDR5-6000 CL30 32GB (2x16GB)",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+  "specs": {
+   "ddr": "DDR5",
+   "capacidade_gb": 32,
+   "modulos": 2,
+   "velocidade": 6000,
+   "part_number": "AX5U6000C3016G-DCLARBK"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ram-veng-d5-32": {
+  "registro": "Corsair Vengeance RGB DDR5-6000 CL30 32GB (2x16GB)",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+  "specs": {
+   "ddr": "DDR5",
+   "capacidade_gb": 32,
+   "modulos": 2,
+   "velocidade": 6000,
+   "part_number": "CMH32GX5M2B6000Z30"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ram-lpx-d4-32": {
+  "registro": "Corsair Vengeance LPX DDR4-3200 CL16 32GB (2x16GB)",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+  "specs": {
+   "ddr": "DDR4",
+   "capacidade_gb": 32,
+   "modulos": 2,
+   "velocidade": 3200,
+   "part_number": "CMK32GX4M2B3200C16R"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ssd-nv3-1t": {
+  "registro": "Kingston NV3 PCIe 4.0 NVMe SSD 2280 1TB",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/036ace82-80b8-4408-bde3-359bc999ee80.json",
+  "specs": {
+   "capacidade_gb": 1000,
+   "interface": "M.2",
+   "formato": "M.2",
+   "geracao": 4
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.ibuypower.com/gear-store/pc-parts/storage/1tb-kingston-nv3-m.2-pcie-gen-4-nvme-ssd?irgwc=1&afsrc=1"
+ },
+ "ssd-sn770-1t": {
+  "registro": "Western Digital Black SN770 1TB SSD M.2-2280 PCIe 4.0 X4 NVMe",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/eebdf290-b1af-4432-ab43-e66b6afbe752.json",
+  "specs": {
+   "capacidade_gb": 1000,
+   "interface": "M.2",
+   "formato": "M.2",
+   "geracao": 4
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "ssd-990pro-2t": {
+  "registro": "Samsung 990 Pro 2TB SSD M.2-2280 PCIe 4.0 x4 NVMe",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/18e3b4f5-7f63-4cf9-a266-141344d2cd82.json",
+  "specs": {
+   "capacidade_gb": 2000,
+   "interface": "M.2",
+   "formato": "M.2",
+   "geracao": 4
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.samsung.com/in/memory-storage/nvme-ssd/990-pro-2tb-nvme-pcie-gen-4-mz-v9p2t0bw/?srsltid=AfmBOoox-_aPI7caqK9CbYqypefYDVTzczQU1QDIQJKmBr3jvm-vso6C"
+ },
+ "ssd-mx500-1t": {
+  "registro": "Crucial MX500 1TB SSD 2.5\" SATA",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/a3523898-c5d4-47fa-aa0a-55cc4b45031e.json",
+  "specs": {
+   "capacidade_gb": 1024,
+   "interface": "SATA",
+   "formato": "2.5"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "psu-a550bn": {
+  "registro": "MSI MAG A550BN Black 550W Non-Modular 80+ Bronze Certified",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5a1668b7-4339-4473-b693-560801373594.json",
+  "specs": {
+   "potencia_w": 550,
+   "certificacao": "80+ Bronze",
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.msi.com/Power-Supply/MAG-A550BN/Specification"
+ },
+ "psu-cx650": {
+  "registro": "Corsair CX650 (2017) ATX 650W Non-Modular 80+ Bronze Certified",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/37cafcad-23ec-4dc2-945a-15ebfaf516b0.json",
+  "specs": {
+   "potencia_w": 650,
+   "certificacao": "80+ Bronze",
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "psu-core2-750": {
+  "registro": "ADATA XPG Core Reactor II Black 750W Fully Modular 80+ Gold",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5617c4bc-6cb9-4284-b39f-82ae6e47825d.json",
+  "specs": {
+   "potencia_w": 750,
+   "certificacao": "80+ Gold",
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "psu-a750gl": {
+  "registro": "MSI MAG A750GL PCIE5 Black 750W Fully Modular 80+ Gold Certified",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/62108dd6-df4d-4df1-bb13-83644d858991.json",
+  "specs": {
+   "potencia_w": 750,
+   "certificacao": "80+ Gold",
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.msi.com/Power-Supply/MAG-A750GL-PCIE5/Specification"
+ },
+ "psu-rm850e": {
+  "registro": "Corsair RM850e (2025) ATX 850W Fully Modular",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3cb3a850-2b1f-4b75-b205-959244486164.json",
+  "specs": {
+   "potencia_w": 850,
+   "certificacao": "80+ Gold",
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.corsair.com/us/en/p/psu/cp-9020296-na/rme-series-rm850e-fully-modular-low-noise-atx-power-supply-cp-9020296-na?srsltid=AfmBOooFS8XkW4x_8wfH3u1Pk1L1kLj0n8rTI38811cAAsOMppRysYSz"
+ },
+ "psu-focus-1000": {
+  "registro": "SeaSonic FOCUS GX-1000 Black ATX 3.0 ATX 1000W Fully Modular 80+ Gold Certified",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/b9ef5572-c8d9-4d08-ad8e-f371376ec443.json",
+  "specs": {
+   "potencia_w": 1000,
+   "certificacao": "80+ Gold",
+   "form_factor": "ATX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "psu-sf750": {
+  "registro": "Corsair SF750 (2024) SFX 750W Fully Modular 80+ Platinum Certified",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3efcca16-9f79-4a85-a44e-a910968863c8.json",
+  "specs": {
+   "potencia_w": 750,
+   "certificacao": "80+ Platinum",
+   "form_factor": "SFX"
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "case-lancool-216": {
+  "registro": "Lian Li LANCOOL 216 EATX Mid Tower Black Tempered Glass Side Panel",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/687a65ed-557d-4774-99e6-8ef308c9a1ba.json",
+  "specs": {
+   "gpu_max_mm": 392,
+   "cooler_max_mm": 180,
+   "form_factors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "baias": {
+    "2.5": 6,
+    "3.5": 2
+   }
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://lian-li.com/product/lancool-216/"
+ },
+ "case-h5-flow": {
+  "registro": "NZXT H5 Flow (2024) ATX Mid Tower Black with Tempered Glass Side Panel",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88.json",
+  "specs": {
+   "gpu_max_mm": 410,
+   "cooler_max_mm": 170,
+   "form_factors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "baias": {
+    "2.5": 2,
+    "3.5": 1
+   }
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://support.nzxt.com/hc/en-us/articles/40225168535451-H5-Flow-2024-Specs"
+ },
+ "case-air903": {
+  "registro": "Montech AIR 903 BASE ATX Mid Tower Black Tempered Glass Side Panel",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/be18fc71-e783-489b-a496-1a3073b84c41.json",
+  "specs": {
+   "gpu_max_mm": 400,
+   "cooler_max_mm": 180,
+   "form_factors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "baias": {
+    "2.5": 5,
+    "3.5": 2
+   }
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.montechpc.com/air-903-base"
+ },
+ "case-q300l": {
+  "registro": "Cooler Master MasterBox Q300L Black Micro ATX Tower Acrylic Side Panel",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/14790124-e637-43a5-b47d-4551dd07d040.json",
+  "specs": {
+   "gpu_max_mm": 360,
+   "cooler_max_mm": 159,
+   "form_factors": [
+    "mATX",
+    "ITX"
+   ],
+   "baias": {
+    "2.5": 2,
+    "3.5": 1
+   }
+  },
+  "conferido_na_opendb": true,
+  "fabricante_url": "https://www.coolermaster.com/en-global/products/masterbox-q300l/"
+ },
+ "case-nr200p": {
+  "registro": "Cooler Master MasterBox NR200P Mini-ITX Desktop Black Tempered Glass Side Panel",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/cae5e2f6-7057-4968-a589-67229c722a42.json",
+  "specs": {
+   "gpu_max_mm": 330,
+   "cooler_max_mm": 153,
+   "form_factors": [
+    "ITX"
+   ],
+   "baias": {
+    "2.5": 2,
+    "3.5": 1
+   }
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.coolermaster.com/en-global/products/masterbox-nr200p.html"
+ },
+ "clr-ak400": {
+  "registro": "Deepcool AK400 Performance CPU Cooler",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/55036bf4-06d3-4b03-b08f-6e2abbd0d9b4.json",
+  "specs": {
+   "altura_mm": 155,
+   "fans": 1,
+   "fan_mm": 120,
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Performance-CPU-Cooler-1851-1700-AM5/2024/15222.shtml"
+ },
+ "clr-pa120se": {
+  "registro": "Thermalright Peerless Assassin 120 SE Air 155mm Black",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/c252fb6f-5ede-4e6f-a294-89061dde4ab6.json",
+  "specs": {
+   "altura_mm": 155,
+   "fans": 2,
+   "fan_mm": 120,
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.thermalright.com/product/peerless-assassin-120-se-black/"
+ },
+ "clr-nhd15": {
+  "registro": "Noctua NH-D15 G2 Air 168mm Brown / Silver",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/95f33860-0a64-4d74-82e0-5bfabefea62a.json",
+  "specs": {
+   "altura_mm": 168,
+   "fans": 2,
+   "fan_mm": 140,
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": null
+ },
+ "clr-lf3-360": {
+  "registro": "ARCTIC Liquid Freezer III Water 360 56.3 CFM Black",
+  "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+  "specs": {
+   "altura_mm": 69,
+   "radiador_mm": 360,
+   "fans": 3,
+   "fan_mm": 120,
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700"
+   ]
+  },
+  "conferido_na_opendb": false,
+  "fabricante_url": "https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A#specs"
+ }
+}

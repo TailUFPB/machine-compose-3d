@@ -19,7 +19,29 @@
     "cooler_incluso": true,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_incluso": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/bf36a706-491a-45e8-ba4a-8529d3ef91e9.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r5-5600",
@@ -39,7 +61,29 @@
     "cooler_incluso": true,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_incluso": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/04984638-674b-4384-8866-a7b20d55f8b4.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r7-5700x3d",
@@ -59,7 +103,25 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/e11970e8-4f2c-426d-872c-92c0f4160ec4.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/e11970e8-4f2c-426d-872c-92c0f4160ec4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/e11970e8-4f2c-426d-872c-92c0f4160ec4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/e11970e8-4f2c-426d-872c-92c0f4160ec4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/e11970e8-4f2c-426d-872c-92c0f4160ec4.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r5-7600",
@@ -79,7 +141,29 @@
     "cooler_incluso": true,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/6b03b443-7b22-491c-b301-7e2a285359df.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r5-7600x",
@@ -99,7 +183,29 @@
     "cooler_incluso": false,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/fe2cf1aa-c66e-43ec-a55b-997584228dd1.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r7-7700",
@@ -119,7 +225,33 @@
     "cooler_incluso": true,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_incluso": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/ab4fadad-e3a1-41ff-82fd-e16e5af8a324.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r7-7800x3d",
@@ -139,7 +271,29 @@
     "cooler_incluso": false,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/4dcfffec-423b-4052-8aca-db6c0f84bb43.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r5-9600x",
@@ -159,7 +313,29 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/cc0a0e08-bc25-4539-af92-952cced58623.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r7-9700x",
@@ -179,7 +355,29 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/09086e21-4979-41ba-a451-3f8bb1c9cc55.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r7-9800x3d",
@@ -199,7 +397,29 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/7ab840c3-8c52-4ced-a65c-7b0922ca479e.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "r9-9900x",
@@ -219,7 +439,29 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+     "coletado_em": "2026-11-09"
+    },
+    "gpu_integrada": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/b6f5b046-0856-4ef3-9689-5d75ddc92608.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "i5-12400f",
@@ -240,7 +482,29 @@
     "cooler_incluso": true,
     "bios_min": 1
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_incluso": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/19fbd8f2-a226-4b83-9e5d-683db638d337.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "i5-13400f",
@@ -261,7 +525,29 @@
     "cooler_incluso": true,
     "bios_min": 2
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_incluso": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/22546c6c-9af1-4646-a9af-0ede3444c6b7.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "i5-14600kf",
@@ -282,7 +568,25 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/54157058-0ff5-4208-9466-5ce1e985ca7a.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/54157058-0ff5-4208-9466-5ce1e985ca7a.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/54157058-0ff5-4208-9466-5ce1e985ca7a.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/54157058-0ff5-4208-9466-5ce1e985ca7a.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/54157058-0ff5-4208-9466-5ce1e985ca7a.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "i7-14700kf",
@@ -303,7 +607,25 @@
     "cooler_incluso": false,
     "bios_min": 3
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/402c2508-a75c-4f4d-9d09-778349ae72bb.json",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/402c2508-a75c-4f4d-9d09-778349ae72bb.json",
+     "coletado_em": "2026-11-09"
+    },
+    "tdp": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/402c2508-a75c-4f4d-9d09-778349ae72bb.json",
+     "coletado_em": "2026-11-09"
+    },
+    "nucleos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/402c2508-a75c-4f4d-9d09-778349ae72bb.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPU/402c2508-a75c-4f4d-9d09-778349ae72bb.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "rtx-3050-6g",
@@ -933,17 +1255,13 @@
     "socket": "AM5",
     "chipset": "A620",
     "memoria": "DDR5",
-    "slots_ram": 4,
+    "slots_ram": 2,
     "form_factor": "mATX",
     "wifi": false,
     "bios_nivel": 2,
     "bios_flashback": false,
-    "m2_slots": 1,
-    "qvl_memoria": [
-     "ram-fury-d5-16",
-     "ram-fury-d5-32",
-     "ram-lancer-d5-32"
-    ],
+    "m2_slots": 2,
+    "qvl_memoria": null,
     "dimensoes": {
      "c": 244,
      "a": 244
@@ -959,9 +1277,66 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": false
+    "m2_dissipador": false,
+    "m2": [
+     {
+      "nome": "M2_1",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": []
+     },
+     {
+      "nome": "M2_2",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": []
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/42464c95-0c03-403d-b724-2c13e99b466d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/42464c95-0c03-403d-b724-2c13e99b466d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/42464c95-0c03-403d-b724-2c13e99b466d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/42464c95-0c03-403d-b724-2c13e99b466d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/42464c95-0c03-403d-b724-2c13e99b466d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b650m-a",
@@ -976,12 +1351,13 @@
     "form_factor": "mATX",
     "wifi": false,
     "bios_nivel": 2,
-    "bios_flashback": false,
+    "bios_flashback": true,
     "m2_slots": 2,
     "qvl_memoria": [
      "ram-fury-d5-16",
      "ram-fury-d5-32",
-     "ram-lancer-d5-32"
+     "ram-lancer-d5-32",
+     "ram-veng-d5-32"
     ],
     "dimensoes": {
      "c": 244,
@@ -998,9 +1374,73 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": false
+    "m2_dissipador": false,
+    "m2": [
+     {
+      "nome": "M.2_1",
+      "geracao": 5,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": false,
+      "obs": "PCIe 4.0 com Ryzen 8000"
+     },
+     {
+      "nome": "M.2_2",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": false
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/techspec/",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+     "coletado_em": "2026-11-09"
+    },
+    "bios_flashback": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/9ea344c7-8efd-41dc-9741-d58bdcc0acde.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/helpdesk_qvl_memory",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b650-gx-ax",
@@ -1020,8 +1460,7 @@
     "qvl_memoria": [
      "ram-fury-d5-16",
      "ram-fury-d5-32",
-     "ram-lancer-d5-32",
-     "ram-veng-d5-32"
+     "ram-lancer-d5-32"
     ],
     "dimensoes": {
      "c": 305,
@@ -1040,9 +1479,75 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": true
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M2A_CPU",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "obs": "PCIe 5.0 na revisão 1.2 da placa; 4.0 nas 1.0/1.1"
+     },
+     {
+      "nome": "M2B_CPU",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": []
+     },
+     {
+      "nome": "M2C_SB",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": []
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+     "coletado_em": "2026-11-09"
+    },
+    "bios_flashback": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/d86e45c3-7e70-4f99-bcbf-5e5769b92fbd.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/support#Support-Memory-Support",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b850-tomahawk",
@@ -1058,7 +1563,7 @@
     "wifi": true,
     "bios_nivel": 3,
     "bios_flashback": true,
-    "m2_slots": 4,
+    "m2_slots": 3,
     "qvl_memoria": [
      "ram-fury-d5-16",
      "ram-fury-d5-32",
@@ -1083,9 +1588,83 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": true
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M2_1",
+      "geracao": 5,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": true,
+      "obs": "PCIe 4.0 com Ryzen 8000"
+     },
+     {
+      "nome": "M2_2",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": true,
+      "obs": "Com SSD 22110 aqui, o M2_3 só aceita 2260 (limite físico, não de lanes)"
+     },
+     {
+      "nome": "M2_3",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": true
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+     "coletado_em": "2026-11-09"
+    },
+    "bios_flashback": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/265100d3-3431-4719-ba34-c163ae796cc2.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/support#mem",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b650i-strix",
@@ -1125,9 +1704,68 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": true
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M.2_1",
+      "geracao": 5,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": true
+     },
+     {
+      "nome": "M.2_2",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "obs": "No verso da placa"
+     }
+    ],
+    "sata_portas": 2
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/26638e1d-9239-4909-ab05-d3ea6057fbdc.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/26638e1d-9239-4909-ab05-d3ea6057fbdc.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/26638e1d-9239-4909-ab05-d3ea6057fbdc.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/26638e1d-9239-4909-ab05-d3ea6057fbdc.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/26638e1d-9239-4909-ab05-d3ea6057fbdc.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/helpdesk_qvl_memory/",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b550m-vdh",
@@ -1152,9 +1790,73 @@
      "c": 244,
      "a": 244
     },
-    "m2_dissipador": false
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M2_1",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": true,
+      "ao_usar": [],
+      "dissipador": true,
+      "obs": "PCIe 3.0 conforme o processador"
+     },
+     {
+      "nome": "M2_2",
+      "geracao": 3,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": false
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+     "coletado_em": "2026-11-09"
+    },
+    "bios_flashback": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/de2224a3-0acd-40d1-a534-138266eb5484.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.msi.com/Motherboard/B550M-PRO-VDH/support#mem",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b550-aorus",
@@ -1172,7 +1874,6 @@
     "bios_flashback": true,
     "m2_slots": 2,
     "qvl_memoria": [
-     "ram-fury-d4-16",
      "ram-lpx-d4-32"
     ],
     "dimensoes": {
@@ -1192,9 +1893,73 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": true
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M2A_CPU",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": true,
+      "ao_usar": [],
+      "dissipador": true,
+      "obs": "PCIe 3.0 com Ryzen série G"
+     },
+     {
+      "nome": "M2B_SB",
+      "geracao": 3,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": true,
+      "ao_usar": [],
+      "dissipador": false
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+     "coletado_em": "2026-11-09"
+    },
+    "bios_flashback": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/b90a04b3-ee24-439e-91aa-167bc902670b.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/support#Support-Memory-Support",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://download.gigabyte.com/FileList/Manual/mb_manual_b550-aorus-elite-series_1504_e.pdf",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b760m-d4",
@@ -1230,9 +1995,70 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": true
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M2_1",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": []
+     },
+     {
+      "nome": "M2_2",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": true,
+      "ao_usar": [
+       {
+        "tipo": "sata",
+        "alvo": "SATA8",
+        "efeito": "desativa",
+        "portas": 1,
+        "so_m2_sata": true
+       }
+      ]
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/Specification",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/a9974457-2c3a-4eca-80f2-6df7b476cbf6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/a9974457-2c3a-4eca-80f2-6df7b476cbf6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/a9974457-2c3a-4eca-80f2-6df7b476cbf6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/a9974457-2c3a-4eca-80f2-6df7b476cbf6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/a9974457-2c3a-4eca-80f2-6df7b476cbf6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/Specification",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/Specification",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/support#mem",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-b760-tuf-d5",
@@ -1271,9 +2097,74 @@
      "RJ45",
      "audio"
     ],
-    "m2_dissipador": true
+    "m2_dissipador": true,
+    "m2": [
+     {
+      "nome": "M.2_1",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": []
+     },
+     {
+      "nome": "M.2_2",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": []
+     },
+     {
+      "nome": "M.2_3",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": []
+     }
+    ],
+    "sata_portas": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760-plus-wifi/techspec/",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/127513aa-3cbb-4faf-ae4d-3ca310b0eb26.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/127513aa-3cbb-4faf-ae4d-3ca310b0eb26.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/127513aa-3cbb-4faf-ae4d-3ca310b0eb26.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/127513aa-3cbb-4faf-ae4d-3ca310b0eb26.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/127513aa-3cbb-4faf-ae4d-3ca310b0eb26.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760-plus-wifi/helpdesk_qvl_memory",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "mb-z790-ud",
@@ -1312,9 +2203,78 @@
      "USB-A",
      "RJ45",
      "audio"
-    ]
+    ],
+    "m2": [
+     {
+      "nome": "M2A_CPU",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "cpu",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": true
+     },
+     {
+      "nome": "M2P_SB",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": false
+     },
+     {
+      "nome": "M2Q_SB",
+      "geracao": 4,
+      "lanes": 4,
+      "origem": "chipset",
+      "aceita_sata": false,
+      "ao_usar": [],
+      "dissipador": false
+     }
+    ],
+    "sata_portas": 6,
+    "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+   "specs_origem": {
+    "socket": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/bd01b18d-09a4-4eda-b7dd-3be9822ab529.json",
+     "coletado_em": "2026-11-09"
+    },
+    "chipset": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/bd01b18d-09a4-4eda-b7dd-3be9822ab529.json",
+     "coletado_em": "2026-11-09"
+    },
+    "memoria": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/bd01b18d-09a4-4eda-b7dd-3be9822ab529.json",
+     "coletado_em": "2026-11-09"
+    },
+    "slots_ram": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/bd01b18d-09a4-4eda-b7dd-3be9822ab529.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Motherboard/bd01b18d-09a4-4eda-b7dd-3be9822ab529.json",
+     "coletado_em": "2026-11-09"
+    },
+    "m2": {
+     "url": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+     "coletado_em": "2026-11-09"
+    },
+    "sata_portas": {
+     "url": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+     "coletado_em": "2026-11-09"
+    },
+    "qvl_memoria": {
+     "url": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/support#Support-Memory-Support",
+     "coletado_em": "2026-11-09"
+    },
+    "m2_dissipador": {
+     "url": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ram-fury-d5-16",
@@ -1326,9 +2286,32 @@
     "capacidade_gb": 16,
     "modulos": 2,
     "velocidade": 5600,
-    "altura_mm": 34
+    "altura_mm": 34,
+    "part_number": "KF556C40BBK2-16"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+   "specs_origem": {
+    "ddr": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "modulos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "velocidade": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "part_number": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/922b8573-7199-4063-b7aa-484f790aa5b4.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ram-fury-d5-32",
@@ -1340,9 +2323,32 @@
     "capacidade_gb": 32,
     "modulos": 2,
     "velocidade": 6000,
-    "altura_mm": 34
+    "altura_mm": 34,
+    "part_number": "KF560C30BBK2-32"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+   "specs_origem": {
+    "ddr": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "modulos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "velocidade": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "part_number": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/84427fd2-d30e-4ade-8bd2-d5b1094bf09e.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ram-lancer-d5-32",
@@ -1354,9 +2360,32 @@
     "capacidade_gb": 32,
     "modulos": 2,
     "velocidade": 6000,
-    "altura_mm": 31
+    "altura_mm": 31,
+    "part_number": "AX5U6000C3016G-DCLARBK"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+   "specs_origem": {
+    "ddr": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+     "coletado_em": "2026-11-09"
+    },
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+     "coletado_em": "2026-11-09"
+    },
+    "modulos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+     "coletado_em": "2026-11-09"
+    },
+    "velocidade": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+     "coletado_em": "2026-11-09"
+    },
+    "part_number": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/9b609a0e-977b-4cbd-a0b8-499608d9a93c.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ram-veng-d5-32",
@@ -1368,9 +2397,32 @@
     "capacidade_gb": 32,
     "modulos": 2,
     "velocidade": 6000,
-    "altura_mm": 44
+    "altura_mm": 44,
+    "part_number": "CMH32GX5M2B6000Z30"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+   "specs_origem": {
+    "ddr": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+     "coletado_em": "2026-11-09"
+    },
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+     "coletado_em": "2026-11-09"
+    },
+    "modulos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+     "coletado_em": "2026-11-09"
+    },
+    "velocidade": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+     "coletado_em": "2026-11-09"
+    },
+    "part_number": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/693db7cd-a751-4f63-907e-b3917242b71f.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ram-fury-d4-16",
@@ -1396,9 +2448,32 @@
     "capacidade_gb": 32,
     "modulos": 2,
     "velocidade": 3200,
-    "altura_mm": 31
+    "altura_mm": 31,
+    "part_number": "CMK32GX4M2B3200C16R"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+   "specs_origem": {
+    "ddr": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+     "coletado_em": "2026-11-09"
+    },
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+     "coletado_em": "2026-11-09"
+    },
+    "modulos": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+     "coletado_em": "2026-11-09"
+    },
+    "velocidade": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+     "coletado_em": "2026-11-09"
+    },
+    "part_number": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/RAM/8069cf8c-4604-4cb2-94f3-0123957e9699.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ssd-nv3-1t",
@@ -1408,9 +2483,28 @@
    "specs": {
     "interface": "M.2",
     "capacidade_gb": 1000,
-    "formato": "M.2"
+    "formato": "M.2",
+    "geracao": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/036ace82-80b8-4408-bde3-359bc999ee80.json",
+   "specs_origem": {
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/036ace82-80b8-4408-bde3-359bc999ee80.json",
+     "coletado_em": "2026-11-09"
+    },
+    "interface": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/036ace82-80b8-4408-bde3-359bc999ee80.json",
+     "coletado_em": "2026-11-09"
+    },
+    "formato": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/036ace82-80b8-4408-bde3-359bc999ee80.json",
+     "coletado_em": "2026-11-09"
+    },
+    "geracao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/036ace82-80b8-4408-bde3-359bc999ee80.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ssd-sn770-1t",
@@ -1420,9 +2514,28 @@
    "specs": {
     "interface": "M.2",
     "capacidade_gb": 1000,
-    "formato": "M.2"
+    "formato": "M.2",
+    "geracao": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/eebdf290-b1af-4432-ab43-e66b6afbe752.json",
+   "specs_origem": {
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/eebdf290-b1af-4432-ab43-e66b6afbe752.json",
+     "coletado_em": "2026-11-09"
+    },
+    "interface": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/eebdf290-b1af-4432-ab43-e66b6afbe752.json",
+     "coletado_em": "2026-11-09"
+    },
+    "formato": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/eebdf290-b1af-4432-ab43-e66b6afbe752.json",
+     "coletado_em": "2026-11-09"
+    },
+    "geracao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/eebdf290-b1af-4432-ab43-e66b6afbe752.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ssd-990pro-2t",
@@ -1431,9 +2544,29 @@
    "modelo": "990 Pro 2TB NVMe",
    "specs": {
     "interface": "M.2",
-    "capacidade_gb": 2000
+    "capacidade_gb": 2000,
+    "formato": "M.2",
+    "geracao": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/18e3b4f5-7f63-4cf9-a266-141344d2cd82.json",
+   "specs_origem": {
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/18e3b4f5-7f63-4cf9-a266-141344d2cd82.json",
+     "coletado_em": "2026-11-09"
+    },
+    "interface": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/18e3b4f5-7f63-4cf9-a266-141344d2cd82.json",
+     "coletado_em": "2026-11-09"
+    },
+    "formato": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/18e3b4f5-7f63-4cf9-a266-141344d2cd82.json",
+     "coletado_em": "2026-11-09"
+    },
+    "geracao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/18e3b4f5-7f63-4cf9-a266-141344d2cd82.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ssd-mx500-1t",
@@ -1442,10 +2575,24 @@
    "modelo": "MX500 1TB SATA",
    "specs": {
     "interface": "SATA",
-    "capacidade_gb": 1000,
+    "capacidade_gb": 1024,
     "formato": "2.5"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/a3523898-c5d4-47fa-aa0a-55cc4b45031e.json",
+   "specs_origem": {
+    "capacidade_gb": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/a3523898-c5d4-47fa-aa0a-55cc4b45031e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "interface": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/a3523898-c5d4-47fa-aa0a-55cc4b45031e.json",
+     "coletado_em": "2026-11-09"
+    },
+    "formato": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/Storage/a3523898-c5d4-47fa-aa0a-55cc4b45031e.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-a550bn",
@@ -1467,7 +2614,21 @@
      "l": 140
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5a1668b7-4339-4473-b693-560801373594.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5a1668b7-4339-4473-b693-560801373594.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5a1668b7-4339-4473-b693-560801373594.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5a1668b7-4339-4473-b693-560801373594.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-cx650",
@@ -1489,7 +2650,21 @@
      "l": 140
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/37cafcad-23ec-4dc2-945a-15ebfaf516b0.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/37cafcad-23ec-4dc2-945a-15ebfaf516b0.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/37cafcad-23ec-4dc2-945a-15ebfaf516b0.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/37cafcad-23ec-4dc2-945a-15ebfaf516b0.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-core2-750",
@@ -1511,7 +2686,21 @@
      "l": 140
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5617c4bc-6cb9-4284-b39f-82ae6e47825d.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5617c4bc-6cb9-4284-b39f-82ae6e47825d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5617c4bc-6cb9-4284-b39f-82ae6e47825d.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/5617c4bc-6cb9-4284-b39f-82ae6e47825d.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-a750gl",
@@ -1534,7 +2723,21 @@
      "l": 140
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/62108dd6-df4d-4df1-bb13-83644d858991.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/62108dd6-df4d-4df1-bb13-83644d858991.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/62108dd6-df4d-4df1-bb13-83644d858991.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/62108dd6-df4d-4df1-bb13-83644d858991.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-rm850e",
@@ -1557,7 +2760,21 @@
      "l": 140
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3cb3a850-2b1f-4b75-b205-959244486164.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3cb3a850-2b1f-4b75-b205-959244486164.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3cb3a850-2b1f-4b75-b205-959244486164.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3cb3a850-2b1f-4b75-b205-959244486164.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-focus-1000",
@@ -1580,7 +2797,21 @@
      "l": 140
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/b9ef5572-c8d9-4d08-ad8e-f371376ec443.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/b9ef5572-c8d9-4d08-ad8e-f371376ec443.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/b9ef5572-c8d9-4d08-ad8e-f371376ec443.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/b9ef5572-c8d9-4d08-ad8e-f371376ec443.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "psu-sf750",
@@ -1603,7 +2834,21 @@
      "l": 100
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3efcca16-9f79-4a85-a44e-a910968863c8.json",
+   "specs_origem": {
+    "potencia_w": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3efcca16-9f79-4a85-a44e-a910968863c8.json",
+     "coletado_em": "2026-11-09"
+    },
+    "certificacao": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3efcca16-9f79-4a85-a44e-a910968863c8.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factor": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PSU/3efcca16-9f79-4a85-a44e-a910968863c8.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "case-lancool-216",
@@ -1640,11 +2885,29 @@
     },
     "lateral": "vidro",
     "baias": {
-     "2.5": 2,
+     "2.5": 6,
      "3.5": 2
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/687a65ed-557d-4774-99e6-8ef308c9a1ba.json",
+   "specs_origem": {
+    "gpu_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/687a65ed-557d-4774-99e6-8ef308c9a1ba.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/687a65ed-557d-4774-99e6-8ef308c9a1ba.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factors": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/687a65ed-557d-4774-99e6-8ef308c9a1ba.json",
+     "coletado_em": "2026-11-09"
+    },
+    "baias": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/687a65ed-557d-4774-99e6-8ef308c9a1ba.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "case-h5-flow",
@@ -1657,9 +2920,9 @@
      "mATX",
      "ITX"
     ],
-    "gpu_max_mm": 365,
+    "gpu_max_mm": 410,
     "gpu_max_com_radiador_frontal_mm": 305,
-    "cooler_max_mm": 165,
+    "cooler_max_mm": 170,
     "radiadores": [
      240,
      280,
@@ -1685,7 +2948,25 @@
      "3.5": 1
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88.json",
+   "specs_origem": {
+    "gpu_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factors": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88.json",
+     "coletado_em": "2026-11-09"
+    },
+    "baias": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "case-air903",
@@ -1720,9 +3001,31 @@
      "topo": 3,
      "traseira": 1
     },
-    "lateral": "vidro"
+    "lateral": "vidro",
+    "baias": {
+     "2.5": 5,
+     "3.5": 2
+    }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/be18fc71-e783-489b-a496-1a3073b84c41.json",
+   "specs_origem": {
+    "gpu_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/be18fc71-e783-489b-a496-1a3073b84c41.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/be18fc71-e783-489b-a496-1a3073b84c41.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factors": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/be18fc71-e783-489b-a496-1a3073b84c41.json",
+     "coletado_em": "2026-11-09"
+    },
+    "baias": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/be18fc71-e783-489b-a496-1a3073b84c41.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "case-q300l",
@@ -1759,7 +3062,25 @@
      "3.5": 1
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/14790124-e637-43a5-b47d-4551dd07d040.json",
+   "specs_origem": {
+    "gpu_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/14790124-e637-43a5-b47d-4551dd07d040.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/14790124-e637-43a5-b47d-4551dd07d040.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factors": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/14790124-e637-43a5-b47d-4551dd07d040.json",
+     "coletado_em": "2026-11-09"
+    },
+    "baias": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/14790124-e637-43a5-b47d-4551dd07d040.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "case-nr200p",
@@ -1772,7 +3093,7 @@
     ],
     "gpu_max_mm": 330,
     "gpu_max_com_radiador_frontal_mm": 330,
-    "cooler_max_mm": 155,
+    "cooler_max_mm": 153,
     "radiadores": [
      240,
      280
@@ -1788,11 +3109,29 @@
     },
     "lateral": "chapa",
     "baias": {
-     "2.5": 3,
+     "2.5": 2,
      "3.5": 1
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/cae5e2f6-7057-4968-a589-67229c722a42.json",
+   "specs_origem": {
+    "gpu_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/cae5e2f6-7057-4968-a589-67229c722a42.json",
+     "coletado_em": "2026-11-09"
+    },
+    "cooler_max_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/cae5e2f6-7057-4968-a589-67229c722a42.json",
+     "coletado_em": "2026-11-09"
+    },
+    "form_factors": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/cae5e2f6-7057-4968-a589-67229c722a42.json",
+     "coletado_em": "2026-11-09"
+    },
+    "baias": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/PCCase/cae5e2f6-7057-4968-a589-67229c722a42.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "clr-ak400",
@@ -1814,7 +3153,25 @@
     "fan_mm": 120,
     "heatpipes": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/55036bf4-06d3-4b03-b08f-6e2abbd0d9b4.json",
+   "specs_origem": {
+    "altura_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/55036bf4-06d3-4b03-b08f-6e2abbd0d9b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fans": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/55036bf4-06d3-4b03-b08f-6e2abbd0d9b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fan_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/55036bf4-06d3-4b03-b08f-6e2abbd0d9b4.json",
+     "coletado_em": "2026-11-09"
+    },
+    "sockets": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/55036bf4-06d3-4b03-b08f-6e2abbd0d9b4.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "clr-pa120se",
@@ -1836,7 +3193,25 @@
     "fan_mm": 120,
     "heatpipes": 6
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/c252fb6f-5ede-4e6f-a294-89061dde4ab6.json",
+   "specs_origem": {
+    "altura_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/c252fb6f-5ede-4e6f-a294-89061dde4ab6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fans": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/c252fb6f-5ede-4e6f-a294-89061dde4ab6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fan_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/c252fb6f-5ede-4e6f-a294-89061dde4ab6.json",
+     "coletado_em": "2026-11-09"
+    },
+    "sockets": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/c252fb6f-5ede-4e6f-a294-89061dde4ab6.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "clr-nhd15",
@@ -1857,7 +3232,25 @@
     "fans": 2,
     "fan_mm": 140
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/95f33860-0a64-4d74-82e0-5bfabefea62a.json",
+   "specs_origem": {
+    "altura_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/95f33860-0a64-4d74-82e0-5bfabefea62a.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fans": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/95f33860-0a64-4d74-82e0-5bfabefea62a.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fan_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/95f33860-0a64-4d74-82e0-5bfabefea62a.json",
+     "coletado_em": "2026-11-09"
+    },
+    "sockets": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/95f33860-0a64-4d74-82e0-5bfabefea62a.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "clr-kraken-240",
@@ -1888,7 +3281,7 @@
    "modelo": "Liquid Freezer III 360",
    "specs": {
     "refrigeracao": "aio",
-    "altura_mm": 53,
+    "altura_mm": 69,
     "tdp_suportado": 300,
     "sockets": [
      "AM4",
@@ -1900,7 +3293,29 @@
     "fans": 3,
     "fan_mm": 120
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+   "specs_origem": {
+    "altura_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+     "coletado_em": "2026-11-09"
+    },
+    "radiador_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fans": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+     "coletado_em": "2026-11-09"
+    },
+    "fan_mm": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+     "coletado_em": "2026-11-09"
+    },
+    "sockets": {
+     "url": "https://github.com/buildcores/buildcores-open-db/blob/1a914da8dc73d06f814ef05a7e2067ac1e5c5032/open-db/CPUCooler/e659af0a-6894-4348-ac74-500368adfa38.json",
+     "coletado_em": "2026-11-09"
+    }
+   }
   },
   {
    "id": "ext-pasta",

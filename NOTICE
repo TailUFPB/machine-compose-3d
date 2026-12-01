@@ -1,0 +1,15 @@
+Dados de terceiros
+
+backend/app/fichas_opendb.json e os campos de backend/app/seed.json e supabase/seed.sql derivados dele contêm dados da
+BuildCores OpenDB (https://github.com/buildcores/buildcores-open-db), licenciados sob Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0):
+https://github.com/buildcores/buildcores-open-db/blob/main/LICENSE.txt
+
+Versão de origem: commit 1a914da8dc73d06f814ef05a7e2067ac1e5c5032.
+Alterações: seleção de 50 registros (scripts/opendb_ids.json), conversão dos campos para as chaves deste projeto e
+descarte de valores zerados ou nulos (scripts/fichas_opendb.py). Cada campo guarda a URL do registro de origem.
+
+Esses dados só podem ser usados sem fim comercial, e quem os redistribuir ou adaptar deve manter a mesma licença.
+
+backend/app/fichas_placas.json reúne fatos de especificação lidos nas páginas e manuais da ASRock, ASUS, Gigabyte e
+MSI, com a URL de cada campo. Os manuais e páginas continuam sendo dos respectivos fabricantes.

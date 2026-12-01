@@ -101,7 +101,7 @@ def _completar(store: Store, fixos: dict[str, Componente], orcamento: float) -> 
         for gb in ([32] if orcamento >= 5000 else []) + [16]:
             base = [c for c in tipo("memoria") if c.specs["ddr"] == mb.specs["memoria"] and c.specs["capacidade_gb"] == gb
                     and (not cooler or cooler.specs["refrigeracao"] != "ar" or c.specs["altura_mm"] <= cooler.specs["ram_altura_max_mm"])]
-            x = _barato(store, [c for c in base if c.id in mb.specs["qvl_memoria"]] or base)
+            x = _barato(store, [c for c in base if c.id in (mb.specs.get("qvl_memoria") or [])] or base)
             # 32 GB só entra se couber na fatia da memória; senão cai para 16 GB em vez de dominar o total
             if x and (gb == 16 or preco_ref(store, x.id) <= teto):
                 p["memoria"] = x

@@ -93,8 +93,9 @@ def test_valor_sem_url_nao_e_gravado(store):
 
 def test_sem_pagina_do_fabricante_nada_e_gravado(store, busca, monkeypatch):
     vistos = llm_devolve(monkeypatch, EXTRAIDO)
+    antes = dict(store.get("clr-ak400").specs_origem)   # o seed já traz a origem dos campos com ficha
     r = ficha.extrair(store, "clr-ak400")   # a amostra não tem resultado da DeepCool
-    assert not r.executou and not r.gravados and not vistos and not store.get("clr-ak400").specs_origem
+    assert not r.executou and not r.gravados and not vistos and store.get("clr-ak400").specs_origem == antes
 
 
 @pytest.mark.parametrize("chave, provedor", [("", "openai"), ("chave-teste", "none")])
@@ -115,7 +116,7 @@ def test_rota_da_ficha_e_origem_na_cena(client, store, busca, monkeypatch):
     for c in BASE_OK:
         add(client, bid, c)
     pecas = {p["id"]: p for p in client.get(f"/builds/{bid}/cena").json()["pecas"]}
-    assert all(p["origem"] == {} for p in pecas.values())            # seed não tem URL
+    assert pecas["rtx-4060-8g"]["origem"] == {}                      # placa de vídeo ainda não tem ficha com fonte
     assert pecas["case-lancool-216"]["specs"]["posicoes_fan"]["traseira"] == 1
     r = client.post("/componentes/rtx-4060-8g/ficha").json()
     assert r["gravados"] == {"fans": 2} and r["descartados"][0]["campo"] == "fan_mm"
@@ -127,8 +128,7 @@ def test_rota_da_ficha_e_origem_na_cena(client, store, busca, monkeypatch):
 def test_seed_tem_campos_novos_e_lacunas(store):
     tem = lambda tipo, campo: [campo in c.specs for c in store.por_tipo(tipo)]
     for tipo, campo in [("gpu", "fans"), ("gpu", "saidas"), ("cooler", "heatpipes"), ("placa_mae", "portas_traseiras"),
-                        ("placa_mae", "m2_dissipador"), ("gabinete", "baias"), ("gabinete", "lateral"),
-                        ("armazenamento", "formato")]:
+                        ("gabinete", "lateral")]:
         assert any(tem(tipo, campo)) and not all(tem(tipo, campo)), (tipo, campo)   # parte fica para a estimativa
     for c in store.componentes.values():
         for campo in ficha.CAMPOS.get(c.tipo, {}):
@@ -150,9 +150,10 @@ def _serper_devolve(monkeypatch, corpo):
 def test_host_que_so_contem_a_marca_nao_e_o_fabricante(store, busca, monkeypatch, comp_id, link):
     _serper_devolve(monkeypatch, {"organic": [{"link": link, "title": "t", "snippet": "s"}]})
     vistos = llm_devolve(monkeypatch, {"fans": 4, "formato": "3.5"})
+    antes = dict(store.componentes[comp_id].specs_origem)
     r = ficha.extrair(store, comp_id)
     assert not r.executou and not r.gravados and not vistos
-    assert not store.componentes[comp_id].specs_origem
+    assert store.componentes[comp_id].specs_origem == antes
 
 
 @pytest.mark.parametrize("corpo", [{"organic": None}, {"organic": ["x"]}, {"organic": "x"}, {}])
@@ -175,3 +176,11 @@ def test_redirecionamento_so_para_o_mesmo_host_em_https():
     assert h.redirect_request(req, None, 302, "Found", {}, "http://169.254.169.254/latest") is None
     assert h.redirect_request(req, None, 302, "Found", {}, "https://outro.com/b") is None
     assert h.redirect_request(req, None, 302, "Found", {}, "https://www.nvidia.com/b") is not None
+
+
+def test_pecas_com_ficha_tem_fonte_real(store):
+    """Ficam em seed:demo só as placas de vídeo (o catálogo cita o chip, não o modelo), os extras e duas peças sem registro."""
+    sem_ficha = {c.id for c in store.componentes.values() if c.fonte.startswith("seed:demo")}
+    assert sem_ficha == {c.id for c in store.componentes.values() if c.tipo in ("gpu", "extra")} | {"ram-fury-d4-16", "clr-kraken-240"}
+    for c in store.por_tipo("placa_mae"):
+        assert c.specs["m2_slots"] == len(c.specs["m2"]) and c.specs_origem["m2"]["url"].startswith("https://")
