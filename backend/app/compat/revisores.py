@@ -53,10 +53,11 @@ def plataforma(store: Store, p: dict[str, Componente], extras: list[tuple[Compon
                            "limitação térmica sob carga longa.",
                            _trocar(store, mb, lambda c: c.specs["socket"] == "AM5" and c.specs["chipset"] != "A620"
                                    and c.specs["form_factor"] == mb.specs["form_factor"])))
-    if ram and mb and ram.specs["ddr"] == mb.specs["memoria"] and ram.id not in mb.specs["qvl_memoria"]:
+    qvl = mb.specs.get("qvl_memoria") if mb else None   # None: lista do fabricante não foi lida, nada a afirmar
+    if ram and qvl is not None and ram.specs["ddr"] == mb.specs["memoria"] and ram.id not in qvl:
         out.append(_achado("plataforma:qvl", "sugestao", [ram, mb],
                            f"{ram.nome} não está na QVL da {mb.nome}. Costuma funcionar, mas o perfil EXPO/XMP pode exigir ajuste.",
-                           _trocar(store, ram, lambda c: c.id in mb.specs["qvl_memoria"]
+                           _trocar(store, ram, lambda c: c.id in qvl
                                    and c.specs["capacidade_gb"] == ram.specs["capacidade_gb"])))
     return out
 
@@ -164,8 +165,9 @@ def fluxo_de_ar(store: Store, p: dict[str, Componente], extras: list[tuple[Compo
 
 
 def armazenamento(store: Store, p: dict[str, Componente], extras=(), discos: list[tuple[Componente, int]] = (), **_) -> list[Achado]:
-    """Slots M.2 e baias contra os discos da build.
-    ponytail: sem lanes PCIe; a ficha não traz geração nem divisão de lanes por slot. Entra quando o seed tiver."""
+    """Slots M.2, portas SATA e baias contra os discos da build, e o que cada slot M.2 ocupado tira do resto da placa
+    (lanes divididas com portas SATA ou com o slot da placa de vídeo). Placa sem `m2` detalhado na ficha só passa
+    pelas contas de quantidade."""
     mb, case = p.get("placa_mae"), p.get("gabinete")
     m2 = [(c, q) for c, q in discos if c.specs["interface"] == "M.2"]
     sata = [(c, q) for c, q in discos if c.specs["interface"] == "SATA"]
@@ -176,6 +178,35 @@ def armazenamento(store: Store, p: dict[str, Componente], extras=(), discos: lis
     elif mb and m2 and not mb.specs.get("m2_dissipador"):
         out.append(_achado("armazenamento:m2_sem_dissipador", "sugestao", [mb, m2[0][0]],
                            f"A {mb.nome} não tem dissipador no slot M.2: SSD NVMe sob carga longa pode reduzir a velocidade."))
+    n_m2, n_sata = sum(q for _, q in m2), sum(q for _, q in sata)
+    portas = mb.specs.get("sata_portas") if mb else None
+    if portas is not None and n_sata > portas:
+        out.append(_achado("armazenamento:sata_portas", "bloqueante", [mb, *(c for c, _ in sata)],
+                           f"{n_sata} discos SATA para {portas} porta(s) SATA na {mb.nome}."))
+    slots = (mb.specs.get("m2") or []) if mb else []
+    if m2 and n_m2 <= len(slots):
+        # ponytail: a build não diz o slot de cada SSD; assume a ordem da ficha (M2_1 primeiro), que é a do manual.
+        usados = slots[:n_m2]
+        efeitos = [(s, e) for s in usados for e in s.get("ao_usar") or [] if not e.get("so_m2_sata")]   # catálogo só tem M.2 NVMe
+        perde = [(s, e) for s, e in efeitos if e["tipo"] == "sata"]
+        livres = (portas or 0) - sum(e.get("portas", 0) for _, e in perde)
+        if perde and portas is not None and livres < n_sata <= portas:
+            quais = "; ".join(f"{s['nome']} desliga {e['alvo']}" for s, e in perde)
+            out.append(_achado("armazenamento:m2_desativa_sata", "atencao", [mb, *(c for c, _ in m2), *(c for c, _ in sata)],
+                               f"Com {n_m2} SSD(s) M.2 na {mb.nome} sobram {max(livres, 0)} porta(s) SATA para {n_sata} "
+                               f"disco(s): {quais}."))
+        if (gpu := p.get("gpu")) and (corta := [(s, e) for s, e in efeitos if e["tipo"] == "gpu"]):
+            s, e = corta[0]
+            out.append(_achado("armazenamento:m2_reduz_gpu", "sugestao", [mb, gpu, *(c for c, _ in m2)],
+                               f"Na {mb.nome}, um SSD no slot {s['nome']} deixa o slot da placa de vídeo ({e['alvo']}) "
+                               f"em {e['efeito']}. Prefira os outros slots M.2 ou fique com {slots.index(s)} SSD(s) M.2."))
+        ssds = sorted((c for c, q in m2 for _ in range(q)), key=lambda c: -c.specs.get("geracao", 0))
+        for c, s in zip(ssds, sorted(usados, key=lambda s: -s["geracao"])):   # o SSD mais rápido no slot mais rápido
+            if c.specs.get("geracao", 0) > s["geracao"]:
+                out.append(_achado("armazenamento:m2_geracao", "sugestao", [mb, c],
+                                   f"{c.nome} é PCIe {c.specs['geracao']}.0, mas o slot {s['nome']} da {mb.nome} é PCIe "
+                                   f"{s['geracao']}.0: funciona, limitado à velocidade do slot."))
+                break
     baias = (case.specs.get("baias") or {}) if case else {}
     if sata and baias and (n := sum(q for _, q in sata)) > sum(baias.values()):
         out.append(_achado("armazenamento:baias", "bloqueante", [case, *(c for c, _ in sata)],
@@ -282,6 +313,7 @@ class _Dicas(BaseModel):
     achados: list[_Dica]
 
 
+# Campo None é dado que não foi lido (ex.: QVL da placa): não vai para o LLM, que leria como "a placa não tem".
 SEM_USO_NA_REVISAO = {"portas_traseiras", "saidas", "backplate", "heatpipes"}   # só desenham a peça na cena
 
 
@@ -302,7 +334,7 @@ def _confere(por_id: dict[str, Componente], ev: dict) -> bool:
 
 def _passada_llm(p: dict[str, Componente], ja: list[Achado], obj: Objetivos | None) -> list[Achado]:
     por_id = {c.id: c for c in p.values()}
-    pecas = {t: {"id": c.id, "nome": c.nome, "specs": {k: v for k, v in c.specs.items() if k not in SEM_USO_NA_REVISAO}}
+    pecas = {t: {"id": c.id, "nome": c.nome, "specs": {k: v for k, v in c.specs.items() if k not in SEM_USO_NA_REVISAO and v is not None}}
              for t, c in sorted(p.items())}
     dump = lambda x: json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     r = llm_mod.completar_json(

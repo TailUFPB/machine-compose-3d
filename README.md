@@ -5,9 +5,24 @@ pesquisa de preço com fonte, montagem 3D paramétrica e simulação de FPS. A a
 [OrçaAI](https://github.com/Joaomoura07/OrcaAi-Converge-Challenge): entrada, revisão sem IA, pesquisa de preço com
 fonte e resultado com viabilidade. O plano completo está em [docs/PLAN.md](docs/PLAN.md).
 
-> Os dados do seed são **fictícios** (fonte `seed:demo`). Os modelos de peça existem e as fichas são aproximadas,
-> mas preços e FPS foram inventados para a demonstração. Com `BUSCA_PROVIDER=serper` e `SERPER_API_KEY`, os preços
-> passam a ser reais (Google Shopping via serper.dev, link de cada oferta); FPS continua do seed.
+> Preços e FPS do seed são **fictícios** (fonte `seed:demo`), inventados para a demonstração. Com
+> `BUSCA_PROVIDER=serper` e `SERPER_API_KEY`, os preços passam a ser reais (Google Shopping via serper.dev, link de
+> cada oferta); FPS continua do seed.
+
+### De onde vêm as fichas técnicas
+
+| Peças | Fonte | Arquivo |
+|---|---|---|
+| CPU, memória, SSD, fonte, gabinete, cooler (50 de 76 peças) | [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db), commit fixo | `backend/app/fichas_opendb.json`, gerado por `scripts/fichas_opendb.py` |
+| Placas-mãe: slots M.2 (geração, origem, o que cada slot desliga), portas SATA, QVL de memória | Página de especificação e manual do fabricante | `backend/app/fichas_placas.json`, escrito à mão |
+| Placas de vídeo, extras, `ram-fury-d4-16`, `clr-kraken-240` | Ainda aproximadas (`seed:demo`) | `scripts/gerar_seed.py` |
+
+`scripts/gerar_seed.py` aplica os dois arquivos por cima da ficha aproximada e grava a URL de cada campo em
+`specs_origem`. Continuam **estimativa do projeto**, sem fonte externa: `indice`, `fator_pico`, `potencia_pico`, `tier`
+da fonte, `bios_nivel`/`bios_min` e os conectores das fontes (os da OpenDB não são confiáveis). As placas de vídeo
+ficam de fora porque o catálogo cita só o chip, e comprimento e conectores mudam por modelo de fabricante.
+
+Os dados da OpenDB são CC BY-NC-SA 4.0 (uso não comercial, mesma licença nos derivados): ver [NOTICE](NOTICE).
 
 ## Regras de ouro (como o código garante)
 

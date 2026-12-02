@@ -75,7 +75,9 @@
    "espaco_fisico": [
     "espaco:ram_cooler"
    ],
-   "plataforma": [],
+   "plataforma": [
+    "plataforma:qvl"
+   ],
    "termico": []
   }
  },
@@ -125,12 +127,13 @@
   }
  },
  {
-  "nome": "dois_m2_em_um_slot",
+  "nome": "tres_m2_em_dois_slots",
   "itens": [
    "r5-7600",
    "mb-a620m-hdv",
    "ssd-nv3-1t",
-   "ssd-sn770-1t"
+   "ssd-sn770-1t",
+   "ssd-990pro-2t"
   ],
   "esperados": {
    "armazenamento": [
@@ -217,6 +220,35 @@
    "fluxo_de_ar": [
     "fluxo:poucas_fans",
     "fluxo:sem_entrada"
+   ]
+  }
+ },
+ {
+  "nome": "ssd_gen4_em_slot_gen3",
+  "itens": [
+   "r5-5600",
+   "mb-b550-aorus",
+   "ssd-nv3-1t",
+   "ssd-sn770-1t"
+  ],
+  "esperados": {
+   "armazenamento": [
+    "armazenamento:m2_geracao"
+   ]
+  }
+ },
+ {
+  "nome": "tres_sata_em_duas_portas",
+  "itens": [
+   "r5-7600",
+   "mb-b650i-strix",
+   "ssd-mx500-1t",
+   "ssd-mx500-1t",
+   "ssd-mx500-1t"
+  ],
+  "esperados": {
+   "armazenamento": [
+    "armazenamento:sata_portas"
    ]
   }
  }
