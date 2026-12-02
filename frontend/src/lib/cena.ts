@@ -6,7 +6,7 @@ import { coolerModelo, cpuModelo } from "./cpu";
 import { discoModelo } from "./disco";
 import { fonteModelo, gabineteModelo } from "./gabinete";
 import { gpuModelo } from "./gpu";
-import type { Modelo } from "./peca";
+import type { Modelo, PerfilVisual } from "./peca";
 import { DIMM_PASSO, placaMaeModelo } from "./placa";
 import { ramModelo } from "./ram";
 import { ssdModelo } from "./ssd";
@@ -21,7 +21,7 @@ export type Vec3 = [number, number, number];
  */
 export interface Caixa {
   id: string; chave: string; tipo: Tipo; nome: string; pos: Vec3; tam: Vec3; cor: string; conflito: boolean; passo: number;
-  specs: Record<string, any>; modelo?: Modelo; instala: Vec3; origem: Record<string, string>; rot?: Vec3;
+  specs: Record<string, any>; modelo?: Modelo; instala: Vec3; origem: Record<string, string>; rot?: Vec3; perfil_visual?: PerfilVisual | null;
 }
 
 const MARGEM = 30, FOLGA = 25;   // FOLGA: distância entre as peças (e delas ao gabinete) na build explodida
@@ -59,13 +59,13 @@ export function montarCena(cena: Cena): Caixa[] {
   const sobre = (alvo: Vec3, m: Modelo, a: string, rot?: Vec3): Vec3 => menos(alvo, girar(m.ancoras[a], rot));
 
   const gab = por("gabinete");
-  const gabM = gabineteModelo(gab?.specs ?? {});   // o gabinete fica na origem: as âncoras dele já estão no mundo
+  const gabM = gabineteModelo(gab?.specs ?? {}, [], [], undefined, gab?.perfil_visual ?? undefined);   // o gabinete fica na origem: as âncoras dele já estão no mundo
   const [C, A, L] = gabM.tam;
   if (gab) add(gab, [0, 0, 0], [C, A, L], gabM);
 
   // A placa-mãe dá as âncoras; cada peça é posicionada fazendo a âncora dela coincidir com a da placa.
   const mbP = por("placa_mae");
-  const mb = placaMaeModelo(mbP?.specs ?? {});
+  const mb = placaMaeModelo(mbP?.specs ?? {}, mbP?.perfil_visual ?? undefined);
   const [mbW, mbH, mbT] = mb.tam;
   const mbX = C / 2 - MARGEM - mbW / 2;
   const mbY = A / 2 - MARGEM - mbH / 2;
@@ -81,7 +81,7 @@ export function montarCena(cena: Cena): Caixa[] {
 
   const cooler = por("cooler"), aio = cooler?.specs.refrigeracao === "aio";
   if (cooler) {   // base (do cooler a ar ou do bloco do water cooler) apoiada na tampa da CPU
-    const m = aio ? aioBlocoModelo(cooler.specs) : coolerModelo(cooler.specs);
+    const m = aio ? aioBlocoModelo(cooler.specs, cooler.perfil_visual ?? undefined) : coolerModelo(cooler.specs, cooler.perfil_visual ?? undefined);
     add(cooler, sobre(soma(cpuPos, cpuM.ancoras.topo), m, "base"), m.tam, m);
   }
 
@@ -109,7 +109,7 @@ export function montarCena(cena: Cena): Caixa[] {
   const gpu = por("gpu");
   if (gpu) {
     // Deitada no slot: comprimento em X, espessura (slots) para baixo em Y, altura para fora da placa-mãe em Z.
-    const m = gpuModelo(gpu.specs), slot = em("pcie");
+    const m = gpuModelo(gpu.specs, gpu.perfil_visual ?? undefined), slot = em("pcie");
     add(gpu, [C / 2 - MARGEM - m.tam[0] / 2, slot[1] - m.ancoras.pcie[1], slot[2] - m.ancoras.pcie[2]], m.tam, m);
   }
 
@@ -121,12 +121,22 @@ export function montarCena(cena: Cena): Caixa[] {
 
   // Radiador do water cooler: a face encosta no painel da frente (bocais para cima) ou do topo (bocais para a traseira).
   const noTopo = cooler?.specs.radiador_posicao === "topo";
+  let folgaFrente = 0;
   if (cooler && aio) {
-    const m = aioRadiadorModelo(cooler.specs), rot: Vec3 = noTopo ? [Math.PI, 0, Math.PI / 2] : [Math.PI, 0, 0];
+    const m = aioRadiadorModelo(cooler.specs, cooler.perfil_visual ?? undefined), rot: Vec3 = noTopo ? [Math.PI, 0, Math.PI / 2] : [Math.PI, 0, 0];
     const tam = girar(m.tam, rot).map(Math.abs) as Vec3, pos = sobre(gabM.ancoras[noTopo ? "radiador_topo" : "radiador_frente"], m, "face", rot);
     if (noTopo) {   // o topo é mais largo que o radiador: ele vai para o lado do vidro o que for preciso para livrar a placa-mãe e a memória
       const livre = Math.max(-Infinity, ...caixas.filter((c) => c.tipo !== "gabinete" && [0, 1].every((k) => Math.abs(c.pos[k] - pos[k]) < (c.tam[k] + tam[k]) / 2)).map((c) => c.pos[2] + c.tam[2] / 2));
       pos[2] = Math.max(pos[2], Math.min(livre + 8 + tam[2] / 2, L / 2 - 1.5 - tam[2] / 2));
+    } else {
+      const cob = gabM.partes.find((s) => s.id === "cobertura");
+      if (cob) {
+        const yCob = cob.pos[1] + cob.tam[1] / 2;
+        if (pos[1] - tam[1] / 2 < yCob + 4) {
+          if (yCob + 4 + tam[1] <= A / 2 - 28) pos[1] = yCob + 4 + tam[1] / 2;
+          else folgaFrente = tam[0] + 4;
+        }
+      }
     }
     add(cooler, pos, tam, m, { chave: `${cooler.id}:radiador`, rot });
   }
@@ -154,9 +164,9 @@ export function montarCena(cena: Cena): Caixa[] {
     const fans = cena.fluxo?.ventoinhas;
     const ocultar = [...(aio && !fans ? [noTopo ? "fan-topo" : "fan-frontal"] : []),
       ...gabM.partes.filter((s) => g && /^slot-\d$/.test(s.id) && Math.abs(s.pos[1] - g.pos[1]) < g.tam[1] / 2).map((s) => s.id)];
-    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, [], ocultar, fans);
+    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, [], ocultar, fans, gabCaixa.perfil_visual ?? undefined, folgaFrente);
     // os cabos definem onde a cobertura da fonte precisa de passa-cabo
-    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, montarCabos(caixas).flatMap((c) => (c.passagem ? [c.passagem] : [])), ocultar, fans);
+    gabCaixa.modelo = gabineteModelo(gabCaixa.specs, montarCabos(caixas).flatMap((c) => (c.passagem ? [c.passagem] : [])), ocultar, fans, gabCaixa.perfil_visual ?? undefined, folgaFrente);
   }
   return caixas;
 }
@@ -202,38 +212,73 @@ export function montarCabos(caixas: Caixa[]): Cabo[] {
   const cabos: Cabo[] = [];
   const [C, A, L] = gab?.tam ?? [450, 460, 230];
   const zAtras = -L / 2 + 10, zFino = zAtras + 7;   // vão entre a bandeja e o verso da placa-mãe: energia e, mais perto da placa, cabos finos
+  const zMbFrente = mb ? mb.pos[2] + mb.tam[2] / 2 + 3 : zFino;
+  const xDiscoMax = discos.length ? Math.max(...discos.map((d) => d.pos[0] + d.tam[0] / 2)) : -Infinity;
+  const xRadMax = rad && !rad.rot?.[2] ? rad.pos[0] + rad.tam[0] / 2 : -Infinity;
+  const xObs = Math.max(xDiscoMax, xRadMax);
+  const psuMinX = psu ? psu.pos[0] - psu.tam[0] / 2 : 0;
+  const xDe = (xSaida: number) => {
+    if (xObs === -Infinity) return xSaida - 25;
+    if (psuMinX - xObs >= 12) return Math.max(xObs + 8, Math.min(xSaida - 25, psuMinX - 6));
+    return psuMinX - 4;
+  };
   const cabo = (id: string, nome: string, a: Caixa, b: Caixa, ini: Ponta, fim: Ponta, meio: Vec3[], extra: Partial<Cabo> = {}) =>
     cabos.push({ id, nome, tipo: "cabo", raio: 1.2, de: a.id, para: b.id, pontos: [ini.p, ...meio, fim.p], passo: Math.max(a.passo, b.passo),
       plugues: [plugue(ini, meio[0] ?? fim.p), plugue(fim, meio.at(-1) ?? ini.p)], ...extra });
 
   if (psu) {
     const yRun = psu.pos[1] + psu.tam[1] / 2 + 6;   // corre entre o topo da fonte e a cobertura
+    const mbMinY = mb ? mb.pos[1] - mb.tam[1] / 2 : Infinity;
+    const yCanal = mb && yRun > mbMinY - 2 ? Math.min(yRun, mbMinY - 6) : yRun;
     const nSaidas = psu.modelo!.partes.filter((s) => /^saida-\d$/.test(s.id)).length;
     let saida = 0;
     const proxima = () => face(psu, `saida-${Math.min(saida++, nSaidas - 1)}`, 0, -1);   // acabaram as saídas: divide a última
     /** Sai da fonte, corre por cima dela até (x, z), sobe pelo passa-cabo e chega ao conector por `chegada`. */
     const energia = (id: string, nome: string, para: Caixa, x: number, z: number, fim: Ponta, chegada: Vec3[]) => {
       const s = proxima();
-      if (s) cabo(id, nome, psu, para, s, fim, [[s.p[0] - 25, s.p[1], s.p[2]], [s.p[0] - 25, yRun, s.p[2]], [x, yRun, z], ...chegada], { raio: 3.5, passagem: { x, z } });
+      if (!s) return;
+      const xs = xDe(s.p[0]);
+      const corredor: Vec3[] = yCanal < yRun
+        ? [[xs, s.p[1], s.p[2]], [xs, yCanal, s.p[2]], [xs, yCanal, z], [x, yCanal, z]]
+        : [[xs, s.p[1], s.p[2]], [xs, yCanal, s.p[2]], [x, yCanal, z]];
+      cabo(id, nome, psu, para, s, fim, [...corredor, ...chegada], { raio: 3.5, passagem: { x, z } });
     };
     const atx = mb && face(mb, "atx24", 2, 1);
-    if (mb && atx) { const [x, y, z] = atx.p; energia("cabo-atx24", "Cabo ATX 24 pinos", mb, x - 20, zAtras, atx, [[x - 20, y, zAtras], [x - 20, y, z + 15], [x, y, z + 15]]); }
+    if (mb && atx) {
+      const [x, y] = atx.p, xFora = mb.pos[0] - mb.tam[0] / 2 - 10;
+      energia("cabo-atx24", "Cabo ATX 24 pinos", mb, xFora, zAtras, atx, [[xFora, y, zAtras], [xFora, y, zMbFrente], [x, y, zMbFrente]]);
+    }
     const eps = mb && face(mb, "eps", 2, 1);
     if (mb && eps) {
-      const [x, y, z] = eps.p, yTopo = mb.pos[1] + mb.tam[1] / 2 + 10;   // passa por cima da borda da placa
-      energia("cabo-eps", "Cabo EPS 8 pinos (CPU)", mb, x, zAtras, eps, [[x, yTopo, zAtras], [x, yTopo, z + 15], [x, y, z + 15]]);
+      const [x, y] = eps.p, yTopo = Math.min(A / 2 - 6, mb.pos[1] + mb.tam[1] / 2 + 10);   // passa por cima da borda da placa
+      energia("cabo-eps", "Cabo EPS 8 pinos (CPU)", mb, x, zAtras, eps, [[x, yTopo, zAtras], [x, yTopo, zMbFrente], [x, y, zMbFrente]]);
     }
     for (let i = 0; gpu; i++) {
       const g = face(gpu, `energia-${i}`, 2, 1);
       if (!g) break;
-      const z = Math.min(g.p[2] + 20, L / 2 - 10);
-      energia(`cabo-gpu-${i}`, "Cabo de energia da GPU", gpu, g.p[0], z, g, [[g.p[0], g.p[1], z]]);
+      const zMin = yCanal <= psu.pos[1] + psu.tam[1] / 2 + 1 ? Math.max(g.p[2] + 20, gpu.pos[2] + gpu.tam[2] / 2 + 4, psu.pos[2] + psu.tam[2] / 2 + 4) : Math.max(g.p[2] + 20, gpu.pos[2] + gpu.tam[2] / 2 + 4);
+      const z = Math.min(zMin, L / 2 - 4);
+      const s = proxima();
+      if (s) {
+        const xs = xDe(s.p[0]);
+        cabo(`cabo-gpu-${i}`, "Cabo de energia da GPU", psu, gpu, s, g,
+          [[xs, s.p[1], s.p[2]], [xs, yCanal, s.p[2]], [xs, yCanal, z], [g.p[0], yCanal, z], [g.p[0], g.p[1], z]],
+          { raio: 3.5, passagem: { x: g.p[0], z } });
+      }
     }
     // discos: um cabo SATA de energia com um plugue por disco (todos saem da mesma saída), pelo chão, sob a cobertura
     const s = discos.length ? proxima() : null;
     discos.forEach((d, i) => {
       const e = face(d, "sata-energia", 0, 1);
-      if (s && e) cabo(`cabo-sata-energia-${i}`, "Cabo SATA de energia", psu, d, s, e, [[s.p[0] - 25, s.p[1], s.p[2]], [s.p[0] - 25, e.p[1], s.p[2]], [e.p[0] + 15, e.p[1], e.p[2]]], { raio: 2.5 });
+      if (!s || !e) return;
+      const xs = xDe(s.p[0]);
+      const xEnt = Math.min(e.p[0] + 12, Math.max(e.p[0] + 2, psuMinX - 3));
+      const zOut = Math.max(-L / 2 + 12, -58);
+      const precisaDesvio = psuMinX - xDiscoMax < 12 || xEnt <= xDiscoMax + 2 || discos.some((o) => o !== d && Math.abs(o.pos[1] - e.p[1]) < o.tam[1] / 2 + 1);
+      const meio: Vec3[] = precisaDesvio
+        ? [[xs, s.p[1], s.p[2]], [xs, s.p[1], zOut], [xs, e.p[1], zOut], [xEnt, e.p[1], zOut], [xEnt, e.p[1], e.p[2]]]
+        : [[xs, s.p[1], s.p[2]], [xs, e.p[1], s.p[2]], [xEnt, e.p[1], e.p[2]]];
+      cabo(`cabo-sata-energia-${i}`, "Cabo SATA de energia", psu, d, s, e, meio, { raio: 2.5 });
     });
   }
 
@@ -244,8 +289,18 @@ export function montarCabos(caixas: Caixa[]): Cabo[] {
       const h = face(mb, conector, 2, 1);
       if (!h) return;
       const cima = h.p[1] > mb.pos[1], y = mb.pos[1] + (cima ? 1 : -1) * (mb.tam[1] / 2 + 5 + 2.2 * (filas[+cima]++ % 8));
-      const u = saida.at(-1) ?? ini.p, [x, , z] = h.p;
-      cabo(id, nome, a, mb, ini, h, [...saida, [u[0], u[1], zFino], [u[0], y, zFino], [x, y, zFino], [x, y, z + 12], [x, h.p[1], z + 12]]);
+      const u = saida.at(-1) ?? ini.p, [x] = h.p;
+      const detoursPsu = !cima && psu && y <= psu.pos[1] + psu.tam[1] / 2 + 2 && x >= psu.pos[0] - psu.tam[0] / 2 - 2;
+      const detoursCooler = cooler != null && cooler.specs.refrigeracao !== "aio" && h.p[2] < cooler.pos[2] - cooler.tam[2] / 2
+        && Math.abs(x - cooler.pos[0]) < cooler.tam[0] / 2 + 2
+        && Math.abs(h.p[1] - cooler.pos[1]) < cooler.tam[1] / 2 + 2;
+      const xBorda = mb.pos[0] + mb.tam[0] / 2 + 5;
+      const chegada: Vec3[] = detoursPsu
+        ? [[xBorda, y, zFino], [xBorda, h.p[1], zFino], ...(detoursCooler ? [[xBorda, h.p[1], h.p[2]] as Vec3] : [[xBorda, h.p[1], zMbFrente] as Vec3, [x, h.p[1], zMbFrente] as Vec3])]
+        : detoursCooler
+          ? [[x, y, zFino], [x, y, h.p[2]]]
+          : [[x, y, zFino], [x, y, zMbFrente], [x, h.p[1], zMbFrente]];
+      cabo(id, nome, a, mb, ini, h, [...saida, [u[0], u[1], zFino], [u[0], y, zFino], ...chegada]);
     };
     const sys = ["fan-sys0", "fan-sys1", "fan-sys2"].filter((id) => mb.modelo!.partes.some((s) => s.id === id));
     let nFan = 0;   // ponytail: fans além dos conectores dividem um conector (na prática, um divisor)
@@ -262,7 +317,9 @@ export function montarCabos(caixas: Caixa[]): Cabo[] {
     discos.slice(0, 2).forEach((d, i) => {   // ponytail: a placa desenhada tem duas portas SATA; do terceiro disco em diante, sem cabo de dados
       const s = face(d, "sata-dados", 0, 1), p = face(mb, i ? "sata1" : "sata-1", 0, -1);
       if (!s || !p) return;
-      const x = s.p[0] + 30, xb = mb.pos[0] - mb.tam[0] / 2 - 10 - 6 * i;   // sobe atrás da bandeja e entra pela borda da frente da placa
+      const xMaxDados = psu ? psuMinX - 4 : C / 2 - 12;
+      const x = Math.min(Math.max(s.p[0] + 30, xDiscoMax + 8), xMaxDados);
+      const xb = mb.pos[0] - mb.tam[0] / 2 - 10 - 6 * i;   // sobe atrás da bandeja e entra pela borda da frente da placa
       cabo(`cabo-sata-dados-${i}`, "Cabo SATA de dados", d, mb, s, p, [[x, s.p[1], s.p[2]], [x, s.p[1], zFino], [x, p.p[1], zFino], [xb, p.p[1], zFino], [xb, p.p[1], p.p[2]]],
         { raio: 2, passagem: { x, z: zFino } });
     });
@@ -271,13 +328,19 @@ export function montarCabos(caixas: Caixa[]): Cabo[] {
     const fan = cooler && (face(cooler, "fan-0", 2, -1) ?? face(cooler, "bomba", 1, 1));   // water cooler: quem liga no conector da CPU é a bomba
     if (cooler && fan && hdr) {
       const bomba = cooler.specs.refrigeracao === "aio";
-      cabo(bomba ? "cabo-bomba" : "cabo-fan-cpu", bomba ? "Cabo da bomba" : "Cabo do fan da CPU", cooler, mb, { p: fan.p, tam: SOLTA }, hdr, [[hdr.p[0], hdr.p[1], hdr.p[2] + 12]]);
+      const xSaida = cooler.pos[0] - cooler.tam[0] / 2 - 4, zSaida = Math.max(fan.p[2], zMbFrente);
+      const yTopo = Math.min(A / 2 - 6, Math.max(mb.pos[1] + mb.tam[1] / 2 + 5, cooler.pos[1] + cooler.tam[1] / 2 + 4));
+      const meio: Vec3[] = bomba
+        ? [[fan.p[0], fan.p[1], zMbFrente], [hdr.p[0], fan.p[1], zMbFrente], [hdr.p[0], hdr.p[1], zMbFrente]]
+        : [[xSaida, fan.p[1], zSaida], [xSaida, yTopo, zSaida], [xSaida, yTopo, hdr.p[2]], [hdr.p[0], yTopo, hdr.p[2]]];
+      cabo(bomba ? "cabo-bomba" : "cabo-fan-cpu", bomba ? "Cabo da bomba" : "Cabo do fan da CPU", cooler, mb, { p: fan.p, tam: SOLTA }, hdr, meio);
     }
     if (rad && sys.length) for (let i = 0; ; i++) {
       const f = face(rad, `fan-${i}`, 2, 1);   // lado do fan virado para a bandeja
       if (!f) break;
       // no topo o fan fica abaixo da borda da placa: o cabo sobe rente ao radiador antes de ir para trás
-      const saida: Vec3[] = rad.rot?.[2] ? [[f.p[0], f.p[1], f.p[2] - 4], [f.p[0], mb.pos[1] + mb.tam[1] / 2 + 5, f.p[2] - 4]] : [];
+      const yTopoRad = Math.min(A / 2 - 6, mb.pos[1] + mb.tam[1] / 2 + 5);
+      const saida: Vec3[] = rad.rot?.[2] ? [[f.p[0], f.p[1], f.p[2] - 4], [f.p[0], yTopoRad, f.p[2] - 4]] : [];
       fino(`cabo-fan-rad-${i}`, `Cabo do fan ${i + 1} do radiador`, rad, { p: f.p, tam: SOLTA }, saida, noSys());
     }
   }
@@ -291,15 +354,73 @@ export function montarCabos(caixas: Caixa[]): Cabo[] {
     for (const k of [0, 1]) {
       const b = face(cooler, `bocal-${k}`, 0, 1), r = face(rad, `bocal-${1 - k}`, 1, -1);
       if (!b || !r) continue;
-      const zk = zLivre + 14 * k, x = b.p[0] + 8;
+      const zSaida = Math.max(b.p[2], zMbFrente);
+      const dx = Math.max(8, zSaida - b.p[2] + 3);
+      const zk = Math.max(zLivre + 14 * k, zMbFrente + 14 * k), x = Math.min(C / 2 - 10, b.p[0] + dx);
       const q: Vec3 = [...r.p];
       q[e] = Math.min(r.p[e] + 12 + 14 * k, limite);
       const p2: Vec3 = [x, b.p[1], zk];
       p2[e] = q[e];
-      cabo(`mangueira-${k}`, "Mangueira do water cooler", cooler, rad, b, r, [[x, b.p[1], b.p[2]], [x, b.p[1], zk], p2, [q[0], q[1], zk], q], { tipo: "mangueira", raio: 6 });
+      cabo(`mangueira-${k}`, "Mangueira do water cooler", cooler, rad, b, r, [[x, b.p[1], zSaida], [x, b.p[1], zk], p2, [q[0], q[1], zk], q], { tipo: "mangueira", raio: 6 });
     }
   }
   return cabos;
+}
+
+/** Interseção 3D exata entre o segmento `a..b` e a caixa `caixa` encolhida por `folga` mm em cada face. */
+export function segmentoCruzaCaixa(a: Vec3, b: Vec3, caixa: Caixa, folga = 0.5): boolean {
+  let tmin = 0, tmax = 1;
+  for (let k = 0; k < 3; k++) {
+    const min = caixa.pos[k] - caixa.tam[k] / 2 + folga;
+    const max = caixa.pos[k] + caixa.tam[k] / 2 - folga;
+    if (min >= max) return false;
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-9) {
+      if (a[k] <= min || a[k] >= max) return false;
+    } else {
+      let t1 = (min - a[k]) / d;
+      let t2 = (max - a[k]) / d;
+      if (t1 > t2) [t1, t2] = [t2, t1];
+      tmin = Math.max(tmin, t1);
+      tmax = Math.min(tmax, t2);
+      if (tmin >= tmax) return false;
+    }
+  }
+  return true;
+}
+
+export interface CruzamentoCabo { cabo: string; caixa: string; segmento: number }
+
+const pontoNaCaixa = (pt: Vec3, c: Caixa, margem = 1): boolean =>
+  [0, 1, 2].every((k) => Math.abs(pt[k] - c.pos[k]) <= c.tam[k] / 2 + margem);
+
+const ehHostDoCabo = (ponta: Caixa | undefined, host: Caixa): boolean =>
+  ponta != null &&
+  host.tipo === "placa_mae" &&
+  ponta.tipo !== "placa_mae" &&
+  encaixam(ponta, host) &&
+  !ehRadiador(ponta) &&
+  !ponta.modelo?.ancoras.dados;
+
+/** Auditor de cabos: lista segmentos que cruzam qualquer peça não-gabinete fora da saída/chegada nos próprios conectores. */
+export function cabosQueAtravessam(caixas: Caixa[], cabos: Cabo[], folga = 0.5): CruzamentoCabo[] {
+  const pecas = caixas.filter((c) => c.tipo !== "gabinete");
+  const porId = (id: string) => caixas.find((c) => c.id === id && !ehRadiador(c)) ?? caixas.find((c) => c.id === id);
+  const erros: CruzamentoCabo[] = [];
+  for (const c of cabos) {
+    const n = c.pontos.length - 1;
+    const deBox = porId(c.de), paraBox = porId(c.para);
+    for (let i = 0; i < n; i++) {
+      const a = c.pontos[i], b = c.pontos[i + 1];
+      for (const x of pecas) {
+        if (!segmentoCruzaCaixa(a, b, x, folga)) continue;
+        if (i === 0 && pontoNaCaixa(a, x, 1) && (x.id === c.de || ehHostDoCabo(deBox, x))) continue;
+        if (i === n - 1 && pontoNaCaixa(b, x, 1) && (x.id === c.para || ehHostDoCabo(paraBox, x))) continue;
+        erros.push({ cabo: c.id, caixa: x.chave, segmento: i });
+      }
+    }
+  }
+  return erros;
 }
 
 /** Peças que, pelo layout, atravessam as paredes do gabinete (confere a geometria contra as regras). */
@@ -504,9 +625,15 @@ export function caminhosDoAr(caixas: Caixa[], fluxo: Fluxo | null | undefined): 
   const frente: Vec3 = [g.pos[0] - g.tam[0] / 2 + 20, g.pos[1], g.pos[2]];
   const entradas = setas.filter((s) => s.sentido === "entrada").map((s) => s.pos);
   const saidas = setas.filter((s) => s.sentido === "saida").map((s) => soma(s.pos, s.dir.map((x) => x * 40) as Vec3));
+  const comFan = new Set(fluxo.ventoinhas.filter((v) => v.sentido === "saida").map(ancoraDaVaga));
+  const passivas = Object.entries(g.modelo?.ancoras ?? {})
+    .filter(([k]) => k.startsWith("fan_topo_") && !comFan.has(k))
+    .map(([, a]) => soma(noMundo(g, a), girar([0, 40, 0], g.rot)));
   const meio = [caixas.find((c) => c.tipo === "gpu"), caixas.find((c) => c.tipo === "cooler" && !ehRadiador(c)) ?? caixas.find((c) => c.tipo === "cpu")]
     .flatMap((c) => (c ? [c.pos] : []));
-  const fim = saidas.length ? saidas : [[g.pos[0] + g.tam[0] / 2 + 40, g.pos[1] + g.tam[1] / 4, g.pos[2]] as Vec3];   // sem saída: frestas de trás
+  const fim = saidas.length || passivas.length
+    ? [...saidas, ...passivas]
+    : [[g.pos[0] + g.tam[0] / 2 + 40, g.pos[1] + g.tam[1] / 4, g.pos[2]] as Vec3];   // sem saída: frestas de trás
   return (entradas.length ? entradas : [frente]).flatMap((e) => fim.map((s) => [e, ...meio, s]));
 }
 

@@ -396,7 +396,8 @@
      "HDMI"
     ]
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "rtx-4060ti-8g",
@@ -612,7 +613,8 @@
      "HDMI"
     ]
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "rtx-5060ti-16g",
@@ -925,6 +927,148 @@
    "fonte": "seed:demo/ficha-tecnica"
   },
   {
+   "id": "rtx-4070-fe",
+   "tipo": "gpu",
+   "marca": "NVIDIA",
+   "modelo": "GeForce RTX 4070 Founders Edition 12GB",
+   "specs": {
+    "indice": 85,
+    "tdp": 200,
+    "comprimento_mm": 244,
+    "slots": 2,
+    "conectores": {
+     "12V-2x6": 1
+    },
+    "vram_gb": 12,
+    "fator_pico": 1.5,
+    "dimensoes": {
+     "c": 244,
+     "a": 112,
+     "l": 40
+    },
+    "fans": 2,
+    "fan_mm": 95,
+    "backplate": true,
+    "saidas": [
+     "DisplayPort",
+     "DisplayPort",
+     "DisplayPort",
+     "HDMI"
+    ]
+   },
+   "specs_origem": {
+    "fans": {
+     "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    },
+    "backplate": {
+     "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    },
+    "saidas": {
+     "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    }
+   },
+   "fonte": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+   "perfil_visual": "nvidia/founders-edition"
+  },
+  {
+   "id": "rtx-4070tis-tuf",
+   "tipo": "gpu",
+   "marca": "ASUS",
+   "modelo": "TUF Gaming GeForce RTX 4070 Ti Super OC 16GB",
+   "specs": {
+    "indice": 112,
+    "tdp": 285,
+    "comprimento_mm": 305,
+    "slots": 3,
+    "conectores": {
+     "12V-2x6": 1
+    },
+    "vram_gb": 16,
+    "fator_pico": 1.5,
+    "dimensoes": {
+     "c": 305,
+     "a": 138,
+     "l": 65
+    },
+    "fans": 3,
+    "fan_mm": 90,
+    "backplate": true,
+    "saidas": [
+     "DisplayPort",
+     "DisplayPort",
+     "DisplayPort",
+     "HDMI",
+     "HDMI"
+    ]
+   },
+   "specs_origem": {
+    "fans": {
+     "url": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4070tis-o16g-gaming/",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    },
+    "backplate": {
+     "url": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4070tis-o16g-gaming/",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    },
+    "saidas": {
+     "url": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4070tis-o16g-gaming/",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    }
+   },
+   "fonte": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4070tis-o16g-gaming/",
+   "perfil_visual": "asus/tuf-gaming"
+  },
+  {
+   "id": "rtx-4070-ventus-2x",
+   "tipo": "gpu",
+   "marca": "MSI",
+   "modelo": "GeForce RTX 4070 VENTUS 2X 12G OC",
+   "specs": {
+    "indice": 85,
+    "tdp": 200,
+    "comprimento_mm": 242,
+    "slots": 2,
+    "conectores": {
+     "8pin": 1
+    },
+    "vram_gb": 12,
+    "fator_pico": 1.5,
+    "dimensoes": {
+     "c": 242,
+     "a": 125,
+     "l": 43
+    },
+    "fans": 2,
+    "fan_mm": 95,
+    "backplate": true,
+    "saidas": [
+     "DisplayPort",
+     "DisplayPort",
+     "DisplayPort",
+     "HDMI"
+    ]
+   },
+   "specs_origem": {
+    "fans": {
+     "url": "https://storage-asset.msi.com/datasheet/vga/global/GeForce-RTX-4070-VENTUS-2X-12G-OC.pdf",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    },
+    "backplate": {
+     "url": "https://storage-asset.msi.com/datasheet/vga/global/GeForce-RTX-4070-VENTUS-2X-12G-OC.pdf",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    },
+    "saidas": {
+     "url": "https://storage-asset.msi.com/datasheet/vga/global/GeForce-RTX-4070-VENTUS-2X-12G-OC.pdf",
+     "coletado_em": "2026-11-28T12:00:00+00:00"
+    }
+   },
+   "fonte": "https://storage-asset.msi.com/datasheet/vga/global/GeForce-RTX-4070-VENTUS-2X-12G-OC.pdf",
+   "perfil_visual": "msi/ventus"
+  },
+  {
    "id": "mb-a620m-hdv",
    "tipo": "placa_mae",
    "marca": "ASRock",
@@ -961,7 +1105,8 @@
     ],
     "m2_dissipador": false
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-b650m-a",
@@ -1000,7 +1145,8 @@
     ],
     "m2_dissipador": false
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/",
+   "perfil_visual": "asus/prime"
   },
   {
    "id": "mb-b650-gx-ax",
@@ -1042,7 +1188,8 @@
     ],
     "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12",
+   "perfil_visual": "gigabyte/gaming-x"
   },
   {
    "id": "mb-b850-tomahawk",
@@ -1085,7 +1232,8 @@
     ],
     "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-b650i-strix",
@@ -1127,7 +1275,8 @@
     ],
     "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-b550m-vdh",
@@ -1154,7 +1303,8 @@
     },
     "m2_dissipador": false
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-b550-aorus",
@@ -1194,7 +1344,8 @@
     ],
     "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-b760m-d4",
@@ -1232,7 +1383,8 @@
     ],
     "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-b760-tuf-d5",
@@ -1273,7 +1425,8 @@
     ],
     "m2_dissipador": true
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "mb-z790-ud",
@@ -1314,7 +1467,8 @@
      "audio"
     ]
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "ram-fury-d5-16",
@@ -1644,7 +1798,8 @@
      "3.5": 2
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://lian-li.com/product/lancool-216/",
+   "perfil_visual": "lian-li/lancool"
   },
   {
    "id": "case-h5-flow",
@@ -1685,7 +1840,8 @@
      "3.5": 1
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://nzxt.com/pt-intl/products/h5-flow",
+   "perfil_visual": "nzxt/h-flow"
   },
   {
    "id": "case-air903",
@@ -1722,7 +1878,8 @@
     },
     "lateral": "vidro"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "case-q300l",
@@ -1759,7 +1916,8 @@
      "3.5": 1
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "case-nr200p",
@@ -1792,7 +1950,8 @@
      "3.5": 1
     }
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "clr-ak400",
@@ -1814,7 +1973,8 @@
     "fan_mm": 120,
     "heatpipes": 4
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Performance-CPU-Cooler/2021/15222.shtml",
+   "perfil_visual": "deepcool/ak-series"
   },
   {
    "id": "clr-pa120se",
@@ -1836,7 +1996,8 @@
     "fan_mm": 120,
     "heatpipes": 6
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "clr-nhd15",
@@ -1857,7 +2018,8 @@
     "fans": 2,
     "fan_mm": 140
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.noctua.at/en/products/nh-d15-g2",
+   "perfil_visual": "noctua/nh-d15"
   },
   {
    "id": "clr-kraken-240",
@@ -1879,7 +2041,8 @@
     "fan_mm": 120,
     "radiador_posicao": "topo"
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "seed:demo/ficha-tecnica",
+   "perfil_visual": null
   },
   {
    "id": "clr-lf3-360",
@@ -1900,7 +2063,8 @@
     "fans": 3,
     "fan_mm": 120
    },
-   "fonte": "seed:demo/ficha-tecnica"
+   "fonte": "https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A",
+   "perfil_visual": "arctic/liquid-freezer"
   },
   {
    "id": "ext-pasta",
@@ -10396,6 +10560,102 @@
    "titulo": "AMD Radeon RX 9070 XT 16GB",
    "preco_texto": "R$ 4.950,00",
    "url": "https://lista.mercadolivre.com.br/amd-radeon-rx-9070-xt-16gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "titulo": "NVIDIA GeForce RTX 4070 Founders Edition 12GB",
+   "preco_texto": "R$ 4.120,00",
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "titulo": "NVIDIA GeForce RTX 4070 Founders Edition 12GB",
+   "preco_texto": "R$ 4.199,90",
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "titulo": "NVIDIA GeForce RTX 4070 Founders Edition 12GB",
+   "preco_texto": "R$ 4.249,00",
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "titulo": "NVIDIA GeForce RTX 4070 Founders Edition 12GB",
+   "preco_texto": "R$ 4.450,00",
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "titulo": "ASUS TUF Gaming GeForce RTX 4070 Ti Super OC 16GB",
+   "preco_texto": "R$ 6.150,00",
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "titulo": "ASUS TUF Gaming GeForce RTX 4070 Ti Super OC 16GB",
+   "preco_texto": "R$ 6.229,90",
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "titulo": "ASUS TUF Gaming GeForce RTX 4070 Ti Super OC 16GB",
+   "preco_texto": "R$ 6.349,00",
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "titulo": "ASUS TUF Gaming GeForce RTX 4070 Ti Super OC 16GB",
+   "preco_texto": "R$ 6.490,00",
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "titulo": "MSI GeForce RTX 4070 VENTUS 2X 12G OC",
+   "preco_texto": "R$ 3.850,00",
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "titulo": "MSI GeForce RTX 4070 VENTUS 2X 12G OC",
+   "preco_texto": "R$ 3.929,90",
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "titulo": "MSI GeForce RTX 4070 VENTUS 2X 12G OC",
+   "preco_texto": "R$ 3.999,00",
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-11-09T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "titulo": "MSI GeForce RTX 4070 VENTUS 2X 12G OC",
+   "preco_texto": "R$ 4.149,00",
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
    "coletado_em": "2026-11-09T12:00:00+00:00"
   }
  ],
@@ -27870,6 +28130,678 @@
    "loja": "Mercado Livre",
    "preco": 161.08,
    "url": "https://lista.mercadolivre.com.br/diversos-adaptador-wi-fi-6-pcie",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4284.8,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4264.2,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4243.6,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4223.0,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4202.4,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4181.8,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4161.2,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Mercado Livre",
+   "preco": 4140.6,
+   "url": "https://lista.mercadolivre.com.br/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4367.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4346.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4325.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4304.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4283.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4262.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4241.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Kabum",
+   "preco": 4220.9,
+   "url": "https://www.kabum.com.br/busca/nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4418.96,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4397.72,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4376.47,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4355.23,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4333.98,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4312.74,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4291.49,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Pichau",
+   "preco": 4270.25,
+   "url": "https://www.pichau.com.br/search?q=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4628.0,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4605.75,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4583.5,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4561.25,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4539.0,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4516.75,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4494.5,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-fe",
+   "loja": "Amazon",
+   "preco": 4472.25,
+   "url": "https://www.amazon.com.br/s?k=nvidia-geforce-rtx-4070-founders-edition-12gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6396.0,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6365.25,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6334.5,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6303.75,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6273.0,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6242.25,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6211.5,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Pichau",
+   "preco": 6180.75,
+   "url": "https://www.pichau.com.br/search?q=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6479.1,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6447.95,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6416.8,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6385.65,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6354.5,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6323.35,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6292.2,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Kabum",
+   "preco": 6261.05,
+   "url": "https://www.kabum.com.br/busca/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6602.96,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6571.22,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6539.47,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6507.73,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6475.98,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6444.24,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6412.49,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Mercado Livre",
+   "preco": 6380.75,
+   "url": "https://lista.mercadolivre.com.br/asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6749.6,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6717.15,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6684.7,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6652.25,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6619.8,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6587.35,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6554.9,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070tis-tuf",
+   "loja": "Amazon",
+   "preco": 6522.45,
+   "url": "https://www.amazon.com.br/s?k=asus-tuf-gaming-rtx-4070-ti-super-oc-16gb",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 4004.0,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3984.75,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3965.5,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3946.25,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3927.0,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3907.75,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3888.5,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Pichau",
+   "preco": 3869.25,
+   "url": "https://www.pichau.com.br/search?q=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 4087.1,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 4067.45,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 4047.8,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 4028.15,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 4008.5,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 3988.85,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 3969.2,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Kabum",
+   "preco": 3949.55,
+   "url": "https://www.kabum.com.br/busca/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4158.96,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4138.97,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4118.97,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4098.98,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4078.98,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4058.99,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4038.99,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Mercado Livre",
+   "preco": 4019.0,
+   "url": "https://lista.mercadolivre.com.br/msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-11-02T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4314.96,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-14T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4294.22,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-21T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4273.47,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-09-28T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4252.73,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-05T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4231.98,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-12T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4211.24,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-19T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4190.49,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
+   "coletado_em": "2026-10-26T12:00:00+00:00"
+  },
+  {
+   "componente_id": "rtx-4070-ventus-2x",
+   "loja": "Amazon",
+   "preco": 4169.75,
+   "url": "https://www.amazon.com.br/s?k=msi-geforce-rtx-4070-ventus-2x-12g-oc",
    "coletado_em": "2026-11-02T12:00:00+00:00"
   }
  ]

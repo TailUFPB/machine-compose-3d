@@ -3,8 +3,60 @@
 // O renderizador (components/Peca3D.tsx) é o mesmo para qualquer peça. Método completo: docs/PECAS-3D.md.
 import type { Vec3 } from "./cena";
 
-export type Tom = "lo" | "mid" | "hi" | "lit" | "pcb" | "ouro" | "cobre" | "metal" | "escuro" | "vidro" | "trilha";
+export type Tom = "lo" | "mid" | "hi" | "lit" | "pcb" | "ouro" | "cobre" | "metal" | "escuro" | "vidro" | "trilha" | "led";
 export type Fonte = "norma" | "ficha" | "estimado";
+
+export interface ModeloGLTF {
+  url: string;
+  licenca: string;
+  autor: string;
+  fonte_url: string;
+  tamanho_bytes: number;
+  revisado: boolean;
+}
+
+export interface AcabamentoPerfil {
+  metalness?: number;
+  roughness?: number;
+}
+
+export interface LedPerfil {
+  cor: string;
+  estilo?: "barra" | "anel" | "faixa" | "logo";
+  intensidade?: number;
+}
+
+export interface GeometriaPerfil {
+  shroud?: "padrao" | "angular" | "flow-through" | "dois-tons";
+  backplate_estilo?: "solido" | "ventilado" | "escovado";
+  fan_estilo?: "padrao" | "axial-ring" | "torx";
+  conector_pos?: "borda" | "central-inclinado" | "central";
+  tampa_estilo?: "padrao" | "matriz" | "torre-dupla" | "bomba-anel";
+  frente?: "malha" | "perfurada" | "vidro";
+  frente_cheia?: boolean;
+  lateral?: "vidro" | "chapa";
+  lateral_inferior_perfurada?: boolean;
+  cobertura_perfurada?: boolean;
+  pes_largos?: boolean;
+  barra_cabos?: boolean;
+  vrm_estilo?: "padrao" | "robusto" | "prata";
+}
+
+export interface PerfilVisual {
+  chave?: string;
+  tipo?: string;
+  herda?: string | null;
+  fonte: string;
+  conector_padrao?: string | null;
+  slots_tipicos?: number | string | number[] | null;
+  backplate?: boolean | null;
+  paleta?: Partial<Record<Tom, string>> | null;
+  acabamento?: Partial<Record<Tom, AcabamentoPerfil>> | null;
+  led?: LedPerfil | null;
+  geometria?: GeometriaPerfil | null;
+  modelo?: ModeloGLTF | null;
+  estimados?: string[] | null;
+}
 export type Forma =
   | { tipo: "caixa" }
   | { tipo: "tubo"; raio: number }                                    // cilindro com eixo em x
@@ -12,7 +64,7 @@ export type Forma =
   | { tipo: "fan"; raio: number; pas: number; eixo?: "x" | "y" }       // gira; eixo y por padrão
   | { tipo: "aletas"; n: number; passo: number; esp: number; eixo?: "x" | "z" }   // placas finas empilhadas (em x por padrão)
   | { tipo: "grade"; n: Vec3; cheio?: number }                        // pinos, contatos e trilhas: n células por eixo, cada uma preenchida em `cheio`
-  | { tipo: "placa"; furos: { x: number; z: number; r: number }[] }   // chapa no plano xz com furos redondos
+  | { tipo: "placa"; furos: { x?: number; y?: number; z: number; r: number }[]; eixo?: "x" | "y" }   // chapa no plano xz (eixo y) ou yz (eixo x) com furos redondos
   // polígono extrudado ao longo de `eixo` pelo `tam` nesse eixo, centrado. Pontos em mm, relativos ao centro da subpeça,
   // em ordem cíclica: eixo x → [y, z]; eixo y → [z, x]; eixo z → [x, y]
   | { tipo: "perfil"; pontos: [number, number][]; eixo: "x" | "y" | "z" }
