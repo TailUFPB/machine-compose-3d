@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 from contextlib import asynccontextmanager
 
@@ -106,6 +107,12 @@ def componentes(tipo: str | None = None, build_id: str | None = None, todos: boo
     return saida
 
 
+@app.get("/perfis-visuais")
+def perfis_visuais(store: Store = Depends(get_store)):
+    """Catálogo somente leitura de arquiteturas base e perfis visuais resolvidos."""
+    return {"arquiteturas": copy.deepcopy(store.arquiteturas), "perfis": copy.deepcopy(store.perfis_resolvidos)}
+
+
 @app.post("/componentes/{componente_id}/ficha", response_model=ficha.ResultadoFicha)
 def extrair_ficha(componente_id: str, store: Store = Depends(get_store)):
     """Busca a ficha do fabricante e grava os campos geométricos plausíveis, cada um com a URL de origem."""
@@ -132,9 +139,11 @@ def ver_build(build_id: str, store: Store = Depends(get_store)):
 @app.patch("/builds/{build_id}", response_model=Build)
 def atualizar_build(build_id: str, dados: BuildCriar, store: Store = Depends(get_store)):
     b = _build(store, build_id)
-    for k, v in dados.model_dump().items():
-        setattr(b, k, v)
-    b.objetivos = dados.objetivos
+    objetivos_anteriores = b.objetivos
+    for campo in dados.model_fields_set:
+        setattr(b, campo, getattr(dados, campo))
+    if b.objetivos != objetivos_anteriores:
+        store.propostas.pop(b.id, None)
     return _revisar_e_salvar(store, b)
 
 
@@ -169,6 +178,11 @@ def atualizar_item(build_id: str, componente_id: str, dados: ItemAtualizar, stor
     return _revisar_e_salvar(store, b)
 
 
+@app.delete("/builds")
+def limpar_builds(store: Store = Depends(get_store)):
+    return {"apagadas": store.limpar_builds()}
+
+
 @app.delete("/builds/{build_id}/itens/{componente_id}", response_model=Build)
 def remover_item(build_id: str, componente_id: str, store: Store = Depends(get_store)):
     b = _build(store, build_id)
@@ -190,7 +204,10 @@ def importar_texto(build_id: str, dados: Importar, store: Store = Depends(get_st
 @app.post("/builds/{build_id}/agente")
 def rodar_agente(build_id: str, store: Store = Depends(get_store)):
     b = _build(store, build_id)
-    p = agente.propor(store, b)
+    entrada = b.model_copy()
+    p = agente.propor(store, entrada)
+    if entrada.objetivos != b.objetivos:
+        raise HTTPException(409, "As metas de jogos mudaram. Rode o agente novamente.")
     store.propostas[b.id] = p
     return p
 
@@ -202,6 +219,10 @@ def aplicar(build_id: str, dados: Aplicar, store: Store = Depends(get_store)):
         p = store.propostas.pop(b.id, None)
         if not p:
             raise HTTPException(404, "nenhuma proposta pendente: rode o agente antes")
+        if dados.perfil and dados.perfil != p.perfil:
+            p = next((a for a in p.alternativas if a.perfil == dados.perfil), None)
+            if not p:
+                raise HTTPException(404, "a proposta não tem alternativa nesse perfil")
         b.itens = [i.model_copy() for i in p.itens]
     elif dados.achado_id:
         a = next((x for x in b.achados if x.id == dados.achado_id), None)
@@ -251,8 +272,11 @@ def precos_build(build_id: str, store: Store = Depends(get_store)):
 @app.get("/builds/{build_id}/fps")
 def fps_build(build_id: str, resolucao: str | None = None, store: Store = Depends(get_store)):
     b = _build(store, build_id)
-    total = agente.custo(store, b.itens) or None
-    es = estimar_build(store, [i.componente_id for i in b.itens], b.objetivos.jogos, resolucao or b.objetivos.resolucao, total)
+    jogos = b.objetivos.jogos
+    es = []
+    if jogos:
+        total = agente.custo(store, b.itens) or None
+        es = estimar_build(store, [i.componente_id for i in b.itens], jogos, resolucao or b.objetivos.resolucao, total)
     store.espelhar("estimativas", [{"build_id": b.id, "jogo": e.jogo, "resolucao": e.resolucao, "preset": e.preset,
                                     "fps_min": e.fps_min, "fps_med": e.fps_med, "fps_max": e.fps_max,
                                     "confianca": e.confianca, "tipo": e.tipo} for e in es], substituir=("build_id", b.id))
@@ -263,8 +287,13 @@ def fps_build(build_id: str, resolucao: str | None = None, store: Store = Depend
 def comparar(a: str, b: str, resolucao: str = Query("1080p"), store: Store = Depends(get_store)):
     ba, bb = _build(store, a), _build(store, b)
     jogos = sorted(set(ba.objetivos.jogos) | set(bb.objetivos.jogos))
-    lado = lambda x: estimar_build(store, [i.componente_id for i in x.itens], jogos, resolucao, agente.custo(store, x.itens) or None)
-    return {"a": lado(ba), "b": lado(bb), "custo_a": agente.custo(store, ba.itens), "custo_b": agente.custo(store, bb.itens)}
+    def lado(x: Build, custo: float):
+        if not jogos:
+            return []
+        return estimar_build(store, [i.componente_id for i in x.itens], jogos, resolucao, custo or None)
+
+    custo_a, custo_b = agente.custo(store, ba.itens), agente.custo(store, bb.itens)
+    return {"a": lado(ba, custo_a), "b": lado(bb, custo_b), "custo_a": custo_a, "custo_b": custo_b}
 
 
 @app.get("/builds/{build_id}/resultado", response_model=resultado.Resultado)
@@ -297,7 +326,8 @@ def exportar_xlsx(build_id: str, dados: Exportar, store: Store = Depends(get_sto
                                       "bloqueantes": [a.descricao for a in bloq]})
         override = True
     res = resultado.calcular(store, b)
-    fps = estimar_build(store, [i.componente_id for i in b.itens], b.objetivos.jogos, b.objetivos.resolucao, res.total or None)
+    jogos = b.objetivos.jogos
+    fps = estimar_build(store, [i.componente_id for i in b.itens], jogos, b.objetivos.resolucao, res.total or None) if jogos else []
     xlsx = exportar.gerar_xlsx(b, res, fps, store.aviso, override)
     b.status = "exportada"
     store.salvar(b)
@@ -344,7 +374,8 @@ def _dados_cena(store: Store, itens: list[BuildItem], achados: list) -> dict:
     conflitos = [{"id": a.id, "itens": a.itens_envolvidos, "descricao": a.descricao, "severidade": a.severidade}
                  for a in achados if a.status == "aberto" and (a.fisico or a.severidade == "bloqueante") and a.itens_envolvidos]
     return {"pecas": [{"id": c.id, "tipo": c.tipo, "nome": c.nome, "specs": c.specs,
-                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")}}   # ausente = seed/estimado
+                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")},   # ausente = seed/estimado
+                       "perfil_visual": store.perfil_resolvido(c.perfil_visual)}
                       for c in comps if c.tipo != "extra"],
             "conflitos": conflitos,
             "passos": [{"tipo": t, "texto": txt} for t, txt in PASSOS if t in tipos],

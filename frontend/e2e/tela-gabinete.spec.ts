@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { abrirCena, criarBuild, qualidade } from "./apoio";
+import { abrirCena, criarBuild, irParaVista } from "./apoio";
 import path from "node:path";
 
 async function abrirControles(page: Page, id: string) {
-  await qualidade(page, "leve");
   const erros = await abrirCena(page, id);
   await page.getByText("Tela no gabinete · personalização visual", { exact: true }).click();
   return erros;
@@ -149,11 +148,11 @@ test("revisão visual desktop e celular, teclado e vistas explodidas", async ({ 
   const orbita = page.getByRole("button", { name: "Escolher Órbita" });
   await orbita.focus(); await page.keyboard.press("Enter");
   await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
-  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await irParaVista(page, "lateral"); await page.waitForTimeout(1000);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("montada.png") });
   await page.getByTestId("explodir").click(); await page.waitForTimeout(1200);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("explodida.png") });
-  await page.getByRole("group", { name: "Abrir peça em vista explodida" }).getByRole("button", { name: "gabinete", exact: true }).click();
+  await page.locator('[data-testid^="linha-"]').filter({ hasText: "Gabinete" }).click();
   await page.waitForTimeout(1200);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("gabinete-aberto.png") });
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
@@ -223,7 +222,7 @@ test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, req
   await salvo(page); await reabrir(page, id);
   await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
   await expect(page.locator("details")).toContainText("TAIL (GIF)");
-  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await irParaVista(page, "lateral"); await page.waitForTimeout(1000);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("tail-gabinete.png") });
   expect(erros).toEqual([]);
 });
@@ -275,7 +274,7 @@ test("baleia naturalista integra a galeria padrão, anima, pausa e restaura", as
   await expect(page.locator("details")).toContainText("Baleia (GIF)");
   await page.getByRole("button", { name: "Reproduzir GIF" }).click(); await page.waitForTimeout(4000);
   await page.getByRole("button", { name: "Pausar GIF" }).click();
-  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await irParaVista(page, "lateral"); await page.waitForTimeout(1000);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("baleia-gabinete.png") });
   await page.getByRole("img", { name: "Prévia da mídia da tela" }).screenshot({ path: testInfo.outputPath("baleia-previa.png") });
   expect(erros).toEqual([]);

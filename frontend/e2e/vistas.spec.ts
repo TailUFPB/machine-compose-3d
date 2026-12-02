@@ -1,19 +1,18 @@
 // Vistas prontas da câmera e régua de folga (docs/superpowers/specs/2026-11-14-vistas-folgas-design.md).
 import { type Page, expect, test } from "@playwright/test";
-import { abrirCena, criarBuild } from "./apoio";
+import { API, abrirCena, criarBuild, esperarCameraEstavel, irParaVista } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const camera = (page: Page) => page.locator("canvas[data-camera]").getAttribute("data-camera");
-/** Espera a câmera parar de andar (a animação de foco dura ~1,2 s). */
-const parada = async (page: Page) => { await page.waitForTimeout(1500); return camera(page); };
+/** Espera a câmera parar de andar (a animação de foco dura ~1,0 s e estabiliza nos quadros seguintes). */
+const parada = async (page: Page) => { await esperarCameraEstavel(page, 1200); return camera(page); };
 
 test.describe("vistas prontas", () => {
   test("vistas mudam a câmera e girar volta para Livre", async ({ page, request }) => {
     const erros = await abrirCena(page, await criarBuild(request));
     const inicial = await parada(page);
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await expect(cena(page)).toHaveAttribute("data-vista", "lateral");
-    await expect(page.getByTestId("vista-lateral")).toHaveAttribute("aria-pressed", "true");
     expect(await parada(page)).not.toBe(inicial);
     const caixa = (await cena(page).locator("canvas").boundingBox())!;
     await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
@@ -27,20 +26,18 @@ test.describe("vistas prontas", () => {
   test("Livre volta à posição inicial", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
     const inicial = await parada(page);
-    await page.getByTestId("vista-topo").click();
+    await irParaVista(page, "topo");
     expect(await parada(page)).not.toBe(inicial);
-    await page.getByTestId("vista-livre").click();
+    await irParaVista(page, "livre");
     expect(await parada(page)).toBe(inicial);
   });
 
-  test("os botões de vista cabem em 390 px", async ({ page, request }) => {
+  test("o botão de vista cabe em 390 px", async ({ page, request }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await abrirCena(page, await criarBuild(request));
-    for (const v of ["livre", "frente", "lateral", "topo"]) {
-      const caixa = (await page.getByTestId(`vista-${v}`).boundingBox())!;
-      expect(caixa.x).toBeGreaterThanOrEqual(0);
-      expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
-    }
+    const caixa = (await page.getByTestId("vista").boundingBox())!;
+    expect(caixa.x).toBeGreaterThanOrEqual(0);
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
   });
 });
 
@@ -64,7 +61,7 @@ test.describe("folgas no painel", () => {
 
   test("Esc tira só a régua e volta à vista de antes", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-topo").click();
+    await irParaVista(page, "topo");
     await folga(page, "gpu").click();
     await expect(cena(page)).toHaveAttribute("data-vista", "lateral");
     await page.keyboard.press("Escape");
@@ -74,7 +71,7 @@ test.describe("folgas no painel", () => {
 
   test("folga que não cabe aparece com o excesso", async ({ page, request }) => {
     const id = await criarBuild(request, ["case-nr200p"]);
-    await request.post(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/builds/${id}/trocar`, { data: { de: GPU, para: "rtx-4080s" } });
+    await request.post(`${API}/builds/${id}/trocar`, { data: { de: GPU, para: "rtx-4080s" } });
     await abrirCena(page, id);
     await expect(folga(page, "gpu")).toContainText("passa 10 mm");
     await expect(folga(page, "gpu")).toHaveClass(/nao_cabe/);
@@ -105,7 +102,7 @@ test.describe("vistas: casos da revisão final", () => {
 
   test("zoom com a roda logo depois de escolher uma vista não puxa a câmera de volta", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     const assentada = await parada(page);
     const caixa = (await cena(page).locator("canvas").boundingBox())!;
     await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
@@ -119,9 +116,9 @@ test.describe("vistas: casos da revisão final", () => {
 
   test("depois de clicar num conflito, a vista Topo ainda move a câmera", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request, ["case-nr200p"]));
-    await page.getByTestId("conflito").first().click();
+    await page.locator('[data-testid^="chip-conflito-"]').first().click();
     await parada(page);
-    await page.getByTestId("vista-topo").click();
+    await irParaVista(page, "topo");
     await parada(page);
     const [x, , z] = await xyz(page);
     expect(Math.abs(x)).toBeLessThan(0.2);   // câmera em cima do gabinete

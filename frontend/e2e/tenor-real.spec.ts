@@ -1,13 +1,13 @@
 // Teste opt-in da URL real enviada pelo usuário. Os testes padrão não dependem da rede do Tenor.
 import { expect, test } from "@playwright/test";
-import { abrirCena, criarBuild, qualidade } from "./apoio";
+import { abrirCena, criarBuild, irParaVista } from "./apoio";
 
 const LINK = "https://tenor.com/pt-BR/view/neymar-microwave-edit-neymar-edit-gif-12158801810963356936";
 
 test("link real enviado: Tenor resolve, anima no gabinete e restaura sem baixar novamente", async ({ page, request }, testInfo) => {
   test.skip(process.env.TENOR_REAL !== "1", "Execute com TENOR_REAL=1 para consultar o Tenor real.");
   test.setTimeout(90_000);
-  const id = await criarBuild(request); await qualidade(page, "leve");
+  const id = await criarBuild(request);
   const erros = await abrirCena(page, id);
   await page.getByText("Tela no gabinete · personalização visual", { exact: true }).click();
   await page.getByRole("button", { name: "Escolher Órbita" }).click();
@@ -27,7 +27,7 @@ test("link real enviado: Tenor resolve, anima no gabinete e restaura sem baixar 
   await page.getByRole("button", { name: "Pausar GIF" }).click(); await page.waitForTimeout(80);
   const parado = await imagem(); await page.waitForTimeout(250); expect(await imagem()).toBe(parado);
   await expect(page.locator("details").getByRole("status").last()).toHaveText("");
-  await page.getByTestId("vista-lateral").click(); await page.waitForTimeout(1000);
+  await irParaVista(page, "lateral"); await page.waitForTimeout(1000);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("tenor-real-gabinete.png") });
   await page.reload();
   await page.getByLabel("Trocar de build").selectOption(id);
