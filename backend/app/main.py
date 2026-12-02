@@ -178,6 +178,11 @@ def atualizar_item(build_id: str, componente_id: str, dados: ItemAtualizar, stor
     return _revisar_e_salvar(store, b)
 
 
+@app.delete("/builds")
+def limpar_builds(store: Store = Depends(get_store)):
+    return {"apagadas": store.limpar_builds()}
+
+
 @app.delete("/builds/{build_id}/itens/{componente_id}", response_model=Build)
 def remover_item(build_id: str, componente_id: str, store: Store = Depends(get_store)):
     b = _build(store, build_id)

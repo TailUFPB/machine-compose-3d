@@ -23,7 +23,7 @@ type Props = PecaRenderProps & { tutorial?: boolean };
 
 function ModeloGLTFInterno({
   cenaBruta, c, escala, aberto, oculta, reduzido, posicao, saida, onClick, onHover,
-  destacada = false, corDestaque = "#66c0f4", onToque, perfil: perfilProp, saidaRef,
+  destacada = false, corDestaque = "#66c0f4", onToque, perfil: perfilProp, saidaRef, passaClique = false,
 }: Props & { cenaBruta: Group; saidaRef: MutableRefObject<number> }) {
   const perfil = perfilProp !== undefined ? perfilProp : c.perfil_visual;
   const destaque = useMemo(() => new Color(corDestaque), [corDestaque]);
@@ -112,7 +112,7 @@ function ModeloGLTFInterno({
       scale={escala}
       rotation={c.rot}
       onPointerDown={(e) => { deDedo.current = e.pointerType === "touch"; }}
-      onClick={(e) => { e.stopPropagation(); if (deDedo.current && onToque) onToque(c.nome); else onClick(); }}
+      onClick={(e) => { if (passaClique) return; e.stopPropagation(); if (deDedo.current && onToque) onToque(c.nome); else onClick(e); }}
       onPointerOver={(e) => { if (e.pointerType === "touch") return; e.stopPropagation(); onHover(c.nome); }}
       onPointerOut={(e) => { if (e.pointerType !== "touch") onHover(null); }}
     >

@@ -129,6 +129,7 @@ export const api = {
   consumo: () => req<ConsumoSerper>("/precos/consumo"),
   jogos: () => req<{ jogos: { id: string; nome: string }[]; resolucoes: string[]; preset: string }>("/jogos"),
   builds: () => req<Build[]>("/builds"),
+  limpar: () => req<{ apagadas: number }>("/builds", { method: "DELETE" }),
   build: (id: string) => req<Build>(`/builds/${id}`),
   criar: (dados: Pick<Build, "modo" | "orcamento" | "cep"> & Partial<Pick<Build, "objetivos">>) => post<Build>("/builds", dados),
   atualizar: (id: string, dados: Partial<Pick<Build, "modo" | "orcamento" | "cep" | "objetivos">>) =>

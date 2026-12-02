@@ -207,7 +207,7 @@ test.describe("prévia: casos da revisão final", () => {
 
   test("com a build explodida, a prévia ainda mostra o conflito", async ({ page }) => {
     await abrirCena(page, id);
-    await page.getByTestId("modo-explodida").click();
+    await page.getByTestId("explodir").click();
     await trocarGpu(page);
     await page.getByTestId("candidata-rtx-4080s").click();
     await expect(page.getByTestId("selo-previa")).toBeVisible();

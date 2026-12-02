@@ -1,9 +1,11 @@
 // Cena 3D no navegador: carrega sem erro, seleciona peça montada e alterna explosão (clique, teclado e slider),
 // explode a build, conflito leva a câmera, passo a passo avança e volta, controles cabem em 390 px e taxa de quadros.
 import { type Page, expect, test } from "@playwright/test";
-import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild, qualidade } from "./apoio";
+import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild } from "./apoio";
 
 const GPU = "rtx-5060-8g";
+const gpu = (page: Page) => page.getByTestId(`linha-${GPU}`);   // a peça abre pela lista do painel
+const aberta = (page: Page) => page.getByTestId("cena");
 
 test.describe("build do seed", () => {
   let id: string;
@@ -20,11 +22,10 @@ test.describe("build do seed", () => {
 
   test("seleciona peça montada por padrão e alterna explosão por clique, teclado e slider", async ({ page }) => {
     const erros = await abrirCena(page, id);
-    const gpu = page.getByTestId(`linha-${GPU}`);
     const btnExplodir = page.getByTestId("btn-explodir-peca");
     const slider = page.getByTestId("slider-explosao-peca");
 
-    await gpu.click();
+    await gpu(page).click();
     await expect(page.getByTestId("cena")).toHaveAttribute("data-aberta", GPU);
     await expect(page.getByTestId("dados-peca")).toContainText("Dados desta peça");
     await expect(btnExplodir).toHaveText("Explodir");
@@ -51,7 +52,7 @@ test.describe("build do seed", () => {
     await expect(page.getByTestId("cena")).toHaveAttribute("data-aberta", "");
 
     for (const tecla of ["Enter", "Space"]) {
-      await gpu.focus();
+      await gpu(page).focus();
       await page.keyboard.press(tecla);
       await expect(page.getByTestId("cena")).toHaveAttribute("data-aberta", GPU);
       await expect(btnExplodir).toHaveText("Explodir");
@@ -73,9 +74,8 @@ test.describe("build do seed", () => {
 
   test("Explodir build liga e desliga, e a peça selecionada volta para a build explodida", async ({ page }) => {
     const erros = await abrirCena(page, id);
-    const explodir = page.getByTestId("modo-explodida");
-    await expect(explodir).toContainText(/Explodir/i);
-    await expect(explodir).toHaveAttribute("aria-pressed", "false");
+    const explodir = page.getByTestId("explodir");
+    await expect(explodir).toHaveAccessibleName("Explodir build");
     await explodir.click();
     await expect(explodir).toHaveAttribute("aria-pressed", "true");
     await explodir.click();
@@ -100,7 +100,7 @@ test.describe("build do seed", () => {
 
   test("o passo a passo avança e volta", async ({ page }) => {
     const erros = await abrirCena(page, id);
-    await page.getByTestId("modo-passo").click();
+    await page.getByTestId("tutorial").click();
     const texto = page.getByTestId("passo-texto");
     await expect(texto).toContainText("Passo 1 de");
     const primeiro = await texto.textContent();
@@ -112,7 +112,7 @@ test.describe("build do seed", () => {
     await page.getByTestId("anterior").click();
     await page.getByTestId("anterior").click();
     await expect(texto).toHaveText(primeiro!);
-    await page.getByTestId("modo-passo").click();
+    await page.getByTestId("tutorial").click();
     await expect(texto).toHaveCount(0);
     expect(erros).toEqual([]);
   });
@@ -129,7 +129,6 @@ test.describe("build do seed", () => {
   });
 
   test("taxa de quadros com a build completa, parada e girando", { tag: "@gpu" }, async ({ page }) => {
-    await qualidade(page, "alta");   // o piso vale para o nível mais pesado
     await abrirCena(page, id);
     await page.waitForTimeout(2000);   // câmera assentada, malhas compiladas
     const renderizador = await page.evaluate(() => {
@@ -180,10 +179,10 @@ test.describe("build com conflito físico", () => {
     await expect(daGpu(page)).toHaveAttribute("aria-current", "true");
     await expect(canvas).not.toHaveAttribute("data-alvo", "0.00,0.00,0.00");
     // por teclado, de dentro da build explodida: volta à montada e foca
-    await page.getByTestId("modo-explodida").click();
+    await page.getByTestId("explodir").click();
     await daGpu(page).focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByTestId("modo-explodida")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("explodir")).toHaveAttribute("aria-pressed", "false");
     await expect(daGpu(page)).toHaveAttribute("aria-current", "true");
     expect(erros).toEqual([]);
   });

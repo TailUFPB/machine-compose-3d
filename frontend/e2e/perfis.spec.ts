@@ -8,7 +8,7 @@ import {
   criarBuild,
   criarGlbCuboMinimo,
   esperarCameraEstavel,
-  qualidade,
+  irParaVista,
 } from "./apoio";
 
 interface PerfilVisualDados {
@@ -298,12 +298,11 @@ test.describe("snapshots e dimensões por perfil", () => {
       });
 
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await qualidade(page, "alta");
       const erros = await abrirCena(page, id);
       expect(pecaAlvo).toBeDefined();
 
       if (tipo === "gabinete") {
-        await page.getByTestId("vista-lateral").click();
+        await irParaVista(page, "lateral");
       } else {
         await page.getByTestId(`linha-${pecaAlvo!.id}`).click();
         await expect(page.getByTestId("cena")).toHaveAttribute("data-aberta", pecaAlvo!.id);
@@ -362,7 +361,6 @@ test.describe("snapshots e dimensões por perfil", () => {
     });
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await qualidade(page, "alta");
     const erros = await abrirCena(page, id);
     expect(gpuAlvo).toBeDefined();
 
@@ -609,7 +607,7 @@ test.describe("UX 3D, controles, conflitos e resiliência WebGL", () => {
     await page.getByRole("button", { name: "Voltar à lista" }).click();
     await expect(page.getByTestId("cena")).toHaveAttribute("data-aberta", "");
 
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await esperarCameraEstavel(page);
     const selecionadaCanvas = await selecionarPecaNoCanvas(page, Boolean(testInfo.project.use.hasTouch));
     expect(selecionadaCanvas).not.toBe("");
@@ -633,13 +631,11 @@ test.describe("UX 3D, controles, conflitos e resiliência WebGL", () => {
     await toggleLegenda.click();
     expect(await page.locator(".legenda").isVisible()).toBe(legendaAntes);
 
-    const modoExplodida = page.getByTestId("modo-explodida");
-    const modoMontada = page.getByTestId("modo-montada");
+    const modoExplodida = page.getByTestId("explodir");
     await modoExplodida.click();
     await expect(modoExplodida).toHaveAttribute("aria-pressed", "true");
-    await modoMontada.click();
+    await modoExplodida.click();
     await expect(modoExplodida).toHaveAttribute("aria-pressed", "false");
-    await expect(modoMontada).toHaveAttribute("aria-pressed", "true");
 
     expect(erros).toEqual([]);
   });
@@ -725,17 +721,13 @@ test.describe("UX 3D, controles, conflitos e resiliência WebGL", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
     for (const testId of [
-      "modo-montada",
-      "modo-explodida",
-      "modo-passo",
-      "modo-fluxo",
+      "explodir",
+      "tutorial",
+      "fluxo-ar",
       "toggle-led",
       "toggle-legenda",
       "btn-explodir-peca",
       "slider-explosao-peca",
-      "qualidade-auto",
-      "qualidade-alta",
-      "qualidade-leve",
     ]) {
       const loc = page.getByTestId(testId);
       if (await loc.isVisible()) {
