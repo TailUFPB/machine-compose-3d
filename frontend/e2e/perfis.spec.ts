@@ -546,6 +546,7 @@ test.describe("GLTF opcional, normalização Box3 e fallback", () => {
       await page.getByRole("navigation", { name: "Etapas" }).getByRole("link", { name: "3D" }).click();
       await expect(page.getByTestId("cena").locator("canvas")).toBeVisible();
       await expect(page.locator("canvas[data-alvo]")).toBeVisible();
+      await page.getByRole("button", { name: "Peças da build" }).click();
 
       await page.getByTestId(`linha-${GPU_PADRAO}`).click();
       await esperarCameraEstavel(page);

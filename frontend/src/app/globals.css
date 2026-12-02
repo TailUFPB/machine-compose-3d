@@ -259,7 +259,8 @@ legend { color: var(--label); }
 }
 @media (max-width: 640px) {
   :root { --pad: 16px; --card-pad: 16px; }
-  .topo-dir select { max-width: 150px; }
+  .topo-dir { flex: 1 1 100%; min-width: 0; margin-left: 0; }
+  .topo-dir select { flex: 1 1 0; min-width: 0; max-width: none; }
   .titulo h1 { font-size: 22px; line-height: 28px; }
   .titulo .acoes { width: 100%; }
   .titulo .acoes .btn.primario { flex: 1; }
@@ -331,6 +332,16 @@ legend { color: var(--label); }
 .cena-rodape .barra-peca { margin: 0; pointer-events: auto; }
 .cena-rodape .passo, .cena-rodape .dica-toque { margin: 0; max-width: 60ch; padding: 4px 8px; border-radius: 2px; background: #000a; color: var(--text); font-size: 13px; }
 .cena:has(.janela-painel) .cena-rodape { right: calc(min(380px, 100% - 24px) + 24px); }
+/* Celular: a janela da build cobriria a cena inteira; ela desce para baixo do canvas e a barra de ícones rola */
+@media (max-width: 640px) {
+  .cena-barra { max-height: calc(100% - 24px); overflow-y: auto; }
+  .cena-barra > * { flex: none; }
+  .canvas .cena:has(.janela-painel) { height: auto; display: flex; flex-direction: column; }
+  .cena:has(.janela-painel) > div:not([class]) { flex: none; height: 360px !important; }
+  .cena:has(.janela-painel) .cena-barra { max-height: calc(360px - 24px); }
+  .cena:has(.janela-painel) .cena-rodape { right: 12px; bottom: auto; top: 348px; transform: translateY(-100%); }
+  .janela-painel { position: static; order: 1; width: auto; overflow: visible; border-radius: 0; box-shadow: none; }
+}
 .abrir-painel { display: inline-flex; align-items: center; gap: 8px; }
 .cena-divisor { width: 100%; margin: 2px 0; border: 0; border-top: 1px solid var(--control); }
 .editor-adesivo { position: absolute; top: 56px; right: 12px; z-index: 3; display: grid; gap: 8px; min-width: 260px; padding: 12px;
