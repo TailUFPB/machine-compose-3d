@@ -59,6 +59,17 @@ class Store:
                                            "correcao_sugerida": a.correcao_sugerida.model_dump() if a.correcao_sugerida else None}
                                           for a in b.achados], substituir=("build_id", b.id))
 
+    def limpar_builds(self) -> int:
+        """Apaga as builds e propostas deste servidor (e o espelho delas). Cache de preços fica: refazer gasta créditos."""
+        ids = list(self.builds)
+        for bid in ids:
+            for tabela in ("revisao_achados", "build_itens"):
+                self.espelhar(tabela, [], substituir=("build_id", bid))
+            self.espelhar("builds", [], substituir=("id", bid))
+        self.builds.clear()
+        self.propostas.clear()
+        return len(ids)
+
     # --- Supabase opcional
     def _supabase(self):
         s = get_settings()

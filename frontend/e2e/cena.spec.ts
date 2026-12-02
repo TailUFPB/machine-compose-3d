@@ -1,9 +1,11 @@
 // Cena 3D no navegador: carrega sem erro, abre e fecha peça e build explodida (clique e teclado), conflito leva a câmera,
 // passo a passo avança e volta, controles cabem em 390 px e a taxa de quadros fica acima do piso.
 import { type Page, expect, test } from "@playwright/test";
-import { abrirCena, criarBuild, qualidade } from "./apoio";
+import { abrirCena, criarBuild } from "./apoio";
 
-const pecas = (page: Page) => page.getByRole("group", { name: "Abrir peça em vista explodida" });
+const GPU = "rtx-5060-8g";
+const gpu = (page: Page) => page.getByTestId(`linha-${GPU}`);   // a peça abre pela lista do painel
+const aberta = (page: Page) => page.getByTestId("cena");
 
 test.describe("build do seed", () => {
   let id: string;
@@ -20,21 +22,19 @@ test.describe("build do seed", () => {
 
   test("abre e fecha a vista explodida de uma peça por clique e por teclado", async ({ page }) => {
     const erros = await abrirCena(page, id);
-    const gpu = pecas(page).getByRole("button", { name: "GPU" });
-    await gpu.click();
-    await expect(gpu).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("cena")).not.toHaveAttribute("data-aberta", "");
+    await gpu(page).click();
+    await expect(aberta(page)).toHaveAttribute("data-aberta", GPU);
     await expect(page.getByTestId("dados-peca")).toContainText("Dados desta peça");
-    await gpu.click();
-    await expect(gpu).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Escape");
+    await expect(aberta(page)).toHaveAttribute("data-aberta", "");
     await expect(page.getByTestId("dados-peca")).toHaveCount(0);
 
     for (const tecla of ["Enter", "Space"]) {
-      await gpu.focus();
+      await gpu(page).focus();
       await page.keyboard.press(tecla);
-      await expect(gpu).toHaveAttribute("aria-pressed", "true");
+      await expect(aberta(page)).toHaveAttribute("data-aberta", GPU);
       await page.keyboard.press("Escape");
-      await expect(gpu).toHaveAttribute("aria-pressed", "false");
+      await expect(aberta(page)).toHaveAttribute("data-aberta", "");
     }
     expect(erros).toEqual([]);
   });
@@ -42,7 +42,7 @@ test.describe("build do seed", () => {
   test("Explodir build liga e desliga, e a peça aberta volta para a build explodida", async ({ page }) => {
     const erros = await abrirCena(page, id);
     const explodir = page.getByTestId("explodir");
-    await expect(explodir).toHaveText("Explodir build");
+    await expect(explodir).toHaveAccessibleName("Explodir build");
     await explodir.click();
     await expect(explodir).toHaveAttribute("aria-pressed", "true");
     await explodir.click();
@@ -51,11 +51,10 @@ test.describe("build do seed", () => {
     await explodir.focus();
     await page.keyboard.press("Enter");
     await expect(explodir).toHaveAttribute("aria-pressed", "true");
-    const gpu = pecas(page).getByRole("button", { name: "GPU" });
-    await gpu.click();
-    await expect(gpu).toHaveAttribute("aria-pressed", "true");
+    await gpu(page).click();
+    await expect(aberta(page)).toHaveAttribute("data-aberta", GPU);
     await page.keyboard.press("Escape");   // fecha só a peça
-    await expect(gpu).toHaveAttribute("aria-pressed", "false");
+    await expect(aberta(page)).toHaveAttribute("data-aberta", "");
     await expect(explodir).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Escape");   // desfaz a build explodida
     await expect(explodir).toHaveAttribute("aria-pressed", "false");
@@ -94,7 +93,6 @@ test.describe("build do seed", () => {
   });
 
   test("taxa de quadros com a build completa, parada e girando", async ({ page }) => {
-    await qualidade(page, "alta");   // o piso vale para o nível mais pesado
     await abrirCena(page, id);
     await page.waitForTimeout(2000);   // câmera assentada, malhas compiladas
     const renderizador = await page.evaluate(() => {

@@ -287,3 +287,11 @@ def test_aplicar_alternativa_da_proposta_pelo_perfil(client):
     client.post(f"/builds/{bid}/agente")
     r = client.post(f"/builds/{bid}/aplicar", json={"proposta": True, "perfil": "economica"}).json()
     assert {i["componente_id"] for i in r["itens"]} == {i["componente_id"] for i in eco["itens"]}
+
+
+def test_limpar_builds_apaga_builds_e_propostas(client, store):
+    bid = criar(client, modo="agente")
+    client.post(f"/builds/{bid}/agente")
+    assert client.delete("/builds").json() == {"apagadas": 1}
+    assert client.get("/builds").json() == [] and not store.propostas
+    assert client.get(f"/builds/{bid}").status_code == 404

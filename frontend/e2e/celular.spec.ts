@@ -1,7 +1,7 @@
-// Celular na cena 3D (docs/superpowers/specs/2026-11-14-celular-design.md): qualidade Auto/Alta/Leve, toque no lugar
+// Celular na cena 3D (docs/superpowers/specs/2026-11-14-celular-design.md): toque no lugar
 // do hover, 1 dedo rola a página e 2 dedos giram e aproximam.
 import { type CDPSession, type Page, expect, test } from "@playwright/test";
-import { abrirCena, criarBuild } from "./apoio";
+import { abrirCena, criarBuild, irParaVista } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const CELULAR = { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } };
@@ -40,28 +40,7 @@ const medir = (page: Page) => page.evaluate(() => new Promise<number>((ok) => {
   requestAnimationFrame(quadro);
 }));
 
-test.describe("qualidade no notebook", () => {
-  test("no notebook o Auto fica em Alta", async ({ page, request }) => {
-    const erros = await abrirCena(page, await criarBuild(request));
-    await expect(cena(page)).toHaveAttribute("data-escolha", "auto");
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "alta");
-    await expect(page.getByTestId("qualidade-auto")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("group", { name: "Qualidade" })).toContainText("Auto (alta)");
-    expect(erros).toEqual([]);
-  });
-
-  test("escolher Alta fica guardado", async ({ page, request }) => {
-    const id = await criarBuild(request);
-    await abrirCena(page, id);
-    await page.getByTestId("qualidade-leve").click();
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
-    await page.getByTestId("qualidade-alta").click();
-    await expect(cena(page)).toHaveAttribute("data-escolha", "alta");
-    await abrirCena(page, id);
-    await expect(cena(page)).toHaveAttribute("data-escolha", "alta");
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "alta");
-  });
-
+test.describe("notebook", () => {
   test("sem toque, sem dica de toque", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
     await expect(page.getByTestId("dica-toque")).toHaveCount(0);
@@ -71,26 +50,9 @@ test.describe("qualidade no notebook", () => {
 test.describe("celular", () => {
   test.use(CELULAR);
 
-  test("no celular o Auto começa Leve", async ({ page, request }) => {
-    const erros = await abrirCena(page, await criarBuild(request));
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
-    await expect(page.getByRole("group", { name: "Qualidade" })).toContainText("Auto (leve)");
-    expect(erros).toEqual([]);
-  });
-
-  test("seletor de qualidade cabe em 390 px", async ({ page, request }) => {
-    await abrirCena(page, await criarBuild(request));
-    for (const q of ["auto", "alta", "leve"]) {
-      const caixa = (await page.getByTestId(`qualidade-${q}`).boundingBox())!;
-      expect(caixa.x).toBeGreaterThanOrEqual(0);
-      expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  });
-
   test("primeiro toque mostra a peça, o segundo abre", async ({ page, request }) => {
     const erros = await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await page.waitForTimeout(1500);
     const p = await tocarAteMostrar(page, true);
     await expect(page.getByTestId("detalhe-peca")).toHaveCount(0);
@@ -103,7 +65,7 @@ test.describe("celular", () => {
 
   test("toque no vazio apaga o destaque", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await page.waitForTimeout(1500);
     await tocarAteMostrar(page, true);
     const c = await canvas(page);
@@ -127,7 +89,7 @@ test.describe("celular", () => {
 
   test("dois dedos giram a cena em torno do alvo", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-frente").click();
+    await irParaVista(page, "frente");
     await cena(page).locator("canvas").scrollIntoViewIfNeeded();   // o gesto precisa cair dentro da janela
     await page.waitForTimeout(1500);
     const antes = await camera(page);
@@ -199,12 +161,12 @@ test.describe("celular", () => {
     await expect(cena(page)).toHaveAttribute("data-previa", "rtx-4080s");
   });
 
-  test("abrir outra peça pelos botões apaga o toque anterior", async ({ page, request }) => {
+  test("abrir outra peça pela lista apaga o toque anterior", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await page.waitForTimeout(1500);
     await tocarAteMostrar(page, true);
-    await page.locator('[data-testid^="abrir-"]').last().click();
+    await page.locator('[data-testid^="linha-"]').last().click();
     await expect(cena(page)).not.toHaveAttribute("data-aberta", "");
     await page.waitForTimeout(300);
     await expect(etiqueta(page)).toHaveCount(0);
@@ -216,9 +178,8 @@ test.describe("celular", () => {
     await expect(page.getByTestId("dica-toque")).toHaveText("Dois dedos giram e aproximam a cena.");
   });
 
-  test("taxa de quadros no celular em Leve, com CPU 4× mais lenta", async ({ page, request }) => {
+  test("taxa de quadros no celular, com CPU 4× mais lenta", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.waitForTimeout(2000);
@@ -240,7 +201,7 @@ test.describe("celular", () => {
     const girando = await medindo;
     await page.mouse.up();
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    const relato = `celular emulado (Leve, CPU 4×) · renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
+    const relato = `celular emulado (CPU 4×) · renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
     const piso = /swiftshader|llvmpipe|software/i.test(renderizador) ? 10 : 30;

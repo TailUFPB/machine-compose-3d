@@ -217,8 +217,6 @@ legend { color: var(--label); }
 .legenda i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .passo { margin-bottom: 12px; }
 .btn[aria-pressed="true"] { background: var(--active); color: #fff; box-shadow: inset 0 0 0 1px var(--hue); }
-.cena-pecas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
-.cena-pecas .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .cena .medida { position: absolute; top: 0; left: 0; z-index: 1; visibility: hidden; pointer-events: none; padding: 1px 6px; border-radius: 2px; border: 1px solid var(--negative); background: var(--pill-negative-bg);
   color: var(--pill-negative-ink); font-size: var(--fs-small); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dados-peca { margin-top: 12px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
@@ -272,8 +270,12 @@ legend { color: var(--label); }
 /* Prévia de troca na cena: a troca ainda não foi aplicada */
 .selo-previa { position: absolute; top: 12px; right: 12px; z-index: 1; background: var(--pill-warning-bg); color: var(--pill-warning-ink); padding: 4px 10px; border-radius: var(--radius-control); font-size: var(--fs-small); font-weight: 600; pointer-events: none; }
 
-/* Aba 3D: cena com o painel da build ao lado (abaixo em telas menores) */
-.cena-com-painel { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+/* Aba 3D: o painel da build é uma janela flutuante à direita, por cima da cena */
+.abrir-painel { position: absolute; top: 12px; right: 12px; z-index: 2; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+.janela-painel { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 2; width: min(380px, calc(100% - 24px)); overflow-y: auto;
+  padding: 12px var(--card-pad) var(--card-pad); border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+.janela-painel .fechar { position: sticky; top: 0; float: right; z-index: 1; }
+.selo-previa { right: auto; left: 50%; transform: translateX(-50%); }
 .painel-peca { min-width: 0; display: grid; gap: 8px; align-content: start; }
 .painel-peca .painel-titulo { font-size: var(--fs-section); color: #fff; margin: 4px 0 0; }
 .painel-peca h3 { font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .04em; color: var(--label); margin-top: 8px; }
@@ -284,7 +286,6 @@ legend { color: var(--label); }
 .painel-peca .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .ofertas-peca { display: grid; gap: 4px; }
 .ofertas-peca .sub { display: block; }
-@media (max-width: 1100px) { .cena-com-painel { grid-template-columns: minmax(0, 1fr); } }
 .painel-peca .trocar { display: grid; gap: 8px; }
 .painel-peca .candidatas { max-height: 260px; overflow-y: auto; }
 .painel-peca .candidata { text-align: left; white-space: normal; height: auto; min-height: 32px; }
@@ -305,3 +306,33 @@ legend { color: var(--label); }
 .passo-extra { margin-top: 10px; }
 .passo-extra progress { width: 100%; height: 6px; accent-color: var(--hue, #66c0f4); }
 .dica-passo { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Aba 3D em tela cheia: o canvas solta a largura máxima e a cena ocupa a altura que sobra */
+.canvas.largo { max-width: none; }
+.canvas.largo .cena { height: max(520px, calc(100dvh - 180px)); }
+@media (max-width: 640px) { .canvas.largo .cena { height: 360px; } }
+
+/* Transição entre abas (View Transitions): o topo fica, o canvas muda de largura em vez de piscar */
+.topo { view-transition-name: topo; }
+.canvas { view-transition-name: canvas; }
+::view-transition-group(canvas) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+::view-transition-old(canvas), ::view-transition-new(canvas) { height: 100%; object-fit: none; object-position: top center; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+.btn.icone { width: 36px; padding: 0; display: inline-grid; place-items: center; }
+/* Controles da cena: coluna de ícones flutuando à esquerda; dica e passo no rodapé, por cima da cena */
+.cena-barra { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: 6px;
+  border-radius: var(--radius-card); background: #16202dcc; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+.cena .etiqueta { left: 72px; }
+.cena-rodape { position: absolute; left: 72px; right: 12px; bottom: 12px; z-index: 1; display: grid; justify-items: start; gap: 6px; pointer-events: none; }
+.cena-rodape .passo, .cena-rodape .dica-toque { margin: 0; max-width: 60ch; padding: 4px 8px; border-radius: 2px; background: #000a; color: var(--text); font-size: 13px; }
+.cena:has(.janela-painel) .cena-rodape { right: calc(min(380px, 100% - 24px) + 24px); }
+.abrir-painel { display: inline-flex; align-items: center; gap: 8px; }
+.cena-divisor { width: 100%; margin: 2px 0; border: 0; border-top: 1px solid var(--control); }
+.editor-adesivo { position: absolute; top: 56px; right: 12px; z-index: 3; display: grid; gap: 8px; min-width: 260px; padding: 12px;
+  border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); font-size: 13px; }
+.editor-adesivo label { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 8px; color: var(--label); }
+.editor-adesivo .acoes { justify-content: flex-end; }
+.editor-alca { display: flex; align-items: center; gap: 6px; margin: -4px -4px 2px; padding: 4px; border-radius: var(--radius-control); cursor: grab;
+  color: var(--muted); font-size: var(--fs-small); user-select: none; touch-action: none; }
+.editor-alca:active { cursor: grabbing; background: var(--raised); }
+.editor-adesivo select { grid-column: 2 / 4; }
