@@ -1,0 +1,19 @@
+.painel { margin: 1rem 0; border: 1px solid var(--border, #64748b); border-radius: .6rem; padding: .8rem; }
+.painel summary { cursor: pointer; font-weight: 600; }
+.conteudo { border: 0; margin: 0; padding: 0; display: grid; gap: .7rem; padding-top: .8rem; min-width: 0; }
+.conteudo p, .conteudo figure { margin: 0; }
+.conteudo label { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.previa { display: block; width: min(100%, 320px); height: auto; border-radius: .4rem; }
+.conteudo input { max-width: 100%; min-width: 0; }
+.conteudo input[type="url"] { box-sizing: border-box; width: 100%; padding: .6rem; }
+.conteudo [role="alert"] { border-left: 3px solid #f87171; padding: .5rem; overflow-wrap: anywhere; }
+
+.galeria { display: flex; flex-wrap: wrap; gap: .6rem; }
+.painel .galeria button { position: relative; display: grid; gap: .3rem; height: auto; min-height: 0; padding: .5rem; white-space: normal; }
+.galeria img { display: block; max-width: 100%; object-fit: contain; }
+
+.painel .galeria button[aria-pressed="true"] { outline: 2px solid #66c0f4; outline-offset: 2px; background: #21465c; }
+.painel .galeria button:focus-visible { outline: 3px solid #e6f4ff; outline-offset: 4px; }
+.selecionada { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #66c0f4; color: #102332; font-weight: 700; }
+.ajuda { display: block; margin: .35rem 0; }

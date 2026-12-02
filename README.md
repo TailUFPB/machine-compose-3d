@@ -125,3 +125,7 @@ cena mostra setas em cada ventoinha e o ar passando pela GPU e pelo cooler; a se
 balanço (pressão positiva, equilibrada ou negativa) e o calor estimado (TDP da CPU e da GPU, uma ventoinha a cada
 150 W). O revisor de fluxo de ar avisa sem entrada, pressão negativa, poucas ventoinhas e radiador na frente com GPU
 quente. Design em [docs/superpowers/specs/2026-11-14-fluxo-de-ar-design.md](docs/superpowers/specs/2026-11-14-fluxo-de-ar-design.md).
+
+## Tela personalizável no gabinete
+
+Na aba 3D, abra **Tela no gabinete · personalização visual** para escolher mídia da galeria CC0, enviar PNG/JPEG/WebP/GIF ou carregar um link direto. A escolha fica salva por build somente neste navegador. [Uso, limites e validação](docs/issue-44/README.md).

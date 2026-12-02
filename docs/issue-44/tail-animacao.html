@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>TAIL — Logo flutuante</title>
+<style>html,body{margin:0;background:#070c14;display:grid;place-items:center;min-height:100vh}canvas{width:min(100vw,960px);height:auto}img{display:none}</style>
+<canvas width="640" height="360" role="img" aria-label="Logo TAIL flutuando entre duas placas luminosas"></canvas>
+<img id="logo" src="../../frontend/public/tela-gabinete/tail-logo.png" alt="">
+<script>
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d'), logo = document.querySelector('#logo');
+const TAU = Math.PI * 2;
+function placa(y, contorno, fase) {
+  ctx.save();ctx.translate(320,y);ctx.rotate(-0.15);
+  ctx.beginPath();ctx.moveTo(-136,-57);ctx.lineTo(168,-57);ctx.lineTo(125,57);ctx.lineTo(-179,57);ctx.closePath();
+  const g=ctx.createLinearGradient(-140,-60,150,65);
+  if(contorno){g.addColorStop(0,'#0d2735');g.addColorStop(.62,'#20c5fe');g.addColorStop(1,'#1483c4');ctx.strokeStyle=g;ctx.lineWidth=1;ctx.shadowColor='#20c5fe';ctx.shadowBlur=6+2*fase;ctx.stroke();}
+  else {g.addColorStop(0,'rgba(5,23,35,0.12)');g.addColorStop(.5,'rgba(25,116,146,0.20)');g.addColorStop(1,'rgba(14,67,87,0.10)');ctx.fillStyle=g;ctx.fill();}
+  ctx.restore();
+}
+window.renderTail = function(seconds) {
+  const phase=TAU*seconds/6.4, breath=Math.sin(phase), bob=-7*breath;
+  ctx.clearRect(0,0,640,360);
+  ctx.fillStyle='#070c14';ctx.fillRect(0,0,640,360);
+  const halo=ctx.createRadialGradient(320,185,12,320,185,245);
+  halo.addColorStop(0,`rgba(0,122,164,${.12+.025*breath})`);halo.addColorStop(.7,'rgba(4,28,44,.05)');halo.addColorStop(1,'rgba(7,12,20,0)');
+  ctx.fillStyle=halo;ctx.fillRect(0,0,640,360);
+  // Linhas vetoriais próprias: evocam o fundo do site sem copiar seu código.
+  for(let i=0;i<22;i++){
+    ctx.beginPath();ctx.moveTo(-110+i*22,-35);
+    ctx.bezierCurveTo(120+i*17,90,350+i*12,150,680,290+i*13);
+    ctx.strokeStyle='rgba(60,110,140,.07)';ctx.lineWidth=.65;ctx.stroke();
+  }
+  placa(221-5*breath,false,breath);
+  placa(151+5*breath,true,breath);
+  // O PNG original é usado sem redesenhar ou alterar o símbolo.
+  ctx.save();ctx.shadowColor='#00bfe9';ctx.shadowBlur=12+3*breath;ctx.globalAlpha=.36;
+  ctx.drawImage(logo,90,-62+bob,460,460);ctx.restore();
+  ctx.drawImage(logo,90,-62+bob,460,460);
+  // Halo discreto na base; logo permanece o único elemento em primeiro plano.
+  ctx.save();ctx.translate(320,303);ctx.scale(1,.11);
+  const shadow=ctx.createRadialGradient(0,0,1,0,0,110);
+  shadow.addColorStop(0,`rgba(0,151,207,${.12-.025*breath})`);shadow.addColorStop(1,'rgba(0,151,207,0)');
+  ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,110,0,TAU);ctx.fill();ctx.restore();
+};
+window.tailReady = logo.decode().then(()=>{
+  window.renderTail(0);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const start=performance.now();const tick=(t)=>{window.renderTail((t-start)/1000);window.tailRaf=requestAnimationFrame(tick)};
+    window.tailRaf=requestAnimationFrame(tick);
+  }
+});
+</script>
+</html>

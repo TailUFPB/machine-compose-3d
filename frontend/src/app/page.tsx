@@ -91,9 +91,11 @@ export default function Pagina() {
   const agenteAcao = useAcao();
 
   useEffect(() => {
+    let cancelado = false;
     setErro(null);
     Promise.all([api.saude(), api.catalogo(), api.builds()])
       .then(([s, c, b]) => {
+        if (cancelado) return;
         setFonteDados(s.dados);
         setConsumoSerper(s.consumo_serper ?? null);
         setCatalogo(Object.fromEntries(c.map((x) => [x.id, x])));
@@ -101,7 +103,8 @@ export default function Pagina() {
         if (b.length) setBuild(b[b.length - 1]);
         setCarregado(true);
       })
-      .catch(() => setErro("Não deu para falar com a API. Confira se o backend está rodando."));
+      .catch(() => { if (!cancelado) setErro("Não deu para falar com a API. Confira se o backend está rodando."); });
+    return () => { cancelado = true; };
   }, [tentativa]);
 
   const atualizar = useCallback((b: Build, nova = false) => {
@@ -270,7 +273,7 @@ export default function Pagina() {
         {build && vistaAtual === "3d" && (
           <section className="card" aria-label="Cena 3D">
             {cena ? (
-              <Cena3D key={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
+              <Cena3D key={build?.id} buildId={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
                 onDestaque={setDestaque} previa={previa && { para: previa.para }} escNoPainel={!!(previa || pedindo || folgaAtiva)} folga={folga}
                 fluxoLigado={fluxoLigado} onFluxo={setFluxoLigado} onAdesivo={() => setPainelAberto(false)}
                 sobre={painelAberto ? (

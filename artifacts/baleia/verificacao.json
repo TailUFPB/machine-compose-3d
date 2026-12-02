@@ -1,0 +1,33 @@
+{
+  "arquivo": "baleia_nadando.gif",
+  "estilo": "gravura/aquarela naturalista; substitui integralmente o desenho infantil",
+  "resolucao": [
+    800,
+    400
+  ],
+  "frames": 240,
+  "duracao_ms": 8000,
+  "fps_medio": 30,
+  "delays_ms": [
+    30,
+    40
+  ],
+  "loop": 0,
+  "cores": 255,
+  "bytes": 2732444,
+  "delta_frames_verified": true,
+  "loop_scene_verified": true,
+  "supersampling": 2,
+  "asset": "source/baleia_gravura.png",
+  "asset_generated_with": "built-in imagegen",
+  "vertical_bounds": [
+    127.08,
+    300.27
+  ],
+  "whale_outside_at_seam": true,
+  "seam_mean_rgb_difference": 0.01055,
+  "generated_alpha_preserved": true,
+  "old_cartoon_discarded": true,
+  "png_frames": 240,
+  "frames_zip_integrity": true
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Cena, Folga } from "./api";
-import { type Cabo, type Caixa, type Vec3, VISTA_DA_FOLGA, descricaoCena, estadoPasso, focoDaPrevia, reguaDe, foraDoGabinete, montarCabos, montarCena, noMundo, posicaoExplodida, regioesDeConflito } from "./cena";
+import { type Cabo, type Caixa, type Vec3, VISTA_DA_FOLGA, cabosQueAtravessam, descricaoCena, estadoPasso, focoDaPrevia, reguaDe, foraDoGabinete, montarCabos, montarCena, noMundo, posicaoExplodida, regioesDeConflito, segmentoCruzaCaixa } from "./cena";
+import type { PerfilVisual } from "./peca";
 
 type Peca = Cena["pecas"][number];
 const p = (id: string, tipo: Peca["tipo"], specs: Record<string, any>, nome = id): Peca => ({ id, tipo, nome, specs });
@@ -145,6 +146,7 @@ describe("montarCabos: cabos novos, plugues e passo", () => {
 
   it("nenhum cabo ou mangueira atravessa uma peça (fora da chegada aos próprios conectores)", () => {
     cada((caixas, cabos, _c, nome) => {
+      expect([nome, cabosQueAtravessam(caixas, cabos)]).toEqual([nome, []]);
       // o cooler fica dentro do envelope da placa-mãe: o que sai dele (mangueira, cabo) começa lá dentro
       const pontas = (c: Cabo) => [c.de, c.para, ...(c.de === "cooler" ? ["mb"] : [])];
       for (const c of cabos) {
@@ -392,5 +394,205 @@ describe("DICAS", () => {
   it("todo passo de peça do tutorial tem dica", async () => {
     const { DICAS } = await import("./cena");
     for (const t of ["cpu", "cooler", "memoria", "placa_mae", "fonte", "gpu"] as const) expect(DICAS[t]).toBeTruthy();
+  });
+});
+
+describe("segmentoCruzaCaixa e cabosQueAtravessam", () => {
+  const caixa = (id: string, pos: Vec3, tam: Vec3, tipo: Caixa["tipo"] = "memoria"): Caixa => ({
+    id, chave: id, tipo, nome: id, pos, tam, cor: "#fff", conflito: false, passo: 0, specs: {}, instala: [0, 0, 0], origem: {},
+  });
+
+  it("segmentoCruzaCaixa detecta interseção exata 3D, caixas finas e ignora tangência", () => {
+    const c = caixa("alvo", [0, 0, 0], [20, 10, 3]);
+    expect(segmentoCruzaCaixa([-30, 0, 0], [30, 0, 0], c)).toBe(true);
+    expect(segmentoCruzaCaixa([0, 0, -5], [0, 0, 5], c)).toBe(true);   // caixa fina (< 4 mm)
+    expect(segmentoCruzaCaixa([-30, 20, 0], [30, 20, 0], c)).toBe(false);
+    expect(segmentoCruzaCaixa([-30, 4.5, 0], [30, 4.5, 0], c, 0.5)).toBe(false);   // paralelo na face encolhida
+    expect(segmentoCruzaCaixa([-30, 0, 0], [-9.5, 0, 0], c, 0.5)).toBe(false);     // toca só a face em t = 1
+    expect(segmentoCruzaCaixa([0, 0, 0], [0, 0, 0], c)).toBe(true);                // ponto degenerado interno
+    expect(segmentoCruzaCaixa([9.7, 0, 0], [9.7, 0, 0], c, 0.5)).toBe(false);      // dentro da folga 0.5
+    expect(segmentoCruzaCaixa([9.7, 0, 0], [9.7, 0, 0], c, 0)).toBe(true);         // dentro sem folga
+  });
+
+  it("cabosQueAtravessam reporta cruzamento no meio do trajeto e não mascara mb por distância de 60 mm", () => {
+    const cx = montarCena(builds["ATX, cooler a ar, M.2 e discos de 2,5 e 3,5"]);
+    const ram = de(cx, "ram"), mb = de(cx, "mb");
+    const falsoRam: Cabo = {
+      id: "cabo-falso-ram", nome: "Teste", raio: 1, de: "psu", para: "mb",
+      pontos: [[ram.pos[0] - 40, ram.pos[1], ram.pos[2]], [ram.pos[0], ram.pos[1], ram.pos[2]], [ram.pos[0] + 40, ram.pos[1], ram.pos[2]], mb.pos],
+    };
+    expect(cabosQueAtravessam(cx, [falsoRam])).toContainEqual({ cabo: "cabo-falso-ram", caixa: "ram", segmento: 0 });
+
+    const falsoMb: Cabo = {
+      id: "cabo-falso-mb", nome: "Teste MB", raio: 1, de: "psu", para: "mb",
+      pontos: [[mb.pos[0], mb.pos[1], mb.pos[2] - 40], [mb.pos[0], mb.pos[1], mb.pos[2]], [mb.pos[0] + 20, mb.pos[1], mb.pos[2]]],
+    };
+    expect(cabosQueAtravessam(cx, [falsoMb])).toContainEqual({ cabo: "cabo-falso-mb", caixa: "mb", segmento: 0 });
+
+    const cooler = de(cx, "cooler");
+    const hdr = mb.modelo!.partes.find((s) => s.id === "fan-cpu")!;
+    const hdrWorld: Vec3 = noMundo(mb, [hdr.pos[0], hdr.pos[1], hdr.pos[2] + hdr.tam[2] / 2]);
+    const foraCooler: Vec3 = [cooler.pos[0] - cooler.tam[0] / 2 - 20, hdrWorld[1], cooler.pos[2] + cooler.tam[2] / 2 + 20];
+    const armadilhaCoolerMb: Cabo = {
+      id: "cabo-armadilha-cooler", nome: "Armadilha", raio: 1.2, de: "cooler", para: "mb",
+      pontos: [[cooler.pos[0], cooler.pos[1], cooler.pos[2] + cooler.tam[2] / 2], foraCooler, hdrWorld],
+    };
+    expect(cabosQueAtravessam(cx, [armadilhaCoolerMb])).toContainEqual({ cabo: "cabo-armadilha-cooler", caixa: "cooler", segmento: 1 });
+  });
+
+  it("cabosQueAtravessam detecta perfuração de filho ao sair ou chegar em mb e preserva isenção legítima filho -> mb", () => {
+    const cx = montarCena(builds["ATX, cooler a ar, M.2 e discos de 2,5 e 3,5"]);
+    const mb = de(cx, "mb"), cooler = de(cx, "cooler"), gpuBox = de(cx, "gpu"), psuBox = de(cx, "psu"), ramBox = de(cx, "ram");
+
+    const pinos = mb.modelo!.partes.find((s) => s.id === "fan-cpu-pinos")!;
+    const pinosWorld: Vec3 = noMundo(mb, [pinos.pos[0], pinos.pos[1], pinos.pos[2] + pinos.tam[2] / 2]);
+    const foraCooler: Vec3 = [cooler.pos[0] - cooler.tam[0] / 2 - 20, pinosWorld[1], cooler.pos[2] + cooler.tam[2] / 2 + 20];
+    const coolerFrente: Vec3 = [cooler.pos[0], cooler.pos[1], cooler.pos[2] + cooler.tam[2] / 2];
+
+    const armadilhaPinos: Cabo = {
+      id: "cabo-armadilha-pinos", nome: "Armadilha Pinos", raio: 1.2, de: "cooler", para: "mb",
+      pontos: [coolerFrente, foraCooler, pinosWorld],
+    };
+    expect(cabosQueAtravessam(cx, [armadilhaPinos])).toEqual([{ cabo: "cabo-armadilha-pinos", caixa: "cooler", segmento: 1 }]);
+
+    const espelhoMbCooler: Cabo = {
+      id: "cabo-espelho-mb-cooler", nome: "Espelho MB->Cooler", raio: 1.2, de: "mb", para: "cooler",
+      pontos: [pinosWorld, foraCooler, coolerFrente],
+    };
+    expect(cabosQueAtravessam(cx, [espelhoMbCooler])).toEqual([{ cabo: "cabo-espelho-mb-cooler", caixa: "cooler", segmento: 0 }]);
+
+    const frenteGpu: Vec3 = [gpuBox.pos[0], gpuBox.pos[1], gpuBox.pos[2] + gpuBox.tam[2] / 2 + 20];
+    const pertoGpuNaMb: Vec3 = [gpuBox.pos[0], gpuBox.pos[1], gpuBox.pos[2] - gpuBox.tam[2] / 2];
+    const armadilhaPsuMbGpu: Cabo = {
+      id: "cabo-psu-mb-gpu", nome: "Armadilha PSU->MB GPU", raio: 1.2, de: "psu", para: "mb",
+      pontos: [psuBox.pos, frenteGpu, pertoGpuNaMb],
+    };
+    expect(cabosQueAtravessam(cx, [armadilhaPsuMbGpu])).toEqual([{ cabo: "cabo-psu-mb-gpu", caixa: "gpu", segmento: 1 }]);
+
+    const espelhoMbPsuGpu: Cabo = {
+      id: "cabo-mb-psu-gpu", nome: "Espelho MB->PSU GPU", raio: 1.2, de: "mb", para: "psu",
+      pontos: [pertoGpuNaMb, frenteGpu, psuBox.pos],
+    };
+    expect(cabosQueAtravessam(cx, [espelhoMbPsuGpu])).toEqual([{ cabo: "cabo-mb-psu-gpu", caixa: "gpu", segmento: 0 }]);
+
+    const frenteRam: Vec3 = [ramBox.pos[0], ramBox.pos[1], ramBox.pos[2] + ramBox.tam[2] / 2 + 20];
+    const pertoRamNaMb: Vec3 = [ramBox.pos[0], ramBox.pos[1], ramBox.pos[2] - ramBox.tam[2] / 2];
+    const armadilhaCoolerMbRam: Cabo = {
+      id: "cabo-cooler-mb-ram", nome: "Armadilha Cooler->MB RAM", raio: 1.2, de: "cooler", para: "mb",
+      pontos: [coolerFrente, frenteRam, pertoRamNaMb],
+    };
+    expect(cabosQueAtravessam(cx, [armadilhaCoolerMbRam])).toEqual([{ cabo: "cabo-cooler-mb-ram", caixa: "ram", segmento: 1 }]);
+
+    const cooler120 = p("cooler", "cooler", { refrigeracao: "ar", altura_mm: 120, fan_mm: 92, fans: 1 }, "Cooler 120mm");
+    const cx120 = montarCena(cena(torre(3), placa("ATX"), cpu, cooler120, ram(34), gpu(290, 3), psu, m2));
+    expect(cabosQueAtravessam(cx120, montarCabos(cx120))).toEqual([]);
+
+    const cxAio = montarCena(builds["mATX, water cooler de 240 na frente"]);
+    expect(cabosQueAtravessam(cxAio, montarCabos(cxAio))).toEqual([]);
+  });
+});
+
+describe("montarCena: perfis visuais e matriz expandida sem cruzamento de cabos", () => {
+  const sfx = p("psu", "fonte", { dimensoes: { c: 125, a: 63, l: 100 }, conectores: { "8pin": 2 } }, "Fonte SFX");
+  const psu180 = p("psu", "fonte", { dimensoes: { c: 180, a: 86, l: 150 }, conectores: { "8pin": 4 } }, "Fonte 180mm");
+  const q300l = p("case", "gabinete", { dimensoes: { c: 387, a: 381, l: 230 }, fans_inclusos: 1, posicoes_fan: { frente: 2, topo: 2, traseira: 1 }, baias: { "2.5": 2, "3.5": 1 } }, "Q300L");
+  const arAlto = p("cooler", "cooler", { refrigeracao: "ar", altura_mm: 168, fan_mm: 140, fans: 2, heatpipes: 6 }, "Cooler 168mm");
+  const ram4Alta = p("ram", "memoria", { ddr: "DDR5", modulos: 4, altura_mm: 44 }, "RAM 4x");
+  const gpu340 = p("gpu", "gpu", { dimensoes: { c: 340, a: 130, l: 60 }, fans: 3, conectores: { "12V-2x6": 1 } }, "GPU 340mm");
+
+  const gpuPerfil = (pos: "borda" | "central-inclinado" | "central"): PerfilVisual => ({
+    fonte: "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/",
+    geometria: { conector_pos: pos },
+  });
+
+  it("montarCena encaminha perfil_visual para os geradores e preserva Caixa.perfil_visual", () => {
+    const pGab: PerfilVisual = { fonte: "https://nzxt.com/pt-intl/products/h5-flow", geometria: { frente: "perfurada", barra_cabos: true } };
+    const pMb: PerfilVisual = { fonte: "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/", geometria: { vrm_estilo: "prata" } };
+    const pCooler: PerfilVisual = { fonte: "https://www.noctua.at/en/products/nh-d15-g2", geometria: { tampa_estilo: "torre-dupla" } };
+    const pAio: PerfilVisual = { fonte: "https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A", led: { cor: "#4da6ff", estilo: "anel" }, geometria: { tampa_estilo: "bomba-anel" } };
+    const pGpu = gpuPerfil("central");
+
+    const cxAr = montarCena(cena(
+      { ...torre(3), perfil_visual: pGab },
+      { ...placa("ATX"), perfil_visual: pMb },
+      cpu,
+      { ...ar, perfil_visual: pCooler },
+      ram(34),
+      { ...gpu(290, 3), perfil_visual: pGpu },
+      psu,
+    ));
+    expect(de(cxAr, "case").perfil_visual).toEqual(pGab);
+    expect(de(cxAr, "case").modelo!.partes.some((s) => s.id === "barra-cabos")).toBe(true);
+    expect(de(cxAr, "mb").modelo!.partes.find((s) => s.id === "vrm-lateral")?.tom).toBe("metal");
+    expect(de(cxAr, "cooler").modelo!.partes.some((s) => s.id === "tampa-0")).toBe(true);
+    expect(de(cxAr, "gpu").perfil_visual).toEqual(pGpu);
+
+    const cxAio = montarCena(cena(torre(3), placa("mATX"), cpu, { ...aio(240), perfil_visual: pAio }, ram(34), gpu(290, 3), psu));
+    expect(de(cxAio, "cooler").modelo!.partes.some((s) => s.id === "tampa-miolo")).toBe(true);
+    expect(de(cxAio, "cooler:radiador").modelo!.partes.some((s) => s.id === "led-radiador")).toBe(true);
+  });
+
+  it("cabosQueAtravessam é vazio em todas as combinações de build e variantes de conector da GPU", () => {
+    const ssd2 = { ...ssd, id: "ssd2" }, hd2 = { ...hd, id: "hd2" };
+    const matriz: Record<string, Cena> = {
+      "ATX + cooler alto 168mm + 4x RAM alta + GPU 340mm": cena(torre(3), placa("ATX"), cpu, arAlto, ram4Alta, gpu340, psu, m2),
+      "mATX + AIO 360 na frente": cena(torre(3), placa("mATX"), cpu, aio(360), ram(34), gpu(290, 3), psu, m2),
+      "ATX + AIO 360 no topo + RAM alta + HD": cena(torre(3), placa("ATX"), cpu, aio(360, "topo"), ram4Alta, gpu340, psu, m2, hd),
+      "múltiplos SATA (2x 2.5 + 2x 3.5) + PSU padrão": cena(torre(3), placa("ATX"), cpu, ar, ram(34), gpu(290, 3), psu, m2, ssd, ssd2, hd, hd2),
+      "múltiplos SATA + PSU SFX": cena(torre(3), placa("ATX"), cpu, ar, ram(34), gpu(290, 3), sfx, m2, ssd, ssd2, hd, hd2),
+      "múltiplos SATA + PSU 180mm": cena(torre(3), placa("ATX"), cpu, ar, ram(34), gpu(290, 3), psu180, m2, ssd, ssd2, hd, hd2),
+      "Q300L compacto + cooler a ar + HDD + PSU 180mm": cena(q300l, placa("mATX"), cpu, ar, ram(34), gpu(240, 2), psu180, m2, ssd, hd),
+      "Q300L compacto + AIO 240 frente": cena(q300l, placa("mATX"), cpu, aio(240), ram(34), gpu(240, 2), psu, m2),
+      "GPU conector borda": cena(torre(3), placa("ATX"), cpu, ar, ram(34), { ...gpu(320, 3), perfil_visual: gpuPerfil("borda") }, psu),
+      "GPU conector central-inclinado": cena(torre(3), placa("ATX"), cpu, ar, ram(34), { ...gpu(320, 3), perfil_visual: gpuPerfil("central-inclinado") }, psu),
+      "GPU conector central": cena(torre(3), placa("ATX"), cpu, ar, ram(34), { ...gpu(320, 3), perfil_visual: gpuPerfil("central") }, psu),
+    };
+
+    for (const [nome, c] of Object.entries(matriz)) {
+      const caixas = montarCena(c), cabos = montarCabos(caixas), gab = caixas[0];
+      expect([nome, cabosQueAtravessam(caixas, cabos)]).toEqual([nome, []]);
+      for (const cabo of cabos) for (const pt of cabo.pontos)
+        pt.forEach((v, k) => expect([nome, cabo.id, k, Math.abs(v) <= gab.tam[k] / 2]).toEqual([nome, cabo.id, k, true]));
+    }
+  });
+
+  it("builds AM4, ITX com cooler 140 mm (168 mm) e gabinete estreito 185 mm com GPU 140 mm têm zero cruzamentos de cabo", () => {
+    const cpuAm4 = p("cpu", "cpu", { socket: "AM4" }, "Ryzen 5 5600");
+    const mbAm4 = (ff: string) => p("mb", "placa_mae", { form_factor: ff, socket: "AM4", slots_ram: ff === "ITX" ? 2 : 4 }, `MB AM4 ${ff}`);
+    const ak400 = p("cooler", "cooler", { refrigeracao: "ar", altura_mm: 155, fan_mm: 120, fans: 1, heatpipes: 4 }, "AK400");
+    const pa120 = p("cooler", "cooler", { refrigeracao: "ar", altura_mm: 155, fan_mm: 120, fans: 2, heatpipes: 6 }, "PA120 SE");
+    const nhd15 = p("cooler", "cooler", { refrigeracao: "ar", altura_mm: 168, fan_mm: 140, fans: 2 }, "NH-D15 G2");
+    const h5Flow = p("case", "gabinete", { dimensoes: { c: 446, a: 464, l: 227 }, fans_inclusos: 2, posicoes_fan: { frente: 3, topo: 2, traseira: 1 } }, "H5 Flow");
+    const air903 = p("case", "gabinete", { dimensoes: { c: 487, a: 474, l: 230 }, fans_inclusos: 3, posicoes_fan: { frente: 3, topo: 3, traseira: 1 } }, "AIR 903");
+    const estreito185 = p("case", "gabinete", { dimensoes: { c: 380, a: 360, l: 185 }, fans_inclusos: 1 }, "Estreito 185");
+    const gpuAlta140 = p("gpu", "gpu", { dimensoes: { c: 290, a: 140, l: 60 }, slots: 3, conectores: { "8pin": 3 } }, "GPU 140mm");
+
+    const casos: Record<string, Cena> = {
+      "AM4 mATX + AK400": cena(torre(3), mbAm4("mATX"), cpuAm4, ak400, ram(34), gpu(290, 3), psu, m2),
+      "AM4 ATX + PA120 SE": cena(torre(3), mbAm4("ATX"), cpuAm4, pa120, ram(34), gpu(290, 3), psu, m2),
+      "AM4 ITX + NH-D15": cena(torre(3), mbAm4("ITX"), cpuAm4, nhd15, ram(34), gpu(240, 2), psu, m2),
+      "ITX + NH-D15 em Lancool 216": cena(torre(3), placa("ITX"), cpu, nhd15, ram(34), gpu(290, 3), psu, m2),
+      "ITX + NH-D15 em H5 Flow": cena(h5Flow, placa("ITX"), cpu, nhd15, ram(34), gpu(290, 3), psu, m2),
+      "ITX + NH-D15 em AIR 903": cena(air903, placa("ITX"), cpu, nhd15, ram(34), gpu(290, 3), psu, m2),
+      "ITX + NH-D15 em Q300L": cena(q300l, placa("ITX"), cpu, nhd15, ram(34), gpu(240, 2), psu, m2),
+      "Gabinete estreito 185 mm + ITX + GPU 140 mm": cena(estreito185, placa("ITX"), cpu, ar, ram(34), gpuAlta140, sfx, m2),
+    };
+
+    for (const [nome, c] of Object.entries(casos)) {
+      const caixas = montarCena(c), cabos = montarCabos(caixas), gab = caixas[0];
+      expect([nome, cabosQueAtravessam(caixas, cabos)]).toEqual([nome, []]);
+      for (const cabo of cabos) {
+        expect(cabo.plugues).toHaveLength(2);
+        cabo.plugues!.forEach((pl, i) => {
+          const ponta = cabo.pontos.at(i ? -1 : 0)!;
+          expect(Math.hypot(...pl.pos.map((v, k) => v - ponta[k]))).toBeCloseTo(4, 5);
+        });
+        for (const pt of cabo.pontos)
+          pt.forEach((v, k) => expect([nome, cabo.id, k, Math.abs(v) <= gab.tam[k] / 2]).toEqual([nome, cabo.id, k, true]));
+      }
+      const mb = de(caixas, "mb"), fanCpu = cabos.find((x) => x.id === "cabo-fan-cpu")!;
+      const hdr = mb.modelo!.partes.find((x) => x.id === "fan-cpu")!, hdrC = noMundo(mb, hdr.pos);
+      fanCpu.pontos.at(-1)!.forEach((v, k) => expect(Math.abs(v - hdrC[k])).toBeLessThanOrEqual(hdr.tam[k] / 2 + 0.01));
+    }
   });
 });

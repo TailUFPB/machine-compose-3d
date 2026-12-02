@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 from contextlib import asynccontextmanager
 
@@ -104,6 +105,12 @@ def componentes(tipo: str | None = None, build_id: str | None = None, todos: boo
                       "preco": {"min": r.preco_min, "med": r.preco_med, "max": r.preco_max,
                                 "qtd_lojas": r.qtd_lojas, "confianca": r.confianca}})
     return saida
+
+
+@app.get("/perfis-visuais")
+def perfis_visuais(store: Store = Depends(get_store)):
+    """Catálogo somente leitura de arquiteturas base e perfis visuais resolvidos."""
+    return {"arquiteturas": copy.deepcopy(store.arquiteturas), "perfis": copy.deepcopy(store.perfis_resolvidos)}
 
 
 @app.post("/componentes/{componente_id}/ficha", response_model=ficha.ResultadoFicha)
@@ -367,7 +374,8 @@ def _dados_cena(store: Store, itens: list[BuildItem], achados: list) -> dict:
     conflitos = [{"id": a.id, "itens": a.itens_envolvidos, "descricao": a.descricao, "severidade": a.severidade}
                  for a in achados if a.status == "aberto" and (a.fisico or a.severidade == "bloqueante") and a.itens_envolvidos]
     return {"pecas": [{"id": c.id, "tipo": c.tipo, "nome": c.nome, "specs": c.specs,
-                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")}}   # ausente = seed/estimado
+                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")},   # ausente = seed/estimado
+                       "perfil_visual": store.perfil_resolvido(c.perfil_visual)}
                       for c in comps if c.tipo != "extra"],
             "conflitos": conflitos,
             "passos": [{"tipo": t, "texto": txt} for t, txt in PASSOS if t in tipos],

@@ -179,8 +179,10 @@ def test_redirecionamento_so_para_o_mesmo_host_em_https():
 
 
 def test_pecas_com_ficha_tem_fonte_real(store):
-    """Ficam em seed:demo só as placas de vídeo (o catálogo cita o chip, não o modelo), os extras e duas peças sem registro."""
+    """Ficam em seed:demo só as placas de vídeo (o catálogo cita o chip, não o modelo), os extras e duas peças sem registro.
+    As três placas com perfil visual de marca (#39) já citam a página do fabricante."""
+    com_pagina_do_fabricante = {"rtx-4070-fe", "rtx-4070-ventus-2x", "rtx-4070tis-tuf"}
     sem_ficha = {c.id for c in store.componentes.values() if c.fonte.startswith("seed:demo")}
-    assert sem_ficha == {c.id for c in store.componentes.values() if c.tipo in ("gpu", "extra")} | {"ram-fury-d4-16", "clr-kraken-240"}
+    assert sem_ficha == {c.id for c in store.componentes.values() if c.tipo in ("gpu", "extra")} - com_pagina_do_fabricante | {"ram-fury-d4-16", "clr-kraken-240"}
     for c in store.por_tipo("placa_mae"):
         assert c.specs["m2_slots"] == len(c.specs["m2"]) and c.specs_origem["m2"]["url"].startswith("https://")
