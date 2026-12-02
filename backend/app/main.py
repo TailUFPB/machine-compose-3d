@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 from contextlib import asynccontextmanager
 
@@ -136,6 +137,12 @@ def componentes(tipo: str | None = None, build_id: str | None = None, todos: boo
     return saida
 
 
+@app.get("/perfis-visuais")
+def perfis_visuais(store: Store = Depends(get_store)):
+    """Catálogo somente leitura de arquiteturas base e perfis visuais resolvidos."""
+    return {"arquiteturas": copy.deepcopy(store.arquiteturas), "perfis": copy.deepcopy(store.perfis_resolvidos)}
+
+
 @app.post("/componentes/{componente_id}/ficha", response_model=ficha.ResultadoFicha)
 def extrair_ficha(componente_id: str, store: Store = Depends(get_store)):
     """Busca a ficha do fabricante e grava os campos geométricos plausíveis, cada um com a URL de origem."""
@@ -199,6 +206,11 @@ def atualizar_item(build_id: str, componente_id: str, dados: ItemAtualizar, stor
     for k, v in dados.model_dump(exclude_none=True).items():
         setattr(item, k, v)
     return _revisar_e_salvar(store, b)
+
+
+@app.delete("/builds")
+def limpar_builds(store: Store = Depends(get_store)):
+    return {"apagadas": store.limpar_builds()}
 
 
 @app.delete("/builds/{build_id}/itens/{componente_id}", response_model=Build)
@@ -392,7 +404,8 @@ def _dados_cena(store: Store, itens: list[BuildItem], achados: list) -> dict:
     conflitos = [{"id": a.id, "itens": a.itens_envolvidos, "descricao": a.descricao, "severidade": a.severidade}
                  for a in achados if a.status == "aberto" and (a.fisico or a.severidade == "bloqueante") and a.itens_envolvidos]
     return {"pecas": [{"id": c.id, "tipo": c.tipo, "nome": c.nome, "specs": c.specs,
-                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")}}   # ausente = seed/estimado
+                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")},   # ausente = seed/estimado
+                       "perfil_visual": store.perfil_resolvido(c.perfil_visual)}
                       for c in comps if c.tipo != "extra"],
             "conflitos": conflitos,
             "passos": [{"tipo": t, "texto": txt} for t, txt in PASSOS if t in tipos],

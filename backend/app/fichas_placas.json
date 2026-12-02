@@ -1,0 +1,423 @@
+{
+ "_nota": "Escrito à mão a partir da página de especificação e do manual de cada placa (lidos em 2026-12-01). 'aceita_sata': false é inferência: o fabricante só lista modo PCIe para o slot. Um kit conta como presente na QVL quando o part number da versão preta do kit (mesma capacidade e velocidade) está na lista do fabricante.",
+ "mb-a620m-hdv": {
+  "fonte": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2_1",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": []
+    },
+    {
+     "nome": "M2_2",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": []
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": null,
+   "m2_dissipador": false
+  },
+  "origem": {
+   "m2": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+   "sata_portas": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+   "qvl_memoria": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf",
+   "m2_dissipador": "https://download.asrock.com/Manual/A620M-HDVM.2%2B.pdf"
+  },
+  "obs": "Página do produto e QVL da ASRock são renderizadas por JavaScript e não foram lidas: tudo vem do manual (p.3, p.8, p.46-48). QVL desconhecida (null): a regra de QVL não se aplica. Sem dissipador de M.2: inferido de o manual não listar nenhum."
+ },
+ "mb-b650m-a": {
+  "fonte": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/techspec/",
+  "manual": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M.2_1",
+     "geracao": 5,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": false,
+     "obs": "PCIe 4.0 com Ryzen 8000"
+    },
+    {
+     "nome": "M.2_2",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": false
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-fury-d5-16",
+    "ram-fury-d5-32",
+    "ram-lancer-d5-32",
+    "ram-veng-d5-32"
+   ],
+   "m2_dissipador": false
+  },
+  "origem": {
+   "m2": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf",
+   "sata_portas": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf",
+   "qvl_memoria": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b650m-a-ii/helpdesk_qvl_memory",
+   "m2_dissipador": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/PRIME_B650M-A_II/E21430_PRIME_B650M-A_II_UM_WEB.pdf"
+  }
+ },
+ "mb-b650i-strix": {
+  "fonte": "https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/",
+  "manual": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M.2_1",
+     "geracao": 5,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": true
+    },
+    {
+     "nome": "M.2_2",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "obs": "No verso da placa"
+    }
+   ],
+   "sata_portas": 2,
+   "qvl_memoria": [
+    "ram-fury-d5-16",
+    "ram-fury-d5-32",
+    "ram-lancer-d5-32"
+   ],
+   "m2_dissipador": true
+  },
+  "origem": {
+   "m2": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf",
+   "sata_portas": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf",
+   "qvl_memoria": "https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/helpdesk_qvl_memory/",
+   "m2_dissipador": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-I_GAMING_WIFI/E28634_ROG_STRIX_B650E-I_GAMING_WIFI_EM_V2_WEB.pdf"
+  }
+ },
+ "mb-b760-tuf-d5": {
+  "fonte": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760-plus-wifi/techspec/",
+  "manual": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M.2_1",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": []
+    },
+    {
+     "nome": "M.2_2",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": []
+    },
+    {
+     "nome": "M.2_3",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": []
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-fury-d5-16",
+    "ram-fury-d5-32",
+    "ram-lancer-d5-32"
+   ],
+   "m2_dissipador": true
+  },
+  "origem": {
+   "m2": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf",
+   "sata_portas": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf",
+   "qvl_memoria": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760-plus-wifi/helpdesk_qvl_memory",
+   "m2_dissipador": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI/E21513_TUF_GAMING_B760-PLUS_WIFI_UM_WEB.pdf"
+  },
+  "obs": "A ASUS vende a versão DDR5 como 'TUF GAMING B760-PLUS WIFI' (sem sufixo D5). Vengeance RGB só aparece na QVL em variantes de cor, não contadas. O manual mostra dois dissipadores de M.2 sem dizer de quais slots."
+ },
+ "mb-b650-gx-ax": {
+  "fonte": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2A_CPU",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "obs": "PCIe 5.0 na revisão 1.2 da placa; 4.0 nas 1.0/1.1"
+    },
+    {
+     "nome": "M2B_CPU",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": []
+    },
+    {
+     "nome": "M2C_SB",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": []
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-fury-d5-16",
+    "ram-fury-d5-32",
+    "ram-lancer-d5-32"
+   ]
+  },
+  "origem": {
+   "m2": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp",
+   "sata_portas": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/sp",
+   "qvl_memoria": "https://www.gigabyte.com/Motherboard/B650-GAMING-X-AX-rev-10-11-12/support#Support-Memory-Support"
+  },
+  "obs": "Revisões 1.0/1.1/1.2 (não a V2). Dissipador por slot não foi lido: m2_dissipador continua estimativa."
+ },
+ "mb-b550-aorus": {
+  "fonte": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp",
+  "manual": "https://download.gigabyte.com/FileList/Manual/mb_manual_b550-aorus-elite-series_1504_e.pdf",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2A_CPU",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": true,
+     "ao_usar": [],
+     "dissipador": true,
+     "obs": "PCIe 3.0 com Ryzen série G"
+    },
+    {
+     "nome": "M2B_SB",
+     "geracao": 3,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": true,
+     "ao_usar": [],
+     "dissipador": false
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-lpx-d4-32"
+   ],
+   "m2_dissipador": true
+  },
+  "origem": {
+   "m2": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp",
+   "sata_portas": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/sp",
+   "qvl_memoria": "https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10-11/support#Support-Memory-Support",
+   "m2_dissipador": "https://download.gigabyte.com/FileList/Manual/mb_manual_b550-aorus-elite-series_1504_e.pdf"
+  }
+ },
+ "mb-z790-ud": {
+  "fonte": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2A_CPU",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": true
+    },
+    {
+     "nome": "M2P_SB",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": false
+    },
+    {
+     "nome": "M2Q_SB",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": false
+    }
+   ],
+   "sata_portas": 6,
+   "qvl_memoria": [
+    "ram-fury-d5-16",
+    "ram-fury-d5-32",
+    "ram-lancer-d5-32",
+    "ram-veng-d5-32"
+   ],
+   "m2_dissipador": true
+  },
+  "origem": {
+   "m2": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+   "sata_portas": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp",
+   "qvl_memoria": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/support#Support-Memory-Support",
+   "m2_dissipador": "https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp"
+  }
+ },
+ "mb-b850-tomahawk": {
+  "fonte": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2_1",
+     "geracao": 5,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": true,
+     "obs": "PCIe 4.0 com Ryzen 8000"
+    },
+    {
+     "nome": "M2_2",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": true,
+     "obs": "Com SSD 22110 aqui, o M2_3 só aceita 2260 (limite físico, não de lanes)"
+    },
+    {
+     "nome": "M2_3",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": true
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-fury-d5-16",
+    "ram-fury-d5-32",
+    "ram-lancer-d5-32",
+    "ram-veng-d5-32"
+   ],
+   "m2_dissipador": true
+  },
+  "origem": {
+   "m2": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+   "sata_portas": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification",
+   "qvl_memoria": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/support#mem",
+   "m2_dissipador": "https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification"
+  }
+ },
+ "mb-b550m-vdh": {
+  "fonte": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2_1",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": true,
+     "ao_usar": [],
+     "dissipador": true,
+     "obs": "PCIe 3.0 conforme o processador"
+    },
+    {
+     "nome": "M2_2",
+     "geracao": 3,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": false,
+     "ao_usar": [],
+     "dissipador": false
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-fury-d4-16",
+    "ram-lpx-d4-32"
+   ],
+   "m2_dissipador": true
+  },
+  "origem": {
+   "m2": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+   "sata_portas": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification",
+   "qvl_memoria": "https://www.msi.com/Motherboard/B550M-PRO-VDH/support#mem",
+   "m2_dissipador": "https://www.msi.com/Motherboard/B550M-PRO-VDH/Specification"
+  },
+  "obs": "Dissipador do M2_1 lido no manual da versão WIFI, que tem os mesmos slots."
+ },
+ "mb-b760m-d4": {
+  "fonte": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/Specification",
+  "specs": {
+   "m2": [
+    {
+     "nome": "M2_1",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "cpu",
+     "aceita_sata": false,
+     "ao_usar": []
+    },
+    {
+     "nome": "M2_2",
+     "geracao": 4,
+     "lanes": 4,
+     "origem": "chipset",
+     "aceita_sata": true,
+     "ao_usar": [
+      {
+       "tipo": "sata",
+       "alvo": "SATA8",
+       "efeito": "desativa",
+       "portas": 1,
+       "so_m2_sata": true
+      }
+     ]
+    }
+   ],
+   "sata_portas": 4,
+   "qvl_memoria": [
+    "ram-fury-d4-16",
+    "ram-lpx-d4-32"
+   ]
+  },
+  "origem": {
+   "m2": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/Specification",
+   "sata_portas": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/Specification",
+   "qvl_memoria": "https://www.msi.com/Motherboard/PRO-B760M-A-DDR4/support#mem"
+  },
+  "obs": "Dissipador por slot não foi lido: m2_dissipador continua estimativa."
+ }
+}

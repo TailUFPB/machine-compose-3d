@@ -2,7 +2,7 @@
 // z = espessura (standoffs em -z, componentes em +z). Âncoras dizem onde CPU, RAM, GPU e M.2 encaixam e onde cada cabo chega.
 // Norma: dimensões ATX/mATX/ITX, slot PCIe x16 de 89 mm a 42 mm da borda traseira, passo de slot 20,32 mm.
 import type { Vec3 } from "./cena";
-import type { Fonte, Forma, Modelo, Sub, Tom } from "./peca";
+import type { Fonte, Forma, Modelo, PerfilVisual, Sub, Tom } from "./peca";
 
 export const DIMM_PASSO = 9.5;   // mm entre slots de memória (estimado)
 const DIM: Record<string, [number, number]> = { ATX: [244, 305], mATX: [244, 244], ITX: [170, 170] };
@@ -14,7 +14,9 @@ const PORTA: Record<string, [number, number, number]> = {
 };
 const CAIXA: Forma = { tipo: "caixa" };
 
-export function placaMaeModelo(specs: Record<string, any>): Modelo {
+export function placaMaeModelo(specs: Record<string, any>, perfil?: PerfilVisual | null): Modelo {
+  const g = perfil?.geometria;
+  const vrmEstilo = g?.vrm_estilo;
   const ff: string = specs.form_factor ?? "ATX";
   const [W, H] = DIM[ff] ?? DIM.ATX;
   const z0 = -ZT / 2, zt = z0 + STANDOFF + PCB;   // zt = face de cima do PCB
@@ -66,8 +68,16 @@ export function placaMaeModelo(specs: Record<string, any>): Modelo {
   if (sobre("soquete-alavanca", "Alavanca do soquete", "metal", cx + 28, cy, 2, 50, 3, 26, 3)) abre({ gira: [1.2, 0, 0], desloca: [0, 25 * (Math.cos(1.2) - 1), 25 * Math.sin(1.2)] });
   const am4 = specs.socket === "AM4";   // AM4 tem furos para os pinos da CPU; os LGA têm os pinos no soquete
   cima("soquete-base", am4 ? "Furos dos pinos (PGA)" : "Pinos do soquete (LGA)", am4 ? "escuro" : "ouro", [24, 24, 1], 0.88, 0.88, am4 ? 0.5 : 0.4);
-  sobre("vrm-lateral", "Dissipador do VRM", "mid", cx + 72, cy, 16, 90, 24, 62, 0, "estimado", { tipo: "aletas", n: 5, passo: 3.2, esp: 1.8 });
-  sobre("vrm-topo", "Dissipador do VRM", "mid", cx, cy + 74, 80, 12, 20, 62, 0, "estimado", { tipo: "aletas", n: 20, passo: 4, esp: 2.4 });
+  const vrmTom: Tom = vrmEstilo === "prata" ? "metal" : vrmEstilo === "robusto" ? "lo" : "mid";
+  const vrmLatX = vrmEstilo === "robusto" ? cx + 70 : cx + 72;
+  const vrmLatW = vrmEstilo === "robusto" ? 18 : 16;
+  const vrmLatH = vrmEstilo === "robusto" ? 96 : 90;
+  const vrmLatAlt = vrmEstilo === "robusto" ? 30 : vrmEstilo === "prata" ? 26 : 24;
+  const vrmTopoH = vrmEstilo === "robusto" ? 15 : 12;
+  const vrmTopoAlt = vrmEstilo === "robusto" ? 26 : vrmEstilo === "prata" ? 22 : 20;
+  sobre("vrm-lateral", "Dissipador do VRM", vrmTom, vrmLatX, cy, vrmLatW, vrmLatH, vrmLatAlt, 62, 0, "estimado",
+    vrmEstilo === "robusto" ? { tipo: "aletas", n: 6, passo: 3, esp: 1.8 } : { tipo: "aletas", n: 5, passo: 3.2, esp: 1.8 });
+  sobre("vrm-topo", "Dissipador do VRM", vrmTom, cx, cy + 74, 80, vrmTopoH, vrmTopoAlt, 62, 0, "estimado", { tipo: "aletas", n: 20, passo: 4, esp: 2.4 });
 
   // Painel traseiro com as portas na face de fora
   const ioH = Math.min(150, H - 40), ioY = H / 2 - 14 - ioH / 2;
@@ -125,7 +135,7 @@ export function placaMaeModelo(specs: Record<string, any>): Modelo {
   sobre("m2-conector", "Conector M.2", "escuro", cx + 43, m2[1], 6, 22, 4.5, 12, 5, "norma");
   cima("m2-conector", "Contatos M.2 (75 pinos)", "ouro", [1, 34, 1], 0.4, 0.85);
   sobre("m2-parafuso", "Parafuso do M.2", "metal", cx - 43, m2[1], 5, 5, 4.5, 12, 5, "norma", { tipo: "cilindro", raio: 2.5, eixo: "z" });
-  sobre("chipset", `Dissipador do chipset ${specs.chipset ?? ""}`.trim(), "mid", -W / 2 + 65, -0.28 * H, 50, 44, 4.5, 30, 2);
+  sobre("chipset", `Dissipador do chipset ${specs.chipset ?? ""}`.trim(), vrmEstilo === "prata" ? "metal" : "mid", -W / 2 + 65, -0.28 * H, 50, 44, 4.5, 30, 2);
   [-1, 1].forEach((s) => vaga(16, -W / 2 + 9, -0.28 * H + s * 12, (x, y) => sobre(`sata${s}`, "Portas SATA", "hi", x, y, 14, 16, 4.5, 14, 5)));
   sobre("bateria", "Bateria CMOS", "metal", 60, pcieY - 22, 20, 20, 3, 16, 5, "estimado", { tipo: "cilindro", raio: 10, eixo: "z" });
 
@@ -151,9 +161,23 @@ export function placaMaeModelo(specs: Record<string, any>): Modelo {
   trilha("trilhas-m2", "Barramento do M.2 (trilhas)", cx - 10, cx + 10, m2[1] + 11, cy - 25, [12, 1, 1]);
 
   // Dissipador do M.2 (só com a ficha): fica acima do SSD, que tem 3 mm e é centrado na âncora
-  if (specs.m2_dissipador === true)
-    partes.push({ id: "m2-dissipador", nome: "Dissipador do M.2", forma: { tipo: "aletas", n: 22, passo: 4, esp: 2.6 }, tom: "mid", fonte: "ficha",
-      pos: [cx, m2[1], m2[2] + 1.5 + 2], tam: [88, 24, 4], explode: [0, 0, 34], ordem: 2 });
+  if (specs.m2_dissipador === true) {
+    const m2Alt = vrmEstilo === "robusto" ? 5 : 4;
+    const m2Tom: Tom = vrmEstilo === "prata" ? "metal" : vrmEstilo === "robusto" ? "lo" : "mid";
+    partes.push({ id: "m2-dissipador", nome: "Dissipador do M.2", forma: { tipo: "aletas", n: 22, passo: 4, esp: 2.6 }, tom: m2Tom, fonte: "ficha",
+      pos: [cx, m2[1], m2[2] + 1.5 + m2Alt / 2], tam: [88, 24, m2Alt], explode: [0, 0, 34], ordem: 2 });
+  }
+  if (perfil?.led) {
+    const vrm = partes.find((p) => p.id === "vrm-lateral");
+    const chipRef = partes.find((p) => p.id === "chipset");
+    const ioRef = partes.find((p) => p.id === "io");
+    if (vrm) partes.push({ id: "led-placa", nome: "Iluminação LED da placa", forma: CAIXA, tom: "led", fonte: "ficha",
+      pos: [vrm.pos[0], vrm.pos[1], vrm.pos[2] + vrm.tam[2] / 2 + 0.25], tam: [4, vrm.tam[1] * 0.65, 0.5], explode: vrm.explode, ordem: vrm.ordem });
+    else if (chipRef) partes.push({ id: "led-placa", nome: "Iluminação LED da placa", forma: CAIXA, tom: "led", fonte: "ficha",
+      pos: [chipRef.pos[0], chipRef.pos[1], chipRef.pos[2] + chipRef.tam[2] / 2 + 0.25], tam: [chipRef.tam[0] * 0.6, 3, 0.5], explode: chipRef.explode, ordem: chipRef.ordem });
+    else if (ioRef) partes.push({ id: "led-placa", nome: "Iluminação LED da placa", forma: CAIXA, tom: "led", fonte: "ficha",
+      pos: [ioRef.pos[0], ioRef.pos[1], ioRef.pos[2] + ioRef.tam[2] / 2 + 0.25], tam: [4, ioRef.tam[1] * 0.6, 0.5], explode: ioRef.explode, ordem: ioRef.ordem });
+  }
 
   // Capacitores, indutores e chips menores nas áreas livres (depois de tudo, para não tirar o lugar de ninguém).
   // Todos com até 4,5 mm: cabem sob a GPU, o cooler e o SSD.

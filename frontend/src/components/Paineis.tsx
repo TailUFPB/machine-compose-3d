@@ -1,7 +1,7 @@
 "use client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-  type Achado, api, type Build, type Componente, type ConsumoSerper, ehOfertaUnica, ErroApi, type Estimativa, formatarConsumoSerper,
+  type Achado, api, type Build, type Componente, ehOfertaUnica, ErroApi, type Estimativa,
   type Importacao, linkOferta, type Modo, type Objetivos, type Perfil, type Proposta, type Resultado, type ResultadoPreco, type Tipo,
 } from "@/lib/api";
 import { brl, brlRedondo, MODOS, rotuloBuild, SEVERIDADE, TIPOS } from "@/lib/formato";
@@ -52,8 +52,8 @@ export const rotuloAgente = (modo: Modo, temItens: boolean) =>
 // ---------------------------------------------------------------- Entrada (nova build e metas)
 export type Metas = Pick<Build, "modo" | "orcamento" | "cep">;
 
-export function Entrada({ inicial, onEnviar, onCancelar, rotulo }: {
-  inicial: Metas; onEnviar: (f: Metas) => Promise<void> | void; onCancelar?: () => void; rotulo: string;
+export function Entrada({ inicial, onEnviar, onCancelar, rotulo, rotuloOcupado }: {
+  inicial: Metas; onEnviar: (f: Metas) => Promise<void> | void; onCancelar?: () => void; rotulo: string; rotuloOcupado?: (f: Metas) => string;
 }) {
   const [f, setF] = useState(inicial);
   const { ocupado, erro, rodar } = useAcao();
@@ -86,8 +86,8 @@ export function Entrada({ inicial, onEnviar, onCancelar, rotulo }: {
       </div>
       <ErroBloco erro={erro} />
       <div className="form-pe">
-        {onCancelar && <button type="button" className="btn" onClick={onCancelar}>Cancelar</button>}
-        <button className="btn primario" type="submit" disabled={ocupado}>{rotulo}</button>
+        {onCancelar && <button type="button" className="btn" onClick={onCancelar} disabled={ocupado}>Cancelar</button>}
+        <button className="btn primario" type="submit" disabled={ocupado}>{ocupado && rotuloOcupado ? rotuloOcupado(f) : rotulo}</button>
       </div>
     </form>
   );
@@ -212,10 +212,12 @@ export function BotaoExportar({ build, primario }: { build: Build; primario?: bo
   );
 }
 
-// ---------------------------------------------------------------- Visão geral
+// ---------------------------------------------------------------- Peças (resumo, escolha e compra numa tela só)
+const ESSENCIAIS: Tipo[] = ["cpu", "placa_mae", "memoria", "armazenamento", "fonte", "gabinete"];   // mesma lista de backend/app/compat/regras.py
+const TIPOS_VARIOS = new Set<Tipo>(["armazenamento", "extra"]);   // os outros tipos trocam a peça no lugar
 interface Parte { id: string; tipo: Tipo; nome: string; valor: number }
 
-function OrcamentoPecaAPeca({ partes, total, orcamento, foco, onFoco }: { partes: Parte[]; total: number; orcamento: number; foco: string | null; onFoco: (id: string | null) => void }) {
+function BarraOrcamento({ partes, total, orcamento, foco }: { partes: Parte[]; total: number; orcamento: number; foco: string | null }) {
   const escala = Math.max(total, orcamento);
   const x = (v: number) => `${(v / escala) * 100}%`;
   let acc = 0;
@@ -228,9 +230,6 @@ function OrcamentoPecaAPeca({ partes, total, orcamento, foco, onFoco }: { partes
   );
   return (
     <div className="orcamento">
-      <div className="escala cima">
-        <span className={total > orcamento ? "ate-marco" : "fim"} style={{ left: total > orcamento ? x(orcamento) : "100%", color: "var(--text)" }}>Orçamento {brlRedondo(orcamento)}</span>
-      </div>
       <div className={`trilho ${foco ? "foco" : ""}`} role="img"
         aria-label={`${brl(total)} de ${brl(orcamento)}; ${partes.map((p) => `${p.nome} ${brl(p.valor)}`).join(", ")}`}>
         <span className="fundo" style={{ width: x(orcamento) }} />
@@ -240,58 +239,82 @@ function OrcamentoPecaAPeca({ partes, total, orcamento, foco, onFoco }: { partes
       </div>
       <div className="escala">
         <span style={{ left: 0 }}>R$ 0</span>
-        <span className={`fim ${total > orcamento ? "neg" : ""}`} style={{ left: "100%" }}>Total {brl(total)}</span>
+        <span className="fim" style={{ left: "100%" }}>Orçamento {brlRedondo(orcamento)}</span>
       </div>
-      <ul className="lista pecas-orc" style={{ marginTop: 16 }} onMouseLeave={() => onFoco(null)}>
-        {partes.map((p) => (
-          <li key={p.id} className={foco === p.id ? "ativo" : ""} onMouseEnter={() => onFoco(p.id)} onFocus={() => onFoco(p.id)} tabIndex={0}>
-            <span className="linha1">{p.nome}</span>
-            <span className="dir"><span className="num">{brl(p.valor)}</span><small>{pct(p.valor / total)} do total</small></span>
-            <span className="linha2">{TIPOS[p.tipo]}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
 
-export function VisaoGeral({ build, catalogo, ir, agente, podeEstimar }: {
-  build: Build; catalogo: Catalogo; ir: (v: string) => void; podeEstimar: boolean;
+export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
+  build: Build; catalogo: Catalogo; onBuild: Atualizar; ir: (v: string) => void; podeEstimar: boolean;
   agente: { rodar: () => void; ocupado: boolean; proposta: ReactNode };
 }) {
+  const { ocupado, erro, rodar } = useAcao();
   const [dados, setDados] = useState<{ chave: string; res: Resultado; fps: Estimativa[] } | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [foco, setFoco] = useState<string | null>(null);
+  const [erroResumo, setErroResumo] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
+  const [foco, setFoco] = useState<string | null>(null);
+  const [aberto, setAberto] = useState<Tipo | null>(null);   // slot com o seletor aberto
+  const [todos, setTodos] = useState(false);
+  const [opcoes, setOpcoes] = useState<Componente[] | null>(null);
+  // ofertas e histórico só quando alguém abre o detalhe de uma peça: a pesquisa de preço gasta créditos
+  const [precos, setPrecos] = useState<{ chave: string; lista: ResultadoPreco[] } | null>(null);
+  const [texto, setTexto] = useState("");
+  const [jaTenho, setJaTenho] = useState(false);
+  const [importacao, setImportacao] = useState<Importacao | null>(null);
+
   const temJogos = build.objetivos.jogos.length > 0;
+  const assinatura = build.itens.map((i) => i.componente_id).join();
   const chave = JSON.stringify([build.id, build.itens, build.orcamento, build.cep, build.objetivos]);
   const res = dados?.chave === chave ? dados.res : null;
   const fps = dados?.chave === chave ? dados.fps : null;
-  const sugerirJogos = podeEstimar && !temJogos;
   useEffect(() => {
     let vigente = true;
-    setErro(null);
+    setErroResumo(null);
     Promise.all([api.resultado(build.id), temJogos ? api.fps(build.id) : []])
       .then(([res, fps]) => { if (vigente) setDados({ chave, res, fps }); })
-      .catch(() => { if (vigente) setErro("Não deu para carregar o resumo desta build."); });
+      .catch(() => { if (vigente) setErroResumo("Não deu para carregar o resumo desta build."); });
     return () => { vigente = false; };
   }, [build.id, chave, temJogos, tentativa]);
+  useEffect(() => {
+    if (!aberto) return;
+    setOpcoes(null);
+    api.componentes(aberto, build.id, todos).then(setOpcoes).catch(() => setOpcoes([]));
+  }, [aberto, todos, build.id, assinatura]);
+  useEffect(() => setAberto(null), [build.id]);
 
-  const partes: Parte[] = res
-    ? Object.values(res.lojas).flat().map((l) => ({ id: l.componente_id, tipo: catalogo[l.componente_id]?.tipo ?? "extra", nome: l.nome, valor: l.subtotal_ref }))
-        .sort((a, b) => b.valor - a.valor)
-    : [];
+  const chavePrecos = `${build.id}:${assinatura}`;
+  const pedirPrecos = () => {
+    if (precos?.chave === chavePrecos) return;
+    api.precos(build.id).then((lista) => setPrecos({ chave: chavePrecos, lista })).catch(() => setPrecos({ chave: chavePrecos, lista: [] }));
+  };
+  const precoDe = (id: string) => (precos?.chave === chavePrecos ? precos.lista.find((p) => p.componente_id === id) ?? null : undefined);
+
+  const nome = (id: string) => catalogo[id]?.nome ?? id;
+  const tipoDe = (id: string): Tipo => catalogo[id]?.tipo ?? "extra";
+  const mudar = (cid: string, d: Parameters<typeof api.atualizarItem>[2]) => rodar(async () => onBuild(await api.atualizarItem(build.id, cid, d)));
+  const naBuild = new Set(build.itens.map((i) => i.componente_id));
+  const itensDo = (t: Tipo) => build.itens.filter((i) => tipoDe(i.componente_id) === t);
+  // onde cada peça sai mais barata, do plano de compra
+  const compra = new Map(Object.entries(res?.lojas ?? {}).flatMap(([loja, linhas]) => linhas.map((l) => [l.componente_id, { loja, ...l }] as const)));
+  const partes: Parte[] = [...compra.values()].map((l) => ({ id: l.componente_id, tipo: tipoDe(l.componente_id), nome: l.nome, valor: l.subtotal_ref }))
+    .sort((a, b) => b.valor - a.valor);
+
+  const vazia = build.itens.length === 0;
+  const faltam = ESSENCIAIS.filter((t) => !itensDo(t).length);
   const abertos = build.achados.filter((a) => a.status === "aberto");
   const bloqueantes = abertos.filter((a) => a.severidade === "bloqueante");
   const alvo = build.objetivos.fps_alvo;
   const abaixo = (fps ?? []).filter((f) => f.fps_med < alvo);
   const pior = (fps ?? []).reduce<Estimativa | null>((m, f) => (!m || f.fps_med < m.fps_med ? f : m), null);
-  const vazia = build.itens.length === 0;
+  const sugerirJogos = podeEstimar && !temJogos;
+  const abrirSlot = (t: Tipo) => {
+    setAberto(t);
+    document.querySelector(`[data-testid="slot-${t}"]`)?.scrollIntoView({ block: "center" });
+  };
 
   // a frase do título: o achado do dia, calculado dos números que a tela mostra
-  let achado: ReactNode = vazia
-    ? "Sem peças ainda. Monte com o agente ou escolha as peças manualmente."
-    : null;
+  let achado: ReactNode = vazia ? "Sem peças ainda. Monte com o agente ou escolha peça por peça." : null;
   if (!vazia && res) {
     const topo = partes.slice(0, 2);
     const fatia = topo.reduce((s, p) => s + p.valor, 0) / (res.total || 1);
@@ -312,201 +335,112 @@ export function VisaoGeral({ build, catalogo, ir, agente, podeEstimar }: {
           {achado && <p className="sub">{achado}</p>}
         </div>
         <div className="acoes">
-          {!vazia && <button className="btn" disabled={agente.ocupado} onClick={agente.rodar}>{agente.ocupado ? "Montando…" : rotuloAgente(build.modo, true)}</button>}
-          {vazia ? <button className="btn primario" disabled={agente.ocupado} onClick={agente.rodar}>{agente.ocupado ? "Montando…" : rotuloAgente(build.modo, false)}</button>
-            : <BotaoExportar build={build} primario={!sugerirJogos} />}
+          <button className={`btn ${vazia ? "primario" : ""}`} disabled={agente.ocupado} onClick={agente.rodar}>{agente.ocupado ? "Montando…" : rotuloAgente(build.modo, !vazia)}</button>
           {sugerirJogos && <button className="btn primario" onClick={() => ir("jogos")}>Ver desempenho em jogos</button>}
         </div>
       </div>
       {agente.proposta}
-      <ErroBloco erro={erro} onTentar={() => setTentativa((t) => t + 1)} />
-
-      <div className="kpis" aria-label="Resumo da build">
-        <div className="kpi">
-          <span className="rotulo">Total (mediana)</span>
-          <span className={`valor resposta ${res && !res.cabe ? "neg" : ""}`}>{res ? brl(res.total) : <span className="vazio">-</span>}</span>
-          <span className="nota num">
-            de {brl(build.orcamento)}{res && (res.cabe ? `, sobram ${brl(res.diferenca)}` : `, passa ${brl(-res.diferenca)}`)}
-            {res && res.total_minimo > 0 && <><br />Menor nas lojas: {brl(res.total_minimo)}</>}
-          </span>
-        </div>
-        <div className="kpi">
-          <span className="rotulo">Jogo mais pesado</span>
-          <span className={`valor ${pior && pior.fps_med < alvo ? "neg" : ""}`}>{pior ? <>{Math.round(pior.fps_med)} <small>FPS</small></> : <span className="vazio">-</span>}</span>
-          <span className="nota">{pior ? `${pior.jogo_nome}, alvo ${alvo}` : temJogos ? "precisa de CPU e placa de vídeo" : "nenhum jogo selecionado"}</span>
-        </div>
-        <div className="kpi">
-          <span className="rotulo">Problemas abertos</span>
-          <span className="valor">{abertos.length}</span>
-          <span className="nota">{bloqueantes.length ? <strong className="neg">{bloqueantes.length} bloqueante{bloqueantes.length > 1 && "s"}</strong> : "nenhum bloqueante"}</span>
-        </div>
-        <div className="kpi">
-          <span className="rotulo">Peças com preço</span>
-          <span className="valor">{res ? <>{partes.length} <small>de {partes.length + res.sem_preco.length}</small></> : <span className="vazio">-</span>}</span>
-          <span className="nota">{res ? `${Object.keys(res.lojas).length} ${Object.keys(res.lojas).length === 1 ? "loja" : "lojas"} no plano de compra` : " "}</span>
-        </div>
-      </div>
-
-      <div className="duas">
-        <section className="card" aria-labelledby="orc-titulo">
-          <div className="card-topo">
-            <h2 id="orc-titulo">Orçamento peça a peça</h2>
-            <button className="btn texto" onClick={() => ir("pecas")}>Trocar peças</button>
-          </div>
-          {vazia && <p className="vazio-bloco">Nenhuma peça. Monte com o agente ou escolha em Peças.</p>}
-          {!vazia && !res && !erro && <span className="carregando" />}
-          {!vazia && res && partes.length > 0 && <OrcamentoPecaAPeca partes={partes} total={res.total} orcamento={build.orcamento} foco={foco} onFoco={setFoco} />}
-          {res && res.sem_preco.length > 0 && <p className="aviso-bloco" style={{ marginTop: 12 }}>Sem preço com fonte: {res.sem_preco.join(", ")}. Fica fora do total.</p>}
-          {res && res.ja_tenho.length > 0 && <p className="muted" style={{ marginTop: 12 }}>Já tem: {res.ja_tenho.join(", ")}.</p>}
-        </section>
-
-        <div className="coluna">
-          <section className="card" aria-labelledby="fps-titulo">
-            <div className="card-topo">
-              <h2 id="fps-titulo">{temJogos ? `Jogos a ${build.objetivos.resolucao}` : "Jogos"}</h2>
-              <button className="btn texto" onClick={() => ir("jogos")}>{temJogos ? "Detalhes" : "Configurar jogos"}</button>
-            </div>
-            {!temJogos && <p className="vazio-bloco">Escolha os jogos para estimar o desempenho da build depois da montagem.</p>}
-            {temJogos && fps && fps.length === 0 && <p className="vazio-bloco">Precisa de processador e placa de vídeo para estimar.</p>}
-            {fps && fps.length > 0 && (() => {
-              const teto = Math.max(alvo * 1.5, ...fps.map((f) => f.fps_med));
-              return fps.map((f) => (
-                <div key={f.jogo} className="jogo">
-                  <span>{f.jogo_nome} <span className="muted">· {f.tipo}</span></span>
-                  <span className={`valor ${f.fps_med < alvo ? "neg" : ""}`}>{Math.round(f.fps_med)} <small>FPS</small></span>
-                  <div className={`bala ${f.fps_med < alvo ? "abaixo" : ""}`} role="img" aria-label={`${Math.round(f.fps_med)} FPS, alvo ${alvo}`}>
-                    <span style={{ width: `${(f.fps_med / teto) * 100}%` }} />
-                    <i style={{ left: `calc(${(alvo / teto) * 100}% - 1px)` }} />
-                  </div>
-                </div>
-              ));
-            })()}
-            {fps && fps.length > 0 && <p className="fonte" style={{ marginTop: 12 }}>A marca azul é o alvo de {alvo} FPS. Estimado = interpolado de medições próximas.</p>}
-          </section>
-
-          <section className="card" aria-labelledby="rev-titulo">
-            <div className="card-topo">
-              <h2 id="rev-titulo">Compatibilidade</h2>
-              <button className="btn texto" onClick={() => ir("revisao")}>Ver tudo</button>
-            </div>
-            {abertos.length === 0 && <p className="muted">{vazia ? "A revisão roda quando houver peças." : "Nenhum problema aberto."}</p>}
-            {abertos.slice(0, 3).map((a) => (
-              <div key={a.id} className="achado">
-                <div className="cab"><span className={`pill ${SEV_PILL[a.severidade]}`}>{SEVERIDADE[a.severidade]}</span></div>
-                <p>{a.descricao}</p>
-              </div>
-            ))}
-            {abertos.length > 3 && <button className="btn texto ver-todos" onClick={() => ir("revisao")}>Mais {abertos.length - 3}</button>}
-          </section>
-        </div>
-      </div>
-    </>
-  );
-}
-
-// ---------------------------------------------------------------- Peças
-export function Montagem({ build, catalogo, onBuild, agente }: {
-  build: Build; catalogo: Catalogo; onBuild: Atualizar; agente: { rodar: () => void; ocupado: boolean; proposta: ReactNode };
-}) {
-  const { ocupado, erro, rodar } = useAcao();
-  const [tipo, setTipo] = useState<Tipo>("cpu");
-  const [todos, setTodos] = useState(false);
-  const [opcoes, setOpcoes] = useState<Componente[] | null>(null);
-  const [texto, setTexto] = useState("");
-  const [jaTenho, setJaTenho] = useState(false);
-  const [importacao, setImportacao] = useState<Importacao | null>(null);
-  const assinatura = build.itens.map((i) => i.componente_id).join();
-  const naBuild = new Set(build.itens.map((i) => i.componente_id));
-
-  useEffect(() => {
-    setOpcoes(null);
-    api.componentes(tipo, build.id, todos).then(setOpcoes).catch(() => setOpcoes([]));
-  }, [tipo, todos, build.id, assinatura]);
-
-  const nome = (id: string) => catalogo[id]?.nome ?? id;
-  const mudar = (cid: string, dados: Parameters<typeof api.atualizarItem>[2]) => rodar(async () => onBuild(await api.atualizarItem(build.id, cid, dados)));
-
-  return (
-    <>
-      <div className="titulo">
-        <div>
-          <h1>Peças</h1>
-          <p className="sub">{build.itens.length} {build.itens.length === 1 ? "peça" : "peças"} · modo {MODOS[build.modo].nome.toLowerCase()}: {MODOS[build.modo].texto.toLowerCase()}</p>
-        </div>
-        <div className="acoes">
-          <button className="btn primario" disabled={agente.ocupado} onClick={agente.rodar}>{agente.ocupado ? "Montando…" : rotuloAgente(build.modo, build.itens.length > 0)}</button>
-        </div>
-      </div>
-      {agente.proposta}
       <ErroBloco erro={erro} />
-      <div className="duas">
-        <section className="card" aria-labelledby="lista-titulo">
-          <div className="card-topo"><h2 id="lista-titulo">Na build</h2><span className="meta">Travada: o agente não troca. Já tenho: fica fora do total.</span></div>
-          {build.itens.length === 0 && <p className="vazio-bloco">Nenhuma peça. Adicione ao lado, importe uma lista ou use o agente.</p>}
-          <div className="rolagem">
-            <table>
-              {build.itens.length > 0 && <thead><tr><th>Peça</th><th className="num">Mediana</th><th className="num">Qtd</th><th>Travada</th><th>Já tenho</th><th><span className="sr">Ações</span></th></tr></thead>}
-              <tbody>
-                {build.itens.map((i) => {
-                  const c = catalogo[i.componente_id];
-                  return (
-                    <tr key={i.componente_id}>
-                      <td>
-                        {nome(i.componente_id)}
-                        <span className="sub">{TIPOS[c?.tipo ?? "extra"]}{i.origem === "agente" && " · escolhida pelo agente"}</span>
-                      </td>
-                      <td className="num">
-                        <Preco v={c?.preco.med} />
-                        {c?.preco.min != null && <span className="sub">mín {brl(c.preco.min)}</span>}
-                        {ehOfertaUnica(c?.preco.qtd_lojas) && <span className="sub"><SeloOfertaUnica qtdLojas={c?.preco.qtd_lojas} /></span>}
-                      </td>
-                      <td className="num">
-                        <input type="number" min={1} max={8} value={i.quantidade} style={{ width: 60, height: 32 }} aria-label={`Quantidade de ${nome(i.componente_id)}`}
-                          onChange={(e) => mudar(i.componente_id, { quantidade: +e.target.value })} />
-                      </td>
-                      <td><input type="checkbox" checked={i.travado} aria-label={`Travar ${nome(i.componente_id)}`} onChange={(e) => mudar(i.componente_id, { travado: e.target.checked })} /></td>
-                      <td><input type="checkbox" checked={i.ja_tenho} aria-label={`Já tenho ${nome(i.componente_id)}`}
-                        onChange={(e) => mudar(i.componente_id, { ja_tenho: e.target.checked, travado: e.target.checked || i.travado })} /></td>
-                      <td className="num"><button className="btn texto perigo" onClick={() => rodar(async () => onBuild(await api.remover(build.id, i.componente_id)))}>Remover</button></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+      <ErroBloco erro={erroResumo} onTentar={() => setTentativa((t) => t + 1)} />
 
+      <div className="duas">
         <div className="coluna">
-          <section className="card" aria-labelledby="add-titulo">
-            <div className="card-topo"><h2 id="add-titulo">Adicionar peça</h2></div>
-            <div className="acoes" style={{ marginBottom: 12 }}>
-              <select value={tipo} onChange={(e) => setTipo(e.target.value as Tipo)} aria-label="Tipo de peça" style={{ flex: 1 }}>
-                {TIPOS_ESCOLHA.map((t) => <option key={t} value={t}>{TIPOS[t]}</option>)}
-              </select>
-              <label className="chip"><input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} /> Incompatíveis</label>
+          <section className="card" aria-labelledby="pecas-titulo">
+            <div className="card-topo">
+              <h2 id="pecas-titulo">Peças</h2>
+              <span className="meta">Travada: o agente não troca. Já tenho: fica fora do total.</span>
             </div>
-            {opcoes === null && <span className="carregando" />}
-            {opcoes?.length === 0 && <p className="vazio-bloco">Nenhuma opção compatível com a build.</p>}
-            <ul className="lista" style={{ maxHeight: 440, overflowY: "auto" }}>
-              {opcoes?.map((c) => (
-                <li key={c.id}>
-                  <span className="linha1">{c.nome}</span>
-                  <span className="dir">
-                    {naBuild.has(c.id) ? <span className="pill">Na build</span>
-                      : <button className="btn pequeno" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.adicionar(build.id, c.id)))} aria-label={`Adicionar ${c.nome}`}>Adicionar</button>}
-                  </span>
-                  <span className="linha2">
-                    <Preco v={c.preco.med} />{c.preco.min != null && ` · mín ${brl(c.preco.min)}`}{c.preco.confianca && ` · confiança ${c.preco.confianca}`}{ehOfertaUnica(c.preco.qtd_lojas) && <>{" "}<SeloOfertaUnica qtdLojas={c.preco.qtd_lojas} /></>}
-                    {!c.compativel && <span className="neg"><br />Incompatível: {c.motivo}</span>}
-                  </span>
-                </li>
-              ))}
+            <ul className="slots">
+              {TIPOS_ESCOLHA.map((tipo) => {
+                const itens = itensDo(tipo);
+                const aqui = aberto === tipo;
+                const acao = aqui ? "Fechar" : !itens.length ? "Escolher" : TIPOS_VARIOS.has(tipo) ? "Adicionar" : "Trocar";
+                return (
+                  <li key={tipo} className="slot" data-testid={`slot-${tipo}`}>
+                    <div className="slot-topo">
+                      <h3>{TIPOS[tipo]}{!itens.length && ESSENCIAIS.includes(tipo) && <span className="pill aviso">Falta</span>}</h3>
+                      <button className="btn pequeno" aria-expanded={aqui} aria-label={`${acao} ${TIPOS[tipo].toLowerCase()}`} onClick={() => setAberto(aqui ? null : tipo)}>{acao}</button>
+                    </div>
+                    {itens.map((i) => {
+                      const c = catalogo[i.componente_id];
+                      const l = compra.get(i.componente_id);
+                      const p = precoDe(i.componente_id);
+                      return (
+                        <div key={i.componente_id} className={`item ${foco === i.componente_id ? "ativo" : ""}`} data-testid={`item-${i.componente_id}`}
+                          onMouseEnter={() => setFoco(i.componente_id)} onMouseLeave={() => setFoco(null)}>
+                          <div>
+                            <span className="nome">{nome(i.componente_id)}</span>
+                            <span className="sub">
+                              {i.origem === "agente" && "Escolhida pelo agente · "}
+                              {i.ja_tenho ? "Já tenho, fora do total"
+                                : l ? <>Mais barata na <a href={linkOferta(l.componente_id, l.loja, l.url)} target="_blank" rel="noreferrer">{l.loja}</a> por <span className="num">{brl(l.preco_unit)}</span></>
+                                : res ? "Sem preço com fonte" : " "}
+                            </span>
+                          </div>
+                          <div className="preco">
+                            <Preco v={c?.preco.med} />
+                            {c?.preco.min != null && <span className="sub">mín {brl(c.preco.min)}</span>}
+                            {ehOfertaUnica(c?.preco.qtd_lojas) && <span className="sub"><SeloOfertaUnica qtdLojas={c?.preco.qtd_lojas} /></span>}
+                          </div>
+                          <div className="controles">
+                            <label>Qtd <input type="number" min={1} max={8} value={i.quantidade} style={{ width: 60, height: 32 }} aria-label={`Quantidade de ${nome(i.componente_id)}`}
+                              onChange={(e) => mudar(i.componente_id, { quantidade: +e.target.value })} /></label>
+                            <label><input type="checkbox" checked={i.travado} aria-label={`Travar ${nome(i.componente_id)}`} onChange={(e) => mudar(i.componente_id, { travado: e.target.checked })} /> Travada</label>
+                            <label><input type="checkbox" checked={i.ja_tenho} aria-label={`Já tenho ${nome(i.componente_id)}`}
+                              onChange={(e) => mudar(i.componente_id, { ja_tenho: e.target.checked, travado: e.target.checked || i.travado })} /> Já tenho</label>
+                            <button className="btn texto perigo" aria-label={`Remover ${nome(i.componente_id)}`} onClick={() => rodar(async () => onBuild(await api.remover(build.id, i.componente_id)))}>Remover</button>
+                          </div>
+                          <details onToggle={(e) => e.currentTarget.open && pedirPrecos()}>
+                            <summary>Ofertas e histórico</summary>
+                            {p === undefined ? <span className="carregando" style={{ marginTop: 8 }} /> : p === null ? <p className="muted">Sem pesquisa de preço para esta peça.</p> : (
+                              <div className="ofertas-peca" style={{ marginTop: 8 }}>
+                                <FaixaPreco p={p} />
+                                <ListaOfertas p={p} />
+                                <Historico pontos={mediaPorDia(p.historico)} />
+                                {p.descartes.length > 0 && (
+                                  <details>
+                                    <summary>{p.descartes.length} {p.descartes.length === 1 ? "anúncio descartado" : "anúncios descartados"}</summary>
+                                    <div className="muted">{p.descartes.map((d, k) => <div key={k}>{d.loja}: {d.motivo}</div>)}</div>
+                                  </details>
+                                )}
+                              </div>
+                            )}
+                          </details>
+                        </div>
+                      );
+                    })}
+                    {aqui && (
+                      <div className="seletor">
+                        <label className="chip" style={{ justifySelf: "start" }}><input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} /> Mostrar incompatíveis</label>
+                        {opcoes === null && <span className="carregando" />}
+                        {opcoes?.length === 0 && <p className="vazio-bloco">Nenhuma opção compatível com a build.</p>}
+                        <ul className="lista">
+                          {opcoes?.map((c) => (
+                            <li key={c.id}>
+                              <span className="linha1">{c.nome}</span>
+                              <span className="dir">
+                                {naBuild.has(c.id) ? <span className="pill">Na build</span>
+                                  : <button className="btn pequeno" disabled={ocupado} aria-label={`Adicionar ${c.nome}`}
+                                      onClick={() => rodar(async () => { onBuild(await api.adicionar(build.id, c.id)); if (!TIPOS_VARIOS.has(tipo)) setAberto(null); })}>Adicionar</button>}
+                              </span>
+                              <span className="linha2">
+                                <Preco v={c.preco.med} />{c.preco.min != null && ` · mín ${brl(c.preco.min)}`}{c.preco.confianca && ` · confiança ${c.preco.confianca}`}{ehOfertaUnica(c.preco.qtd_lojas) && <>{" "}<SeloOfertaUnica qtdLojas={c.preco.qtd_lojas} /></>}
+                                {!c.compativel && <span className="neg"><br />Incompatível: {c.motivo}</span>}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </section>
 
-          <section className="card" aria-labelledby="imp-titulo">
-            <div className="card-topo"><h2 id="imp-titulo">Importar lista</h2></div>
-            <textarea value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Lista para importar" aria-describedby="imp-dica"
+          <details className="card">
+            <summary className="resumo-importar">Importar lista</summary>
+            <textarea value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Lista para importar" aria-describedby="imp-dica" style={{ marginTop: 16 }}
               placeholder={"CPU: AMD Ryzen 5 7600\nRTX 4060 8GB\n2x Kingston Fury Beast DDR5 32GB"} />
             <p id="imp-dica" className="fonte" style={{ marginTop: 6 }}>Carrinho de loja, texto do PCPartPicker ou uma peça por linha.</p>
             <div className="acoes" style={{ marginTop: 12, justifyContent: "space-between" }}>
@@ -525,8 +459,82 @@ export function Montagem({ build, catalogo, onBuild, agente }: {
                 )}
               </div>
             )}
-          </section>
+          </details>
         </div>
+
+        <aside className="coluna resumo-fixo" aria-label="Resumo da build">
+          <section className="card resumo">
+            <div className="card-topo"><h2>Resumo</h2><span className="meta">Total pela mediana</span></div>
+            <span className={`total num ${res && !res.cabe ? "neg" : ""}`}>{res ? brl(res.total) : <span className="vazio">-</span>}</span>
+            <p className="muted num">
+              de {brl(build.orcamento)}{res && (res.cabe ? `, sobram ${brl(res.diferenca)}` : `, passa ${brl(-res.diferenca)}`)}
+              {res && res.total_minimo > 0 && <><br />Nas lojas mais baratas: {brl(res.total_minimo)} · frete {res.frete}</>}
+            </p>
+            {res && partes.length > 0 && <BarraOrcamento partes={partes} total={res.total} orcamento={build.orcamento} foco={foco} />}
+
+            <div className="status">
+              <span>{ESSENCIAIS.length - faltam.length} de {ESSENCIAIS.length} peças essenciais</span>
+              <progress value={ESSENCIAIS.length - faltam.length} max={ESSENCIAIS.length} aria-label="Peças essenciais escolhidas" />
+              {faltam.length > 0 && (
+                <div className="acoes">
+                  <span className="muted">Falta:</span>
+                  {faltam.map((t) => <button key={t} className="btn pequeno" onClick={() => abrirSlot(t)}>{TIPOS[t]}</button>)}
+                </div>
+              )}
+            </div>
+
+            <ul className="lista">
+              <li>
+                <span className="linha1">Compatibilidade</span>
+                <span className="dir"><button className="btn texto" onClick={() => ir("revisao")}>Revisão</button></span>
+                <span className="linha2">
+                  {vazia ? "A revisão roda quando houver peças."
+                    : !abertos.length ? "Nenhum problema aberto."
+                    : <>{abertos.length} {abertos.length === 1 ? "problema aberto" : "problemas abertos"}{bloqueantes.length > 0 && <>, <strong className="neg">{bloqueantes.length} bloqueante{bloqueantes.length > 1 && "s"}</strong></>}</>}
+                </span>
+              </li>
+              <li>
+                <span className="linha1">Jogo mais pesado</span>
+                <span className="dir"><button className="btn texto" onClick={() => ir("jogos")}>Jogos</button></span>
+                <span className="linha2">
+                  {pior ? <><strong className={pior.fps_med < alvo ? "neg" : ""}>{Math.round(pior.fps_med)} FPS</strong> em {pior.jogo_nome}, alvo {alvo}</>
+                    : temJogos ? "Precisa de processador e placa de vídeo." : "Nenhum jogo selecionado."}
+                </span>
+              </li>
+              {res && Object.entries(res.total_por_loja).map(([loja, total]) => (
+                <li key={loja}>
+                  <span className="linha1">{loja}</span>
+                  <span className="dir num">{brl(total)}</span>
+                  <span className="linha2">{res.lojas[loja]?.length ?? 0} {res.lojas[loja]?.length === 1 ? "peça" : "peças"} no menor preço</span>
+                </li>
+              ))}
+            </ul>
+            {res && res.sem_preco.length > 0 && <p className="aviso-bloco">Sem preço com fonte: {res.sem_preco.join(", ")}. Fica fora do total.</p>}
+            <div className="acoes"><BotaoExportar build={build} primario={!vazia && !sugerirJogos} /></div>
+          </section>
+
+          {res && (res.trocas.length > 0 || res.alternativas_sem_preco.length > 0) && (
+            <section className="card" aria-labelledby="trocas-titulo">
+              <div className="card-topo"><h2 id="trocas-titulo">Trocas que valem</h2></div>
+              <ul className="lista">
+                {res.trocas.map((t) => (
+                  <li key={t.de_id + t.para_id}>
+                    <span className="linha1" style={{ whiteSpace: "normal" }}>{t.texto}</span>
+                    <span className="dir"><button className="btn pequeno" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.adicionar(build.id, t.para_id)))}>Trocar</button></span>
+                    <span className="linha2">{t.de_nome} por {t.para_nome}{t.impacto_fps_pct != null && `, ${t.impacto_fps_pct >= 0 ? "+" : ""}${t.impacto_fps_pct}% FPS estimado`}</span>
+                  </li>
+                ))}
+                {res.alternativas_sem_preco.map((alt) => (
+                  <li key={`${alt.de_id}-${alt.para_id}`}>
+                    <span className="linha1" style={{ whiteSpace: "normal" }}>Com preço: {alt.para_nome}</span>
+                    <span className="dir"><button className="btn pequeno" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.trocarSemPreco(build.id, alt.de_id, alt.para_id)))}>Trocar</button></span>
+                    <span className="linha2">Substitui {alt.de_nome} · mediana {brl(alt.preco_med)} (mín {brl(alt.preco_min)}) · {alt.qtd_lojas} {alt.qtd_lojas === 1 ? "loja" : "lojas"}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
       </div>
     </>
   );
@@ -803,133 +811,7 @@ export function Jogos({ build, builds, rotulo, podeEstimar, onSalvar, irParaPeca
   );
 }
 
-// ---------------------------------------------------------------- Compra
-export function ResultadoPainel({ build, catalogo, onBuild }: { build: Build; catalogo: Catalogo; onBuild: Atualizar }) {
-  const { ocupado, erro, rodar } = useAcao();
-  const [res, setRes] = useState<Resultado | null>(null);
-  const [precos, setPrecos] = useState<ResultadoPreco[]>([]);
-  const [consumo, setConsumo] = useState<ConsumoSerper | null>(null);
-  const assinatura = JSON.stringify(build.itens);
-  useEffect(() => {
-    Promise.all([
-      api.resultado(build.id).then(setRes).catch(() => setRes(null)),
-      api.precos(build.id).then(setPrecos).catch(() => setPrecos([])),
-    ]).finally(() => api.consumo().then(setConsumo).catch(() => setConsumo(null)));
-  }, [build.id, assinatura]);
-  const nome = (id: string) => catalogo[id]?.nome ?? id;
-
-  return (
-    <>
-      <div className="titulo">
-        <div>
-          <h1>Compra</h1>
-          <p className="sub">
-            {res ? (
-              <>
-                {res.cabe ? <>Referência (mediana) <strong className="num">{brl(res.total)}</strong>, sobram {brl(res.diferenca)}.</> : <>Referência (mediana) <strong className="num neg">{brl(res.total)}</strong>, passa {brl(-res.diferenca)} do orçamento.</>}
-                {" "}Nas lojas mais baratas (por conta e risco): <strong className="num">{brl(res.total_minimo)}</strong>. Frete {res.frete}.
-              </>
-            ) : "Carregando o plano de compra."}
-          </p>
-        </div>
-        <div className="acoes"><BotaoExportar build={build} primario /></div>
-      </div>
-      <ErroBloco erro={erro} />
-      <div className="duas">
-        <section className="card" aria-labelledby="plano-titulo">
-          <div className="card-topo"><h2 id="plano-titulo">Onde comprar</h2><span className="meta">Lojas mais baratas com fonte (por conta e risco)</span></div>
-          {!res && <span className="carregando" />}
-          {res && Object.keys(res.lojas).length === 0 && <p className="vazio-bloco">Nenhuma peça com preço ainda.</p>}
-          {res && Object.entries(res.lojas).map(([loja, linhas], k) => (
-            <div key={loja} className="rolagem" style={{ marginTop: k ? 24 : 0 }}>
-              <table>
-                <thead><tr><th className="loja">{loja}</th><th className="num">Qtd</th><th className="num">Faixa entre lojas</th><th className="num loja">{brl(res.total_por_loja[loja])}</th></tr></thead>
-                <tbody>
-                  {linhas.map((l) => (
-                    <tr key={l.componente_id}>
-                      <td>
-                        <a href={linkOferta(l.componente_id, loja, l.url)} target="_blank" rel="noreferrer">{l.nome}</a>
-                        <span className="sub">confiança {l.confianca ?? "-"}{ehOfertaUnica(l.qtd_lojas) && <>{" "}<SeloOfertaUnica qtdLojas={l.qtd_lojas} /></>}</span>
-                      </td>
-                      <td className="num">{l.quantidade}</td>
-                      <td className="num muted">{brl(l.faixa[0])} a {brl(l.faixa[2])}</td>
-                      <td className="num">{brl(l.subtotal)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ))}
-          {res && res.sem_preco.length > 0 && <p className="aviso-bloco" style={{ marginTop: 16 }}>Sem preço com fonte: {res.sem_preco.join(", ")}.</p>}
-          {res && res.alternativas_sem_preco.length > 0 && (
-            <ul className="lista" style={{ marginTop: 12 }}>
-              {res.alternativas_sem_preco.map((alt) => (
-                <li key={`${alt.de_id}-${alt.para_id}`}>
-                  <span className="linha1">Sugestão com preço: {alt.para_nome}</span>
-                  <span className="dir">
-                    <button className="btn pequeno" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.trocarSemPreco(build.id, alt.de_id, alt.para_id)))}>
-                      Trocar
-                    </button>
-                  </span>
-                  <span className="linha2">Substitui {alt.de_nome} · mediana {brl(alt.preco_med)} (mín {brl(alt.preco_min)}) · {alt.qtd_lojas} {alt.qtd_lojas === 1 ? "loja" : "lojas"}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="card" aria-labelledby="trocas-titulo">
-          <div className="card-topo"><h2 id="trocas-titulo">Trocas que valem</h2></div>
-          {res && res.trocas.length === 0 && <p className="muted">Nenhuma troca vantajosa agora.</p>}
-          <ul className="lista">
-            {res?.trocas.map((t) => (
-              <li key={t.de_id + t.para_id}>
-                <span className="linha1" style={{ whiteSpace: "normal" }}>{t.texto}</span>
-                <span className="dir"><button className="btn pequeno" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.adicionar(build.id, t.para_id)))}>Trocar</button></span>
-                <span className="linha2">{t.de_nome} por {t.para_nome}{t.impacto_fps_pct != null && `, ${t.impacto_fps_pct >= 0 ? "+" : ""}${t.impacto_fps_pct}% FPS estimado`}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      <section className="card" aria-labelledby="pesq-titulo">
-        <div className="card-topo">
-          <h2 id="pesq-titulo">Pesquisa de preço por peça</h2>
-          <span className="meta">
-            Anúncio usado, kit, PC montado e outro modelo ficam de fora
-            {consumo && ` · ${formatarConsumoSerper(consumo)}`}
-          </span>
-        </div>
-        <div className="rolagem">
-          <table>
-            <thead><tr><th>Peça</th><th>Ofertas aceitas</th><th className="num">Faixa</th><th className="num">Descartados</th><th>Histórico</th></tr></thead>
-            <tbody>
-              {precos.map((p) => (
-                <tr key={p.componente_id}>
-                  <td>{nome(p.componente_id)}{p.do_cache && <span className="sub">guardado{p.vencido && ", vencido"}</span>}</td>
-                  <td><ListaOfertas p={p} /></td>
-                  <td className="num"><FaixaPreco p={p} /></td>
-                  <td className="num">
-                    {p.descartes.length ? (
-                      <details>
-                        <summary style={{ cursor: "pointer" }}>{p.descartes.length}</summary>
-                        <div style={{ textAlign: "left", marginTop: 6 }} className="muted">{p.descartes.map((d, i) => <div key={i}>{d.loja}: {d.motivo}</div>)}</div>
-                      </details>
-                    ) : "0"}
-                  </td>
-                  <td><Historico pontos={mediaPorDia(p.historico)} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </>
-  );
-}
-
-/** Ofertas aceitas de uma peça, com loja, preço e link (a fonte). Usada na aba Compra e no painel da cena 3D. */
+// ---------------------------------------------------------------- Preço por peça
 export function ListaOfertas({ p }: { p: ResultadoPreco }) {
   if (!p.ofertas.length) return <span className="vazio">-</span>;
   return <>{p.ofertas.map((o) => <div key={o.url + o.loja + o.preco}><a href={linkOferta(p.componente_id, o.loja, o.url)} target="_blank" rel="noreferrer">{o.loja}</a> <span className="num">{brl(o.preco)}</span></div>)}</>;
@@ -945,7 +827,7 @@ export function FaixaPreco({ p }: { p: ResultadoPreco }) {
   );
 }
 
-/** Preço de uma peça no painel: faixa e ofertas, os mesmos componentes e dados da aba Compra. */
+/** Preço de uma peça no painel 3D: faixa e ofertas, os mesmos componentes e dados da aba Peças. */
 export function OfertasPeca({ p }: { p: ResultadoPreco }) {
   return <div className="ofertas-peca"><FaixaPreco p={p} /><ListaOfertas p={p} /></div>;
 }

@@ -2,7 +2,7 @@
 // x = comprimento (bracket em +x), y = espessura (backplate em +y, fans em -y), z = altura (slot PCIe em -z).
 // Norma PCIe CEM: conector x16 de 89 mm a ~42 mm do bracket, com chave separando o trecho x1 (11,65 mm).
 import type { Vec3 } from "./cena";
-import type { Fonte, Forma, Modelo, Sub, Tom } from "./peca";
+import type { Fonte, Forma, Modelo, PerfilVisual, Sub, Tom } from "./peca";
 
 const PCIE = { total: 89, doBracket: 42, x1: 11.65, chave: 1.9 };   // mm
 const CONECTOR: Record<string, { w: number; nome: string }> = {
@@ -16,14 +16,15 @@ const SAIDA: Record<string, [number, number]> = { DisplayPort: [16.1, 4.8], HDMI
 const SLOT = 20.32, ABA = 11.43;   // passo de slot e aba superior do bracket (norma PCIe)
 const CAIXA: Forma = { tipo: "caixa" };
 
-export function gpuModelo(specs: Record<string, any>): Modelo {
+export function gpuModelo(specs: Record<string, any>, perfil?: PerfilVisual | null): Modelo {
+  const g = perfil?.geometria;
   const estimados: string[] = [];
   const d = specs.dimensoes ?? {};
   const L: number = d.c ?? specs.comprimento_mm ?? 240;
   const H: number = d.a ?? (estimados.push("altura"), 111);
   const T: number = d.l ?? (specs.slots ? specs.slots * 20 : (estimados.push("espessura"), 40));
   const nFans: number = specs.fans ?? (estimados.push("fans"), L < 200 ? 1 : L < 285 ? 2 : 3);
-  const temBackplate: boolean = specs.backplate ?? (estimados.push("backplate"), L >= 200);
+  const temBackplate: boolean = specs.backplate ?? perfil?.backplate ?? (estimados.push("backplate"), L >= 200);
   const fFans: Fonte = specs.fans == null ? "estimado" : "ficha";
   estimados.push("eletrônica");   // chips, VRM e parafusos seguem o arquétipo, não a ficha
 
@@ -77,7 +78,20 @@ export function gpuModelo(specs: Record<string, any>): Modelo {
   }
 
   // Backplate e PCB
-  if (temBackplate) add("backplate", "Backplate", "mid", [cx, T / 2 - 1, 2], [cl - 4, 2, H - 12], E_BP, 0, specs.backplate == null ? "estimado" : "ficha");
+  if (temBackplate) {
+    const fBp: Fonte = specs.backplate == null ? "estimado" : "ficha";
+    const bpEstilo = g?.backplate_estilo;
+    if (bpEstilo === "ventilado" && cl >= 160) {
+      const cutW = Math.min(56, cl * 0.28), solidoW = cl - 4 - cutW;
+      add("backplate", "Backplate", "mid", [x0 + 2 + cutW + solidoW / 2, T / 2 - 1, 2], [solidoW, 2, H - 12], E_BP, 0, fBp);
+      add("backplate-grade", "Recorte ventilado do backplate", "escuro", [x0 + 2 + cutW / 2, T / 2 - 1, 2], [cutW, 2, H - 12], E_BP, 0, "ficha",
+        { tipo: "grade", n: [5, 1, 4], cheio: 0.45 });
+    } else {
+      add("backplate", "Backplate", bpEstilo === "escovado" ? "metal" : "mid", [cx, T / 2 - 1, 2], [cl - 4, 2, H - 12], E_BP, 0, fBp);
+      if (bpEstilo === "escovado") [-1, 1].forEach((s, i) =>
+        add(`backplate-friso-${i}`, "Friso do backplate", "metal", [cx, T / 2 + 0.15, s * (H / 2 - 12)], [cl - 16, 0.3, 2], E_BP, 0, "ficha"));
+    }
+  }
   add("pcb", "PCB", "pcb", [cx, pcbY, 1], [cl - 2, 1.6, H - 10], E_PCB, 1);
 
   // Dedos do PCIe x16 com a chave da norma (trecho x1 junto ao bracket)
@@ -116,8 +130,12 @@ export function gpuModelo(specs: Record<string, any>): Modelo {
     add(`parafuso-${i}`, "Parafuso de retenção", "metal", [gx + sx * 24, topo + hp / 2, gz + sz * 24], [4.4, hp, 4.4], temBackplate ? E_BP : E_PCB, temBackplate ? 0 : 1, "estimado", { tipo: "cilindro", raio: 2.2 }));
 
   // Conectores de energia na borda de cima do PCB (lado do cooler)
-  const cons = Object.entries(specs.conectores ?? {}).flatMap(([k, n]) => Array.from({ length: Number(n) }, () => CONECTOR[k] ?? { w: 21, nome: k }));
-  let xc = Math.min(-L * 0.05, vx - 12) - cons.reduce((s, c) => s + c.w + 3, 0);
+  const consRaw = specs.conectores ?? (perfil?.conector_padrao ? { [perfil.conector_padrao]: 1 } : {});
+  const cons = Object.entries(consRaw).flatMap(([k, n]) => Array.from({ length: Number(n) }, () => CONECTOR[k] ?? { w: 21, nome: k }));
+  const totalConsW = cons.reduce((s, c) => s + c.w + 3, 0);
+  let xc = g?.conector_pos === "central" || g?.conector_pos === "central-inclinado"
+    ? Math.max(x0 + 8, Math.min(cx - totalConsW / 2, vx - 12 - totalConsW))
+    : Math.min(-L * 0.05, vx - 12) - totalConsW;
   cons.forEach((c, i) => {
     add(`energia-${i}`, c.nome, "hi", [xc + c.w / 2, pcbBaixo - 5, H / 2 - 7], [c.w, 10, 12], [0, 36, 24], 1);
     add(`energia-${i}-pinos`, `Pinos (${c.nome})`, "escuro", [xc + c.w / 2, pcbBaixo - 5, H / 2 - 0.9], [c.w - 3, 7, 0.2], [0, 36, 24], 1, "norma", { tipo: "grade", n: [c.w > 20 ? 4 : 6, 2, 1], cheio: 0.7 });
@@ -136,24 +154,32 @@ export function gpuModelo(specs: Record<string, any>): Modelo {
     add(`heatpipe-${i}`, "Heatpipe", "cobre", [finX, finYc + hh / 2, gz + k * 9], [n * passo, hh + 2 * rp, 2 * rp], [0, 0, 0], 3, "estimado", { tipo: "curva", pontos: caminho, raio: rp }));
 
   // Shroud: tampa com os furos dos fans, laterais chanfradas (perfil) e ponta; fans dentro dos furos
-  const CH = 4;   // chanfro entre a tampa e as laterais
   const vaoX = [x0 + 6, x1 - 8];
   const passoFan = (vaoX[1] - vaoX[0]) / nFans;
   const r = Math.min(specs.fan_mm ? specs.fan_mm / 2 : 48, (H - 21) / 2, passoFan / 2 - 3);
+  const CH = g?.shroud === "angular" ? Math.max(4, Math.min(6, H / 2 - r - 6)) : 4;   // chanfro entre a tampa e as laterais
   const furos = Array.from({ length: nFans }, (_, i) => ({ x: vaoX[0] + passoFan * (i + 0.5), z: 3, r: r + 1.5 }));
+  const tomParede: Tom = g?.shroud === "dois-tons" || g?.shroud === "flow-through" ? "mid" : "lo";
   add("shroud", "Shroud (tampa)", "lo", [cx, -T / 2 + 1.5, 0], [cl, 3, H - 2 - 2 * CH], E_SH, 4, "estimado", { tipo: "placa", furos });
   const paredeH = fanT - 3 + finH * 0.5, paredeY = -T / 2 + 3 + paredeH / 2, hy = (3 + paredeH) / 2;
   [-1, 1].forEach((s, i) => {
     const o = (s * CH) / 2;   // perfil em (y, z): chanfro por fora, parede de 2 mm e a contraface até a tampa
     const pontos: [number, number][] = [[-hy, -o], [-hy + CH, o], [hy, o], [hy, o - s * 2], [-hy + CH + 1, o - s * 2], [-hy + 3, -o]];
-    add(`shroud-parede-${i}`, "Shroud (lateral chanfrada)", "lo", [cx, -T / 2 + hy, s * (H / 2 - 1 - CH / 2)], [cl, 2 * hy, CH], E_SH, 4, "estimado", { tipo: "perfil", eixo: "x", pontos });
+    add(`shroud-parede-${i}`, "Shroud (lateral chanfrada)", tomParede, [cx, -T / 2 + hy, s * (H / 2 - 1 - CH / 2)], [cl, 2 * hy, CH], E_SH, 4, "estimado", { tipo: "perfil", eixo: "x", pontos });
   });
-  add("shroud-parede-2", "Shroud (ponta)", "lo", [x0 + 1, paredeY, 0], [2, paredeH, H - 2 - 2 * CH], E_SH, 4, "estimado");
+  add("shroud-parede-2", "Shroud (ponta)", tomParede, [x0 + 1, paredeY, 0], [2, paredeH, H - 2 - 2 * CH], E_SH, 4, "estimado");
+  if (g?.shroud === "flow-through" && nFans >= 2)
+    add("shroud-ponte", "Ponte do shroud", "mid", [(furos[0].x + furos[1].x) / 2, -T / 2 - 0.15, 0], [8, 0.3, 18], E_SH, 4, "ficha");
+  const pas = g?.fan_estilo === "axial-ring" ? 11 : g?.fan_estilo === "torx" ? 7 : 9;
   furos.forEach((f, i) => {
-    add(`fan-${i}`, `Fan ${i + 1}`, "hi", [f.x, -T / 2 + fanT / 2, f.z], [2 * r, fanT, 2 * r], E_FAN, 5, fFans, { tipo: "fan", raio: r, pas: 9 });
+    add(`fan-${i}`, `Fan ${i + 1}`, "hi", [f.x, -T / 2 + fanT / 2, f.z], [2 * r, fanT, 2 * r], E_FAN, 5, fFans, { tipo: "fan", raio: r, pas });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], j) =>
       add(`shroud-parafuso-${i}-${j}`, "Parafuso do shroud", "metal", [f.x + sx * Math.min(f.r + 2, passoFan / 2 - 3), -T / 2 - 0.2, sz * (H / 2 - 5 - CH)], [3, 0.4, 3], E_SH, 4, "estimado", { tipo: "cilindro", raio: 1.5 }));
   });
+  if (perfil?.led) {
+    const logo = perfil.led.estilo === "logo";
+    add("led-gpu", "Iluminação LED da GPU", "led", [cx, -T / 2 + 5, H / 2 - 0.5], [Math.min(logo ? 48 : 70, cl * (logo ? 0.22 : 0.3)), logo ? 3 : 2, 0.8], E_SH, 4, "ficha");
+  }
 
   return { tam: [L, T, H], partes, estimados, ancoras: { pcie: [fim - PCIE.total / 2, pcbY, -H / 2 + 3] } };
 }

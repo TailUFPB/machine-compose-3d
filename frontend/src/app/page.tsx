@@ -1,8 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Entrada, ErroBloco, Jogos, type Metas, Montagem, PropostaCard, ResultadoPainel, Revisao, useAcao, VisaoGeral,
+  Entrada, ErroBloco, Jogos, type Metas, Pecas, PropostaCard, Revisao, useAcao,
 } from "@/components/Paineis";
 import {
   api, type Build, type Cena, type CenaPrevia, type Componente, type ConsumoSerper, ErroApi, type Folga, formatarConsumoSerper, type Objetivos, type Proposta,
@@ -17,17 +18,16 @@ const Cena3D = dynamic(() => import("@/components/Cena3D"), { ssr: false, loadin
 
 const METAS_INICIAIS: Metas = { modo: "agente", orcamento: 6000, cep: "" };
 
-// a visão geral é o "Resumo"; as etapas seguem a ordem de quem monta um PC
-const VISTAS = [
-  { id: "visao", nome: "Resumo" },
+// etapas em linha (issue #46): o que entra, as peças (com resumo e compra), a montagem, a conferência e os jogos
+const ETAPAS = [
   { id: "metas", nome: "Metas" },
   { id: "pecas", nome: "Peças" },
+  { id: "3d", nome: "3D" },
   { id: "revisao", nome: "Revisão" },
   { id: "jogos", nome: "Jogos" },
-  { id: "3d", nome: "3D" },
-  { id: "compra", nome: "Compra" },
 ] as const;
-const ETAPAS = VISTAS.slice(1);
+const INICIO = "pecas";
+const conhecida = (v: string) => v === "nova" || ETAPAS.some((e) => e.id === v);
 
 /** Marca: um gabinete visto de frente com a ventoinha, no matiz dos dados. */
 function Marca({ onClick }: { onClick: () => void }) {
@@ -43,16 +43,27 @@ function Marca({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Troca de aba com View Transition nativa: o canvas anima até a largura nova (a aba 3D ocupa a tela toda). */
+function trocarCom(mudar: () => void) {
+  if (!document.startViewTransition) return mudar();
+  document.startViewTransition(() => flushSync(mudar)).ready.catch(() => {});   // pulada por outra transição: sem erro
+}
+
 function useVista(): [string, (v: string) => void] {
-  const [vista, setVista] = useState("visao");
-  const [ajustesAberto, setAjustesAberto] = useState(false);
+  const [vista, setVista] = useState(INICIO);
+  const atual = useRef(vista);
+  atual.current = vista;
   useEffect(() => {
-    const ler = () => setVista(location.hash.slice(1) || "visao");
-    ler();
+    const destino = () => { const v = location.hash.slice(1); return conhecida(v) ? v : INICIO; };   // #visao e #compra antigos caem em Peças
+    setVista(destino());
+    const ler = () => {   // voltar/avançar do navegador; o hashchange disparado pelo próprio ir() não anima de novo
+      const v = destino();
+      if (v !== atual.current) trocarCom(() => setVista(v));
+    };
     addEventListener("hashchange", ler);
     return () => removeEventListener("hashchange", ler);
   }, []);
-  const ir = useCallback((v: string) => { location.hash = v === "visao" ? "" : v; setVista(v); scrollTo(0, 0); }, []);
+  const ir = useCallback((v: string) => { trocarCom(() => { location.hash = v; setVista(v); scrollTo(0, 0); }); }, []);
   return [vista, ir];
 }
 
@@ -70,6 +81,7 @@ export default function Pagina() {
   const [cena, setCena] = useState<Cena | null>(null);
   const [proposta, setProposta] = useState<Proposta | null>(null);
   const [aberta, setAberta] = useState<string | null>(null);       // peça aberta, comum à cena e ao painel
+  const [painelAberto, setPainelAberto] = useState(false);          // janela flutuante "Peças da build" na aba 3D
   const [folgaAtiva, setFolgaAtiva] = useState<Folga["id"] | null>(null);   // régua ligada na cena
   const [fluxoLigado, setFluxoLigado] = useState(false);                         // setas e partículas do ar na cena
   const [destaque, setDestaque] = useState<string | null>(null);   // peça sob o mouse, na lista ou na cena
@@ -81,9 +93,11 @@ export default function Pagina() {
   const agenteAcao = useAcao();
 
   useEffect(() => {
+    let cancelado = false;
     setErro(null);
     Promise.all([api.saude(), api.catalogo(), api.builds()])
       .then(([s, c, b]) => {
+        if (cancelado) return;
         setFonteDados(s.dados);
         setConsumoSerper(s.consumo_serper ?? null);
         setCatalogo(Object.fromEntries(c.map((x) => [x.id, x])));
@@ -91,7 +105,8 @@ export default function Pagina() {
         if (b.length) setBuild(b[b.length - 1]);
         setCarregado(true);
       })
-      .catch(() => setErro("Não deu para falar com a API. Confira se o backend está rodando."));
+      .catch(() => { if (!cancelado) setErro("Não deu para falar com a API. Confira se o backend está rodando."); });
+    return () => { cancelado = true; };
   }, [tentativa]);
 
   const atualizar = useCallback((b: Build, nova = false) => {
@@ -104,6 +119,7 @@ export default function Pagina() {
     if (build && vista === "3d") api.cena(build.id).then(setCena).catch(() => setCena(null));
   }, [vista, build?.id, assinatura]);
   useEffect(() => { setAberta(null); setDestaque(null); }, [build?.id]);
+  useEffect(() => { if (aberta) setPainelAberto(true); }, [aberta]);   // peça aberta na cena: o detalhe dela está no painel
   useEffect(() => { setProposta(null); }, [build?.id, build?.objetivos.jogos.join(), build?.objetivos.resolucao, build?.objetivos.fps_alvo]);
 
   const mensagem = (e: unknown) => (e instanceof ErroApi || e instanceof Error ? e.message : String(e));
@@ -170,13 +186,33 @@ export default function Pagina() {
     ),
   };
 
-  const criar = async (f: Metas) => { atualizar(await api.criar(f), true); navegar("visao"); };
-  const salvarMetas = async (f: Metas) => { if (build) { atualizar(await api.atualizar(build.id, f)); navegar("visao"); } };
+  const [criando, setCriando] = useState(false);   // build nova no modo agente: a tela só muda quando o agente terminar
+  const criar = async (f: Metas) => {
+    setCriando(true);
+    try {
+      const b = await api.criar(f);
+      atualizar(b, true);
+      // modo agente: escolher "Agente" e criar já é o clique que aceita a proposta (perfil padrão; "Montar de novo" mostra as outras).
+      // Erro do agente aparece no Resumo (agente.proposta), com a build já criada.
+      if (f.modo === "agente") await agenteAcao.rodar(async () => { await api.agente(b.id); atualizar(await api.aplicar(b.id, { proposta: true })); });
+      navegar(INICIO);
+    } finally { setCriando(false); }
+  };
+  const salvarMetas = async (f: Metas) => { if (build) { atualizar(await api.atualizar(build.id, f)); navegar(INICIO); } };
   const salvarJogos = async (objetivos: Objetivos) => {
     if (build) atualizar(await api.atualizar(build.id, { objetivos }));
   };
+  const limparTudo = async () => {
+    if (!confirm("Apagar todas as builds salvas e as preferências deste navegador? Não dá para desfazer.")) return;
+    try {
+      await api.limpar();
+      try { localStorage.clear(); } catch { /* sem armazenamento */ }
+      setBuilds([]); setBuild(null); setProposta(null); setCena(null); setErro(null);
+      navegar("nova");
+    } catch (e) { setErro(mensagem(e)); }
+  };
   const semBuild = carregado && !build;
-  const vistaAtual = semBuild ? "nova" : vista;
+  const vistaAtual = semBuild || criando ? "nova" : vista;
   // etapa feita: o que já dá para afirmar com os dados da build
   const feita: Record<string, boolean> = {
     metas: !!build, pecas: !!build?.itens.length, revisao: !!build?.itens.length && bloqueantes === 0,
@@ -186,27 +222,27 @@ export default function Pagina() {
     <>
       <header className="topo">
         <div className="topo-in">
-          <Marca onClick={() => navegar("visao")} />
-          {build && (
+          <Marca onClick={() => navegar(INICIO)} />
+          {build && !criando && (
             <nav className="passos" aria-label="Etapas">
-              <a href="#" aria-current={vistaAtual === "visao" ? "page" : undefined} onClick={(e) => { e.preventDefault(); navegar("visao"); }}>Resumo</a>
               {ETAPAS.map((v, i) => (
                 <a key={v.id} href={`#${v.id}`} aria-current={vistaAtual === v.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); navegar(v.id); }}>
                   <span className={`n ${feita[v.id] && vistaAtual !== v.id ? "feito" : ""}`} aria-hidden>{feita[v.id] && vistaAtual !== v.id ? <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5.2l2 2L8 3" /></svg> : i + 1}</span>
                   {v.nome}
                   {feita[v.id] && <span className="sr"> (feito)</span>}
-                  {v.id === "revisao" && abertos.length > 0 && <span className={`alerta num ${bloqueantes ? "neg" : ""}`} aria-label={`${abertos.length} abertos`}>{abertos.length}</span>}
+                  {v.id === "revisao" && abertos.length > 0 && <span className={`alerta num ${bloqueantes ? "neg" : ""}`} aria-label={`${abertos.length} abertos`} title="Problemas abertos">{abertos.length} {abertos.length === 1 ? "aberto" : "abertos"}</span>}
                 </a>
               ))}
             </nav>
           )}
           <div className="topo-dir">
             {builds.length > 0 && (
-              <select value={build?.id ?? ""} aria-label="Trocar de build" onChange={(e) => { setBuild(builds.find((b) => b.id === e.target.value) ?? null); navegar("visao"); }}>
+              <select value={build?.id ?? ""} aria-label="Trocar de build" disabled={criando} onChange={(e) => { setBuild(builds.find((b) => b.id === e.target.value) ?? null); navegar(INICIO); }}>
                 {builds.map((b) => <option key={b.id} value={b.id}>{rotuloBuild(b)}</option>)}
               </select>
             )}
-            <button className="btn" onClick={() => navegar("nova")}>Nova build</button>
+            {builds.length > 0 && <button className="btn" disabled={criando} onClick={limparTudo}>Limpar dados</button>}
+            <button className="btn" disabled={criando} onClick={() => navegar("nova")}>Nova build</button>
             <button className="btn icone" onClick={() => setAjustesAberto(true)} aria-label="Ajustes" title="Ajustes">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <circle cx="12" cy="12" r="3" />
@@ -219,7 +255,7 @@ export default function Pagina() {
 
       {ajustesAberto && <PainelAjustes onFechar={() => setAjustesAberto(false)} />}
 
-      <main className="canvas">
+      <main className={`canvas ${build && vistaAtual === "3d" ? "largo" : ""}`}>
         {erro && <ErroBloco erro={erro} onTentar={() => setTentativa((t) => t + 1)} />}
         {!carregado && !erro && <><span className="carregando" style={{ width: 320, height: 24 }} /><span className="carregando" /></>}
 
@@ -232,44 +268,41 @@ export default function Pagina() {
               </div>
             </div>
             {vistaAtual === "nova"
-              ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar("visao") : undefined} rotulo="Criar build" />
-              : <Entrada key={build?.id} inicial={metasDaBuild} onEnviar={salvarMetas} onCancelar={() => navegar("visao")} rotulo="Salvar metas" />}
+              ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar(INICIO) : undefined} rotulo="Criar build"
+                  rotuloOcupado={(f) => (f.modo === "agente" ? "Montando com o agente…" : "Criando…")} />
+              : <Entrada key={build?.id} inicial={metasDaBuild} onEnviar={salvarMetas} onCancelar={() => navegar(INICIO)} rotulo="Salvar metas" />}
           </>
         )}
 
-        {build && vistaAtual === "visao" && (
-          <VisaoGeral build={build} catalogo={catalogo} ir={navegar} agente={agente} podeEstimar={podeEstimar} />
-        )}
-        {build && vistaAtual === "pecas" && <Montagem build={build} catalogo={catalogo} onBuild={atualizar} agente={agente} />}
+        {build && vistaAtual === "pecas" && <Pecas build={build} catalogo={catalogo} onBuild={atualizar} ir={navegar} agente={agente} podeEstimar={podeEstimar} />}
         {build && vistaAtual === "revisao" && <Revisao build={build} catalogo={catalogo} onBuild={atualizar} />}
         {build && vistaAtual === "jogos" && (
           <Jogos key={build.id} build={build} builds={builds} rotulo={rotulo} onSalvar={salvarJogos}
             podeEstimar={podeEstimar} irParaPecas={() => navegar("pecas")} />
         )}
-        {build && vistaAtual === "compra" && <ResultadoPainel build={build} catalogo={catalogo} onBuild={atualizar} />}
         {build && vistaAtual === "3d" && (
-          <>
-            <div className="titulo">
-              <div>
-                <h1>Montagem 3D</h1>
-                <p className="sub">Peças em escala pela ficha técnica. O que conflita fica em vermelho; o modo passo a passo mostra a ordem de montagem.</p>
-              </div>
-            </div>
-            <section className="card cena-com-painel" aria-label="Cena 3D">
-              {cena ? (
-                <>
-                  <Cena3D key={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
-                    onDestaque={setDestaque} previa={previa && { para: previa.para }} escNoPainel={!!(previa || pedindo || folgaAtiva)} folga={folga}
-                    fluxoLigado={fluxoLigado} onFluxo={setFluxoLigado} />
-                  <PainelPeca build={build} catalogo={catalogo} cena={cena} aberta={aberta} onAberta={setAberta}
-                    destaque={destaque} onDestaque={setDestaque} onBuild={atualizar}
-                    previa={previa} pedindo={pedindo} erroPrevia={erroPrevia}
-                    onPrevia={pedirPrevia} onCancelarPrevia={cancelarPrevia} onAplicarTroca={aplicarTroca}
-                    folgaAtiva={folga ? folgaAtiva : null} onFolga={setFolgaAtiva} onFluxo={() => setFluxoLigado(true)} />
-                </>
-              ) : <span className="carregando" />}
-            </section>
-          </>
+          <section className="card" aria-label="Cena 3D">
+            {cena ? (
+              <Cena3D key={build?.id} buildId={build?.id} cena={previa?.cena ?? cena} aberta={aberta} onAberta={setAberta} destaque={destaque}
+                onDestaque={setDestaque} previa={previa && { para: previa.para }} escNoPainel={!!(previa || pedindo || folgaAtiva)} folga={folga}
+                fluxoLigado={fluxoLigado} onFluxo={setFluxoLigado} onAdesivo={() => setPainelAberto(false)}
+                sobre={painelAberto ? (
+                  <div className="janela-painel">
+                    <button className="btn pequeno fechar" aria-label="Fechar peças da build" onClick={() => { setPainelAberto(false); setAberta(null); }}>✕</button>
+                    <PainelPeca build={build} catalogo={catalogo} cena={cena} aberta={aberta} onAberta={setAberta}
+                      destaque={destaque} onDestaque={setDestaque} onBuild={atualizar}
+                      previa={previa} pedindo={pedindo} erroPrevia={erroPrevia}
+                      onPrevia={pedirPrevia} onCancelarPrevia={cancelarPrevia} onAplicarTroca={aplicarTroca}
+                      folgaAtiva={folga ? folgaAtiva : null} onFolga={setFolgaAtiva} onFluxo={() => setFluxoLigado(true)} />
+                  </div>
+                ) : <button className="btn abrir-painel" onClick={() => setPainelAberto(true)}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                    <path d="M5.5 4h8M5.5 8h8M5.5 12h8" /><circle cx="2.5" cy="4" r=".6" fill="currentColor" /><circle cx="2.5" cy="8" r=".6" fill="currentColor" /><circle cx="2.5" cy="12" r=".6" fill="currentColor" />
+                  </svg>
+                  Peças da build
+                </button>} />
+            ) : <span className="carregando" />}
+          </section>
         )}
         {fonteDados && (
           <p className="fonte-dados">

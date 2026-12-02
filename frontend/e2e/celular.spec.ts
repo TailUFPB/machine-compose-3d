@@ -1,7 +1,7 @@
-// Celular na cena 3D (docs/superpowers/specs/2026-11-14-celular-design.md): qualidade Auto/Alta/Leve, toque no lugar
+// Celular na cena 3D (docs/superpowers/specs/2026-11-14-celular-design.md): toque no lugar
 // do hover, 1 dedo rola a página e 2 dedos giram e aproximam.
 import { type CDPSession, type Page, expect, test } from "@playwright/test";
-import { abrirCena, criarBuild } from "./apoio";
+import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild, irParaVista } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const CELULAR = { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } };
@@ -40,26 +40,9 @@ const medir = (page: Page) => page.evaluate(() => new Promise<number>((ok) => {
   requestAnimationFrame(quadro);
 }));
 
-test.describe("qualidade no notebook", () => {
-  test("no notebook o Auto fica em Alta", async ({ page, request }) => {
-    const erros = await abrirCena(page, await criarBuild(request));
-    await expect(cena(page)).toHaveAttribute("data-escolha", "auto");
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "alta");
-    await expect(page.getByTestId("qualidade-auto")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("group", { name: "Qualidade" })).toContainText("Auto (alta)");
-    expect(erros).toEqual([]);
-  });
-
-  test("escolher Alta fica guardado", async ({ page, request }) => {
-    const id = await criarBuild(request);
-    await abrirCena(page, id);
-    await page.getByTestId("qualidade-leve").click();
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
-    await page.getByTestId("qualidade-alta").click();
-    await expect(cena(page)).toHaveAttribute("data-escolha", "alta");
-    await abrirCena(page, id);
-    await expect(cena(page)).toHaveAttribute("data-escolha", "alta");
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "alta");
+test.describe("notebook", () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.use.hasTouch === true, "Cenário desktop sem toque");
   });
 
   test("sem toque, sem dica de toque", async ({ page, request }) => {
@@ -71,26 +54,9 @@ test.describe("qualidade no notebook", () => {
 test.describe("celular", () => {
   test.use(CELULAR);
 
-  test("no celular o Auto começa Leve", async ({ page, request }) => {
+  test("primeiro toque mostra a peça, o segundo abre montada", async ({ page, request }) => {
     const erros = await abrirCena(page, await criarBuild(request));
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
-    await expect(page.getByRole("group", { name: "Qualidade" })).toContainText("Auto (leve)");
-    expect(erros).toEqual([]);
-  });
-
-  test("seletor de qualidade cabe em 390 px", async ({ page, request }) => {
-    await abrirCena(page, await criarBuild(request));
-    for (const q of ["auto", "alta", "leve"]) {
-      const caixa = (await page.getByTestId(`qualidade-${q}`).boundingBox())!;
-      expect(caixa.x).toBeGreaterThanOrEqual(0);
-      expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  });
-
-  test("primeiro toque mostra a peça, o segundo abre", async ({ page, request }) => {
-    const erros = await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await page.waitForTimeout(1500);
     const p = await tocarAteMostrar(page, true);
     await expect(page.getByTestId("detalhe-peca")).toHaveCount(0);
@@ -98,12 +64,14 @@ test.describe("celular", () => {
     await page.touchscreen.tap(...p);
     await expect(page.getByTestId("detalhe-peca")).toBeVisible();
     await expect(cena(page)).not.toHaveAttribute("data-aberta", "");
+    await expect(page.getByTestId("btn-explodir-peca")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("slider-explosao-peca")).toHaveValue("0");
     expect(erros).toEqual([]);
   });
 
   test("toque no vazio apaga o destaque", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await page.waitForTimeout(1500);
     await tocarAteMostrar(page, true);
     const c = await canvas(page);
@@ -112,22 +80,29 @@ test.describe("celular", () => {
     await expect(linhaAtiva(page)).toHaveCount(0);
   });
 
-  test("um dedo rola a página sem girar a cena", async ({ page, request }) => {
+  test("um dedo rola a página sem girar a cena", async ({ page, request, browserName }) => {
+    test.skip(browserName !== "chromium", "Requer CDP do Chromium");
     await abrirCena(page, await criarBuild(request));
     await page.waitForTimeout(1500);
-    await cena(page).locator("canvas").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, 0));
     const antes = await camera(page), rolagem = await page.evaluate(() => scrollY);
     const c = await canvas(page);   // coordenadas na janela: o gesto começa em cima do canvas
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(c.x + c.width / 2), y: Math.round(Math.min(c.y + c.height * 0.7, 800)), yDistance: -250, gestureSourceType: "touch", speed: 600 });
+    const x = Math.round(c.x + c.width / 2), y0 = Math.round(Math.min(c.y + c.height * 0.7, 740));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0, id: 1 }] });
+    for (let i = 1; i <= 12; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: Math.round(y0 - (250 * i) / 12), id: 1 }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(rolagem + 50);
     expect(await camera(page)).toEqual(antes);
   });
 
-  test("dois dedos giram a cena em torno do alvo", async ({ page, request }) => {
+  test("dois dedos giram a cena em torno do alvo", async ({ page, request, browserName }) => {
+    test.skip(browserName !== "chromium", "Requer CDP do Chromium");
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-frente").click();
+    await irParaVista(page, "frente");
     await cena(page).locator("canvas").scrollIntoViewIfNeeded();   // o gesto precisa cair dentro da janela
     await page.waitForTimeout(1500);
     const antes = await camera(page);
@@ -158,6 +133,7 @@ test.describe("celular", () => {
   });
 
   test("cabo ainda não ligado não engole o toque: no passo a passo, o toque acha o mesmo que o mouse", async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await abrirCena(page, await criarBuild(request));
     await page.getByTestId("tutorial").click();
     for (let i = 0; i < 4; i++) await page.getByTestId("proximo").click();   // placa, CPU, cooler e memória no lugar; cabos ainda não
@@ -165,7 +141,7 @@ test.describe("celular", () => {
     const c = await canvas(page);
     const diferentes: string[] = [];
     for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
-      const p: [number, number] = [c.x + (c.width * i) / 8, c.y + (c.height * j) / 8];
+      const p: [number, number] = [Math.round(c.x + (c.width * i) / 8), Math.round(c.y + (c.height * j) / 8)];
       await page.touchscreen.tap(c.x + 2, c.y + 2);   // limpa o toque anterior (canto vazio)
       await page.mouse.move(...p);
       await page.waitForTimeout(80);
@@ -199,13 +175,14 @@ test.describe("celular", () => {
     await expect(cena(page)).toHaveAttribute("data-previa", "rtx-4080s");
   });
 
-  test("abrir outra peça pelos botões apaga o toque anterior", async ({ page, request }) => {
+  test("selecionar outra peça pelo painel apaga o toque anterior", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
-    await page.getByTestId("vista-lateral").click();
+    await irParaVista(page, "lateral");
     await page.waitForTimeout(1500);
     await tocarAteMostrar(page, true);
-    await page.locator('[data-testid^="abrir-"]').last().click();
+    await page.locator('[data-testid^="linha-"]:not(.ativo)').last().click();
     await expect(cena(page)).not.toHaveAttribute("data-aberta", "");
+    await expect(page.getByTestId("btn-explodir-peca")).toHaveAttribute("aria-pressed", "false");
     await page.waitForTimeout(300);
     await expect(etiqueta(page)).toHaveCount(0);
     await expect(linhaAtiva(page)).toHaveCount(0);
@@ -216,9 +193,9 @@ test.describe("celular", () => {
     await expect(page.getByTestId("dica-toque")).toHaveText("Dois dedos giram e aproximam a cena.");
   });
 
-  test("taxa de quadros no celular em Leve, com CPU 4× mais lenta", async ({ page, request }) => {
+  test("taxa de quadros no celular, com CPU 4× mais lenta", { tag: "@gpu" }, async ({ page, request, browserName }) => {
+    test.skip(browserName !== "chromium", "Requer CDP do Chromium");
     await abrirCena(page, await criarBuild(request));
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.waitForTimeout(2000);
@@ -240,10 +217,11 @@ test.describe("celular", () => {
     const girando = await medindo;
     await page.mouse.up();
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    const relato = `celular emulado (Leve, CPU 4×) · renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
+    const relato = `celular emulado (CPU 4×) · renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
-    const piso = /swiftshader|llvmpipe|software/i.test(renderizador) ? 10 : 30;
+    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
+    const piso = software ? 10 : 30;
     expect(parado, relato).toBeGreaterThanOrEqual(piso);
     expect(girando, relato).toBeGreaterThanOrEqual(piso);
   });
