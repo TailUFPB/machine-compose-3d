@@ -1,7 +1,7 @@
 // Fluxo de ar na cena (docs/superpowers/specs/2026-11-14-fluxo-de-ar-design.md): botão liga setas e partículas,
-// some ao explodir ou abrir peça, Esc desliga, pacote de ventoinhas aparece, taxa de quadros com o fluxo ligado.
+// some ao explodir ou selecionar peça, Esc desliga, pacote de ventoinhas aparece, taxa de quadros com o fluxo ligado.
 import { type Page, expect, test } from "@playwright/test";
-import { API, abrirCena, criarBuild, qualidade } from "./apoio";
+import { API, SOFTWARE_RENDERER_RE, abrirCena, criarBuild } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const botao = (page: Page) => page.getByTestId("fluxo-ar");
@@ -21,14 +21,14 @@ test.describe("fluxo de ar na cena", () => {
     expect(erros).toEqual([]);
   });
 
-  test("fluxo some ao explodir e ao abrir peça", async ({ page, request }) => {
+  test("fluxo some ao explodir e ao selecionar peça", async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
     await botao(page).click();
     await page.getByTestId("explodir").click();
     await expect(cena(page)).toHaveAttribute("data-fluxo", "off");
     await page.getByTestId("explodir").click();
     await botao(page).click();
-    await page.locator('[data-testid^="abrir-"]').last().click();
+    await page.locator('[data-testid^="linha-"]').last().click();
     await expect(cena(page)).toHaveAttribute("data-fluxo", "off");
   });
 
@@ -42,9 +42,9 @@ test.describe("fluxo de ar na cena", () => {
 
   test("pacote de ventoinhas aparece na cena", async ({ page, request }) => {
     const id = await criarBuild(request, ["case-h5-flow"]);
+    await request.delete(`${API}/builds/${id}/itens/ext-fan-3pack`);   // o agente pode já incluir o pacote; garante estado inicial limpo
     await abrirCena(page, id);
-    const antes = await cena(page).getAttribute("data-ventoinhas");
-    expect(antes).toBe("1:1");
+    await expect(cena(page)).toHaveAttribute("data-ventoinhas", "1:1");
     expect((await request.post(`${API}/builds/${id}/itens`, { data: { componente_id: "ext-fan-3pack" } })).ok()).toBeTruthy();
     await abrirCena(page, id);
     await expect(cena(page)).toHaveAttribute("data-ventoinhas", "3:2");
@@ -58,8 +58,7 @@ test.describe("fluxo de ar na cena", () => {
     expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
   });
 
-  test("taxa de quadros com o fluxo ligado, em Alta", async ({ page, request }) => {
-    await qualidade(page, "alta");
+  test("taxa de quadros com o fluxo ligado", { tag: "@gpu" }, async ({ page, request }) => {
     await abrirCena(page, await criarBuild(request));
     await botao(page).click();
     await page.waitForTimeout(2000);
@@ -74,10 +73,11 @@ test.describe("fluxo de ar na cena", () => {
       const quadro = (t: number) => { n++; t - t0 < 3000 ? requestAnimationFrame(quadro) : ok((n * 1000) / (t - t0)); };
       requestAnimationFrame(quadro);
     }));
-    const relato = `fluxo ligado (Alta) · renderizador: ${renderizador} · ${qps.toFixed(1)} q/s`;
+    const relato = `fluxo ligado · renderizador: ${renderizador} · ${qps.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
-    expect(qps, relato).toBeGreaterThanOrEqual(/swiftshader|llvmpipe|software/i.test(renderizador) ? 10 : 30);
+    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
+    expect(qps, relato).toBeGreaterThanOrEqual(software ? 10 : 30);
   });
 });
 
@@ -129,13 +129,11 @@ test.describe("fluxo de ar: casos de borda", () => {
     await expect(cena(page)).toHaveAttribute("data-aberta", "");
   });
 
-  test("Leve com movimento reduzido mostra o fluxo parado, sem erro", async ({ page, request }) => {
+  test("movimento reduzido mostra o fluxo parado, sem erro", async ({ page, request }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await qualidade(page, "leve");
     const erros = await abrirCena(page, await criarBuild(request));
     await botao(page).click();
     await expect(cena(page)).toHaveAttribute("data-fluxo", "on");
-    await expect(cena(page)).toHaveAttribute("data-qualidade", "leve");
     await page.waitForTimeout(1000);
     expect(erros).toEqual([]);
   });

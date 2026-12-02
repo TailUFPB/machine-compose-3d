@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, upgrades
+from . import agente, ajustes, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, upgrades
 from .troca import TrocaInvalida, itens_trocados
 from .compat.consolidador import bloqueantes_abertos, revisar_build
 from .compat import revisores
@@ -26,6 +27,7 @@ CONFIRMACAO_OVERRIDE = "EXPORTAR MESMO ASSIM"
 
 @asynccontextmanager
 async def _ciclo(_app: FastAPI):
+    ajustes.carregar()
     s = get_settings()
     if s.preco_real:   # preço real: carrega cache salvo; pré-busca completa é opcional e desligada por padrão
         store = get_store()
@@ -70,6 +72,35 @@ def _por_no_lugar(store: Store, b: Build, novo: BuildItem) -> None:
     b.itens.append(novo)
 
 
+HOSTS_LOCAIS = {"localhost", "127.0.0.1", "[::1]", "testserver"}
+
+
+def _so_local(request: Request) -> None:
+    """Ajustes mexem em chaves. Host local (barra DNS rebinding), sem proxy na frente e, se vier Origin
+    (navegador), só o front configurado. ponytail: sem token de admin até existir conta (#41)."""
+    host = request.headers.get("host", "").rsplit(":", 1)[0] if not request.headers.get("host", "").endswith("]") else request.headers["host"]
+    origem = request.headers.get("origin")
+    if (request.headers.get("x-forwarded-for") or host not in HOSTS_LOCAIS
+            or (request.client and request.client.host not in {"127.0.0.1", "::1", "testclient"})
+            or (origem and origem not in get_settings().cors_origins.split(","))):
+        raise HTTPException(403, "ajustes só são editáveis localmente")
+
+
+@app.get("/ajustes", dependencies=[Depends(_so_local)])
+def ver_ajustes():
+    return ajustes.ver()
+
+
+@app.put("/ajustes", dependencies=[Depends(_so_local)])
+def salvar_ajustes(dados: ajustes.AjustesEntrada):
+    return ajustes.salvar(dados)
+
+
+@app.post("/ajustes/testar", dependencies=[Depends(_so_local)])
+def testar_ajustes(serper: bool = False):
+    return {"llm": ajustes.testar_llm(), "serper": ajustes.testar_serper() if serper else None}
+
+
 @app.get("/saude")
 def saude(store: Store = Depends(get_store)):
     s = get_settings()
@@ -104,6 +135,12 @@ def componentes(tipo: str | None = None, build_id: str | None = None, todos: boo
                       "preco": {"min": r.preco_min, "med": r.preco_med, "max": r.preco_max,
                                 "qtd_lojas": r.qtd_lojas, "confianca": r.confianca}})
     return saida
+
+
+@app.get("/perfis-visuais")
+def perfis_visuais(store: Store = Depends(get_store)):
+    """Catálogo somente leitura de arquiteturas base e perfis visuais resolvidos."""
+    return {"arquiteturas": copy.deepcopy(store.arquiteturas), "perfis": copy.deepcopy(store.perfis_resolvidos)}
 
 
 @app.post("/componentes/{componente_id}/ficha", response_model=ficha.ResultadoFicha)
@@ -169,6 +206,11 @@ def atualizar_item(build_id: str, componente_id: str, dados: ItemAtualizar, stor
     for k, v in dados.model_dump(exclude_none=True).items():
         setattr(item, k, v)
     return _revisar_e_salvar(store, b)
+
+
+@app.delete("/builds")
+def limpar_builds(store: Store = Depends(get_store)):
+    return {"apagadas": store.limpar_builds()}
 
 
 @app.delete("/builds/{build_id}/itens/{componente_id}", response_model=Build)
@@ -362,7 +404,8 @@ def _dados_cena(store: Store, itens: list[BuildItem], achados: list) -> dict:
     conflitos = [{"id": a.id, "itens": a.itens_envolvidos, "descricao": a.descricao, "severidade": a.severidade}
                  for a in achados if a.status == "aberto" and (a.fisico or a.severidade == "bloqueante") and a.itens_envolvidos]
     return {"pecas": [{"id": c.id, "tipo": c.tipo, "nome": c.nome, "specs": c.specs,
-                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")}}   # ausente = seed/estimado
+                       "origem": {campo: o["url"] for campo, o in c.specs_origem.items() if o.get("url")},   # ausente = seed/estimado
+                       "perfil_visual": store.perfil_resolvido(c.perfil_visual)}
                       for c in comps if c.tipo != "extra"],
             "conflitos": conflitos,
             "passos": [{"tipo": t, "texto": txt} for t, txt in PASSOS if t in tipos],

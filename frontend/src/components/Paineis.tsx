@@ -51,8 +51,8 @@ export const rotuloAgente = (modo: Modo, temItens: boolean) =>
 // ---------------------------------------------------------------- Entrada (nova build e metas)
 export type Metas = Pick<Build, "modo" | "orcamento" | "cep">;
 
-export function Entrada({ inicial, onEnviar, onCancelar, rotulo }: {
-  inicial: Metas; onEnviar: (f: Metas) => Promise<void> | void; onCancelar?: () => void; rotulo: string;
+export function Entrada({ inicial, onEnviar, onCancelar, rotulo, rotuloOcupado }: {
+  inicial: Metas; onEnviar: (f: Metas) => Promise<void> | void; onCancelar?: () => void; rotulo: string; rotuloOcupado?: (f: Metas) => string;
 }) {
   const [f, setF] = useState(inicial);
   const { ocupado, erro, rodar } = useAcao();
@@ -85,8 +85,8 @@ export function Entrada({ inicial, onEnviar, onCancelar, rotulo }: {
       </div>
       <ErroBloco erro={erro} />
       <div className="form-pe">
-        {onCancelar && <button type="button" className="btn" onClick={onCancelar}>Cancelar</button>}
-        <button className="btn primario" type="submit" disabled={ocupado}>{rotulo}</button>
+        {onCancelar && <button type="button" className="btn" onClick={onCancelar} disabled={ocupado}>Cancelar</button>}
+        <button className="btn primario" type="submit" disabled={ocupado}>{ocupado && rotuloOcupado ? rotuloOcupado(f) : rotulo}</button>
       </div>
     </form>
   );

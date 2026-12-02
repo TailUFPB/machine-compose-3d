@@ -196,6 +196,7 @@ FICHA = {
     "ssd-nv3-1t": dict(formato="M.2"),
     "ssd-sn770-1t": dict(formato="M.2"),
     "ssd-mx500-1t": dict(formato="2.5"),
+    "ext-fan-3pack": dict(fans=3),
 }
 for c in componentes:
     c["specs"].update(FICHA.pop(c["id"], {}))
@@ -218,6 +219,23 @@ RESOLUCOES = ["1080p", "1440p"]
 PRESET = "Alto"
 
 por_id = {c["id"]: c for c in componentes}
+
+# --- Fichas com fonte real por cima das aproximadas. fichas_opendb.json sai de scripts/fichas_opendb.py (BuildCores
+# OpenDB, CC BY-NC-SA 4.0); fichas_placas.json é escrito à mão a partir do manual de cada placa-mãe (slots M.2, lanes
+# divididas, portas SATA, QVL), com a URL de cada campo em "origem". O que nenhum dos dois cobre continua estimativa
+# do projeto: indice, fator_pico, potencia_pico, tier, bios_nivel/bios_min (ver README).
+for arquivo in ("fichas_opendb.json", "fichas_placas.json"):
+    caminho = SAIDA.parent / arquivo
+    for pid, ficha in (json.loads(caminho.read_text()) if caminho.exists() else {}).items():
+        if pid.startswith("_"):
+            continue
+        c = por_id[pid]
+        c["specs"].update(ficha["specs"])
+        c["fonte"] = ficha["fonte"]
+        c.setdefault("specs_origem", {}).update(
+            {k: {"url": ficha.get("origem", {}).get(k, ficha["fonte"]), "coletado_em": AGORA.date().isoformat()} for k in ficha["specs"]})
+        if "m2" in ficha["specs"]:
+            c["specs"]["m2_slots"] = len(ficha["specs"]["m2"])
 gpus = [c for c in componentes if c["tipo"] == "gpu"]
 cpus = [c for c in componentes if c["tipo"] == "cpu"]
 
@@ -290,7 +308,7 @@ for cid, titulo_errado, preco in [("rtx-4060-8g", "NVIDIA GeForce RTX 4060 Ti 8G
                      "url": LOJAS["Mercado Livre"].format(titulo_errado.lower().replace(" ", "-")),
                      "coletado_em": AGORA.isoformat()})
 
-SAIDA.write_text(json.dumps({"aviso": "Dados FICTÍCIOS para demonstração. Fonte: seed:demo.",
+SAIDA.write_text(json.dumps({"aviso": "Preços e FPS FICTÍCIOS para demonstração (seed:demo). Fichas técnicas com a fonte indicada em cada peça.",
                              "componentes": componentes, "jogos": JOGOS, "resolucoes": RESOLUCOES, "preset": PRESET,
                              "benchmarks": benchmarks, "anuncios": anuncios, "historico_precos": historico},
                             ensure_ascii=False, indent=1))
