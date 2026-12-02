@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Pixel, baleia de formas gráficas">
+  <path fill="#143346" d="M22 54h43v17h20v-17h36v35h-18v12h24V71h59v12h19v12h17v43h-19v16h-76v-8H75v-18H57v-26H40V83H22z"/>
+  <path fill="#487fbd" d="M29 61h29v17h34V61h22v21H96v26h38V78h46v12h18v12h17v29h-19v16h-62v-8H82v-18H64V95H47V76H29z"/>
+  <path fill="#a9d9dc" d="M84 122h48v7h83v2h-19v16h-62v-8H82z"/>
+  <path fill="#eaf3e8" d="M182 94h15v21h-15z"/>
+  <path fill="#143346" d="M190 97h7v13h-7zm10 19h15v6h-15z"/>
+  <path fill="#75b6d4" d="M136 113h20v14h-8v19h-17v-12h-7v-14z" stroke="#143346" stroke-width="4" stroke-linejoin="round"/>
+  <path fill="#b6e6dd" d="M152 54h6V39h7v15h6v7h-19zm-19-20h7v14h-7z"/>
+</svg>

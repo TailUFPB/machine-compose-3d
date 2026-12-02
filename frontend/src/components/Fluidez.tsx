@@ -18,7 +18,7 @@ export default function Fluidez({ fps, low, rotulo }: { fps: number; low: number
         const t = (q / fps) % 2;                       // posição no instante do quadro, ida e volta em 2 s
         const x = 32 + (cv.width - 64) * (t < 1 ? t : 2 - t);
         ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = "#66c0f4";
+        ctx.fillStyle = "#c93a06";
         ctx.beginPath();
         ctx.arc(x, cv.height / 2, 24, 0, Math.PI * 2);
         ctx.fill();

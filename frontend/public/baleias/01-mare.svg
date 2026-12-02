@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Maré, baleia de contorno orgânico">
+  <g stroke="#152c3b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#5bacc3" d="M88 76C66 65 61 48 59 42 45 46 28 38 23 24c19 0 31 3 40 14 10-17 26-19 43-14-5 16-19 25-34 24 10 26 29 35 51 30 17-20 41-29 66-21 28 9 39 31 31 54-8 24-36 39-73 39-43 0-78-17-93-43-7-12-3-23 8-31z"/>
+    <path fill="#e2eee6" d="M91 112c17 11 40 16 67 12 28-4 46-18 63-36 4 23-12 47-38 56-34 12-73 4-100-12z" stroke="none"/>
+    <path fill="#4389a5" d="M130 111c-6 12 1 32 18 37 9 2 14-3 9-9-7-9-9-18-8-27"/>
+    <path fill="none" d="M200 96q8 3 14-3"/>
+    <ellipse cx="181" cy="80" rx="5" ry="6" fill="#152c3b" stroke="none"/>
+    <path fill="none" stroke="#8bd9d1" stroke-width="5" d="M160 44q-10-13-8-22m11 22q0-17 10-22"/>
+  </g>
+</svg>
