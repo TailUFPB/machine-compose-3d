@@ -5,11 +5,11 @@ from __future__ import annotations
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, upgrades
+from . import agente, ajustes, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, upgrades
 from .troca import TrocaInvalida, itens_trocados
 from .compat.consolidador import bloqueantes_abertos, revisar_build
 from .compat import revisores
@@ -26,6 +26,7 @@ CONFIRMACAO_OVERRIDE = "EXPORTAR MESMO ASSIM"
 
 @asynccontextmanager
 async def _ciclo(_app: FastAPI):
+    ajustes.carregar()
     s = get_settings()
     if s.preco_real:   # preço real: carrega cache salvo; pré-busca completa é opcional e desligada por padrão
         store = get_store()
@@ -68,6 +69,35 @@ def _por_no_lugar(store: Store, b: Build, novo: BuildItem) -> None:
             b.itens[i] = novo
             return
     b.itens.append(novo)
+
+
+HOSTS_LOCAIS = {"localhost", "127.0.0.1", "[::1]", "testserver"}
+
+
+def _so_local(request: Request) -> None:
+    """Ajustes mexem em chaves. Host local (barra DNS rebinding), sem proxy na frente e, se vier Origin
+    (navegador), só o front configurado. ponytail: sem token de admin até existir conta (#41)."""
+    host = request.headers.get("host", "").rsplit(":", 1)[0] if not request.headers.get("host", "").endswith("]") else request.headers["host"]
+    origem = request.headers.get("origin")
+    if (request.headers.get("x-forwarded-for") or host not in HOSTS_LOCAIS
+            or (request.client and request.client.host not in {"127.0.0.1", "::1", "testclient"})
+            or (origem and origem not in get_settings().cors_origins.split(","))):
+        raise HTTPException(403, "ajustes só são editáveis localmente")
+
+
+@app.get("/ajustes", dependencies=[Depends(_so_local)])
+def ver_ajustes():
+    return ajustes.ver()
+
+
+@app.put("/ajustes", dependencies=[Depends(_so_local)])
+def salvar_ajustes(dados: ajustes.AjustesEntrada):
+    return ajustes.salvar(dados)
+
+
+@app.post("/ajustes/testar", dependencies=[Depends(_so_local)])
+def testar_ajustes(serper: bool = False):
+    return {"llm": ajustes.testar_llm(), "serper": ajustes.testar_serper() if serper else None}
 
 
 @app.get("/saude")

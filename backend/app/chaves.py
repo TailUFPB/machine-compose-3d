@@ -30,19 +30,22 @@ def falhou(id_: str, exc: Exception) -> None:
         _ate[id_] = time.monotonic() + get_settings().llm_cooldown_seconds
 
 
+def post_serper_com(chave: str, url: str, payload: dict) -> dict:
+    req = urllib.request.Request(url, json.dumps(payload).encode(), {"X-API-KEY": chave, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)
+
+
 def post_serper(url: str, payload: dict) -> dict:
     """POST na Serper tentando cada chave configurada. Levanta o último erro se todas falharem."""
     chaves = get_settings().serper_chaves
     if not chaves:
         raise RuntimeError("sem SERPER_API_KEY")
-    corpo = json.dumps(payload).encode()
     ids = [f"serper:{i}" for i in range(len(chaves))]
     erro: Exception | None = None
     for id_ in ordenar(ids):
-        req = urllib.request.Request(url, corpo, {"X-API-KEY": chaves[ids.index(id_)], "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return json.load(r)
+            return post_serper_com(chaves[ids.index(id_)], url, payload)
         except Exception as exc:
             erro = exc
             falhou(id_, exc)

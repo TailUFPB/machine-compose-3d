@@ -10,6 +10,7 @@ import {
 import { ultimaVence } from "@/lib/painel";
 import { MODOS, rotuloBuild } from "@/lib/formato";
 
+import PainelAjustes from "@/components/Ajustes";
 import PainelPeca, { idDaChave } from "@/components/PainelPeca";
 
 const Cena3D = dynamic(() => import("@/components/Cena3D"), { ssr: false, loading: () => <span className="carregando" /> });
@@ -44,6 +45,7 @@ function Marca({ onClick }: { onClick: () => void }) {
 
 function useVista(): [string, (v: string) => void] {
   const [vista, setVista] = useState("visao");
+  const [ajustesAberto, setAjustesAberto] = useState(false);
   useEffect(() => {
     const ler = () => setVista(location.hash.slice(1) || "visao");
     ler();
@@ -56,6 +58,7 @@ function useVista(): [string, (v: string) => void] {
 
 export default function Pagina() {
   const [vista, ir] = useVista();
+  const [ajustesAberto, setAjustesAberto] = useState(false);
   const [fonteDados, setFonteDados] = useState("");
   const [consumoSerper, setConsumoSerper] = useState<ConsumoSerper | null>(null);
   const [catalogo, setCatalogo] = useState<Record<string, Componente>>({});
@@ -204,9 +207,17 @@ export default function Pagina() {
               </select>
             )}
             <button className="btn" onClick={() => navegar("nova")}>Nova build</button>
+            <button className="btn icone" onClick={() => setAjustesAberto(true)} aria-label="Ajustes" title="Ajustes">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+              </svg>
+            </button>
           </div>
         </div>
       </header>
+
+      {ajustesAberto && <PainelAjustes onFechar={() => setAjustesAberto(false)} />}
 
       <main className="canvas">
         {erro && <ErroBloco erro={erro} onTentar={() => setTentativa((t) => t + 1)} />}
