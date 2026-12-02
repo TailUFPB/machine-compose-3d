@@ -1,5 +1,5 @@
 /* Visual escuro inspirado na loja do Steam: azul-noite em camadas, azul-claro nos dados, verde na ação principal.
-   Canvas centrado em 1240px; visão geral 2fr/1fr com 12 de vão: 1240 - 2 x 24 = 1192; (1192 - 12) / 3 = 393,33
+   Canvas centrado em 1240px; peças e resumo em 2fr/1fr com 12 de vão: 1240 - 2 x 24 = 1192; (1192 - 12) / 3 = 393,33
    -> 786,67 + 12 + 393,33 = 1192. */
 :root {
   --topo: #171a21; --ground: #1b2838; --surface: #16202d; --raised: #213044; --active: #2a3f5a;
@@ -48,8 +48,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--raised); color: var(--label); font-variant-numeric: tabular-nums; }
 .passos a[aria-current="page"] .n { background: var(--hue); color: #0b1a26; }
 .passos .n.feito { background: var(--pill-positive-bg); color: var(--positive); }
-.passos .alerta { font-size: 11px; letter-spacing: 0; padding: 0 6px; height: 18px; display: inline-grid; place-items: center; border-radius: 9px;
-  background: var(--pill-neutral-bg); color: var(--text); }
+/* contagem de problemas abertos: etiqueta retangular âmbar, para não se confundir com o número redondo da etapa */
+.passos .alerta { font-size: 11px; letter-spacing: 0; padding: 0 6px; height: 18px; display: inline-grid; place-items: center; border-radius: 2px;
+  background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
 .passos .alerta.neg { background: #b3261e; color: #fff; }
 .passos .seta { align-self: center; color: var(--control); font-size: 12px; padding: 0 2px; }
 .topo-dir { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -111,21 +112,9 @@ input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; accent-
 .coluna { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
 .metade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border-radius: var(--radius-card); }
-.kpi { padding: 16px var(--card-pad); display: grid; gap: 4px; align-content: start; }
-.kpi + .kpi { border-left: 1px solid var(--border); }
-.kpi .rotulo { color: var(--muted); }
-.kpi .valor { font-size: var(--fs-kpi); line-height: 32px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
-.kpi .valor.neg { color: var(--negative); }
-.kpi .valor.resposta { font-size: var(--fs-answer); line-height: 36px; font-weight: 700; letter-spacing: -0.01em; }
-.kpi .valor small { font-size: 14px; font-weight: 400; color: var(--muted); }
-.kpi .nota { font-size: 13px; color: var(--muted); }
-.kpi .nota strong { font-weight: 500; }
 
 /* orçamento peça a peça */
 .orcamento { position: relative; }
-.escala.cima { margin: 0 0 8px; }
-.escala .ate-marco { transform: translateX(calc(-100% - 8px)); color: var(--text); }
 .trilho { position: relative; height: 28px; }
 .trilho .fundo { position: absolute; inset: 0 auto 0 0; background: #0f1822; border-radius: 2px; }
 .trilho .camada { position: absolute; inset: 0; }
@@ -146,8 +135,6 @@ input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; accent-
 .lista .linha2 { grid-column: 1; font-size: 13px; line-height: 18px; color: var(--muted); }
 .lista .dir { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-variant-numeric: tabular-nums; }
 .lista .dir small { display: block; font-size: var(--fs-small); color: var(--muted); }
-.lista li.ativo .linha1 { color: var(--hue); }
-.lista.pecas-orc > li { cursor: default; }
 
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 400; font-size: var(--fs-small); color: var(--muted); padding: 0 8px 8px; white-space: nowrap; }
@@ -243,9 +230,6 @@ legend { color: var(--label); }
   .passos a { padding: 0 10px; }
   .duas { grid-template-columns: minmax(0, 1fr); }
   .form-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi:nth-child(odd) { border-left: 0; }
-  .kpi:nth-child(n + 3) { border-top: 1px solid var(--border); }
 }
 @media (max-width: 640px) {
   :root { --pad: 16px; --card-pad: 16px; }
@@ -253,12 +237,6 @@ legend { color: var(--label); }
   .titulo h1 { font-size: 22px; line-height: 28px; }
   .titulo .acoes { width: 100%; }
   .titulo .acoes .btn.primario { flex: 1; }
-  .kpis { grid-template-columns: minmax(0, 1fr); }
-  .kpi { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 12px var(--card-pad); }
-  .kpi + .kpi { border-left: 0; border-top: 1px solid var(--border); }
-  .kpi .valor { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: 20px; line-height: 28px; }
-  .kpi .valor.resposta { font-size: 26px; line-height: 32px; }
-  .kpi .nota { grid-column: 1; }
   .metade, .modos { grid-template-columns: minmax(0, 1fr); }
   .form-grade { grid-template-columns: minmax(0, 1fr); }
   .cena { height: 360px; }
@@ -336,3 +314,37 @@ legend { color: var(--label); }
   color: var(--muted); font-size: var(--fs-small); user-select: none; touch-action: none; }
 .editor-alca:active { cursor: grabbing; background: var(--raised); }
 .editor-adesivo select { grid-column: 2 / 4; }
+
+/* Aba Peças: um slot por tipo de peça e o resumo fixo ao lado (issue #46) */
+.slots { list-style: none; margin: 0; padding: 0; }
+.slot { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.slot:first-child { border-top: 0; padding-top: 0; }
+.slot:last-child { padding-bottom: 0; }
+.slot-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.slot-topo h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--label); }
+.slot-topo .pill { text-transform: none; letter-spacing: 0; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; padding: 12px; border-radius: var(--radius-card); background: var(--raised); }
+.item.ativo { box-shadow: inset 0 0 0 1px var(--hue); }
+.item .nome { color: #fff; font-weight: 500; }
+.item .sub { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.item .preco { text-align: right; }
+.item .controles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: var(--label); }
+.item .controles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.item .controles .btn { margin-left: auto; }
+.item details { grid-column: 1 / -1; font-size: 13px; }
+summary { cursor: pointer; color: var(--hue); }
+summary:hover { color: #fff; }
+.resumo-importar { font-size: var(--fs-section); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: #fff; }
+.seletor { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--control); border-radius: var(--radius-card); }
+.seletor .lista { max-height: 360px; overflow-y: auto; }
+.resumo-fixo { position: sticky; top: 76px; max-height: calc(100dvh - 88px); overflow-y: auto; }
+.resumo { display: grid; gap: 12px; }
+.resumo .card-topo { margin-bottom: 0; }
+.resumo .total { font-size: var(--fs-answer); line-height: 36px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.resumo .total.neg { color: var(--negative); }
+.resumo .status { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.resumo progress { width: 100%; height: 6px; accent-color: var(--hue); }
+.resumo .lista { padding-top: 12px; border-top: 1px solid var(--rule); }
+.resumo .lista strong { font-weight: 500; color: var(--text); }
+.resumo .lista strong.neg { color: var(--negative); }
+@media (max-width: 1100px) { .resumo-fixo { position: static; max-height: none; } }
