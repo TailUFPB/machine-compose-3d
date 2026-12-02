@@ -32,7 +32,7 @@ def busca(monkeypatch):
 
 def llm_devolve(monkeypatch, campos):
     vistos = []
-    def falso(nome, system, user):
+    def falso(nome, system, user, schema=None):
         vistos.append(user)
         return {"campos": campos}
     monkeypatch.setattr(ficha.llm, "completar_json", falso)

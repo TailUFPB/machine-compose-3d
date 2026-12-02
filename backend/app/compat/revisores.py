@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 
+from pydantic import BaseModel
+
 from .. import fluxo, llm as llm_mod
 from ..fps import estimar_build
 from ..folgas import COOLER_JUSTA_MM, GPU_JUSTA_MM, RAM_AJUSTE_MM, limite_gpu, radiador_na_frente
@@ -264,6 +266,22 @@ SISTEMA_CONJUNTO = (
     "valor exato, incluindo o campo que prova a afirmação central (ex.: modulos=1 para canal único). "
     'Formato: {"achados": [{"severidade": "atencao|sugestao", "descricao": "...", '
     '"evidencias": [{"peca": "id da peça", "campo": "chave em specs (use a.b para campo aninhado)", "valor": valor}]}]}')
+class _Evidencia(BaseModel):
+    peca: str
+    campo: str
+    valor: str | int | float | bool | None
+
+
+class _Dica(BaseModel):
+    severidade: str
+    descricao: str
+    evidencias: list[_Evidencia] = []
+
+
+class _Dicas(BaseModel):
+    achados: list[_Dica]
+
+
 SEM_USO_NA_REVISAO = {"portas_traseiras", "saidas", "backplate", "heatpipes"}   # só desenham a peça na cena
 
 
@@ -290,7 +308,7 @@ def _passada_llm(p: dict[str, Componente], ja: list[Achado], obj: Objetivos | No
     r = llm_mod.completar_json(
         "revisor_conjunto", SISTEMA_CONJUNTO,
         f"PEÇAS: {dump(pecas)}\nOBJETIVOS: {dump((obj or Objetivos()).model_dump())}\n"
-        f"JÁ ENCONTRADOS: {dump([a.descricao for a in ja])}")
+        f"JÁ ENCONTRADOS: {dump([a.descricao for a in ja])}", _Dicas)
     out, descartados = [], 0
     for i, a in enumerate((r or {}).get("achados", [])[:3]):
         try:

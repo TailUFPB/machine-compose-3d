@@ -174,6 +174,7 @@ def extrair(store: Store, componente_id: str) -> ResultadoFicha:
     url = achado["link"]
     texto = "\n".join(filter(None, [achado.get("title"), achado.get("snippet"), _texto_da_pagina(url)]))
     campos = sorted(CAMPOS[comp.tipo])
+    # ponytail: sem schema; o valor muda de tipo por campo e gravar() já valida campo a campo. Modelo por tipo se falhar muito.
     resp = llm.completar_json(
         "ficha_fabricante",
         "Você lê a ficha técnica de uma peça de PC na página do fabricante e extrai SOMENTE os campos pedidos. "
