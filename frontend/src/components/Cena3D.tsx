@@ -13,6 +13,9 @@ import { urlSeguraHttps } from "@/lib/gltf";
 import { progressoExplosao } from "@/lib/peca";
 import Peca3D from "./Peca3D";
 import PecaGLTF from "./PecaGLTF";
+import TelaGabinete3D from "./TelaGabinete3D";
+import ControlesTelaGabinete from "./ControlesTelaGabinete";
+import { useTelaGabinete } from "./useTelaGabinete";
 
 const ESCALA = 1 / 100;   // mm -> unidades da cena
 const DURACAO_PASSO = 1.2; // s
@@ -427,6 +430,7 @@ class SemWebGL extends Component<{ children: ReactNode }, { falhou: boolean }> {
 
 interface Props {
   cena: Cena;
+  buildId?: string;
   /** `chave` da peça aberta. Com a prop, a página controla (painel e cena abrem a mesma peça); sem ela, estado local. */
   aberta?: string | null;
   onAberta?: (chave: string | null) => void;
@@ -448,7 +452,8 @@ interface Props {
   onAdesivo?: () => void;
 }
 
-export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = null, onDestaque, previa = null, escNoPainel = false, folga = null, fluxoLigado: fluxoProp, onFluxo, sobre, onAdesivo }: Props) {
+export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, destaque = null, onDestaque, previa = null, escNoPainel = false, folga = null, fluxoLigado: fluxoProp, onFluxo, sobre, onAdesivo }: Props) {
+  const tela = useTelaGabinete(buildId);
   const [fluxoLocal, setFluxoLocal] = useState(false);
   const fluxoOn = fluxoProp !== undefined ? fluxoProp : fluxoLocal;
   const setFluxo = (v: boolean) => { if (fluxoProp === undefined) setFluxoLocal(v); onFluxo?.(v); };
@@ -882,6 +887,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
           ) : (
             <Peca key={c.chave} c={c} posicao={posicaoDe(c)} apagada={aberto && !abreGab} onHover={hoverDe(c)} onToque={tocarNome(c.chave, c.nome)} />
           ))}
+          {gab && tela.imagem && <TelaGabinete3D tam={gab.tam} posicao={posicaoDe(gab)} imagem={tela.imagem} atualizar={tela.midia?.atualizar} pausada={tela.pausada} visivel={tela.ativa && (!aberto || abreGab)} />}
           {cabos.map((c) => <Cabo3D key={c.id} c={c} cor={CORES_CABO[corCabo].cor} visivel={caboVisivel(c)} reduzido={reduzido} onHover={setHover} onToque={tocarNome(c.id, c.nome)} />)}
           {mostraRegioes && regioes.map((r) => <Regiao3D key={r.conflitoId} r={r} cor={negativa} etiqueta={() => etiquetas.current[r.conflitoId] ?? null} />)}
           {/* mexer com o mouse só marca Livre: mudar o pedido mudaria a chave do Foco e reiniciaria a animação (puxão) */}
@@ -902,6 +908,7 @@ export default function Cena3D({ cena, aberta: abertaProp, onAberta, destaque = 
         </div>
       )}
       <p id={idDescricao} className="sr" data-testid="descricao-cena">{descricao}</p>
+      {gab && <ControlesTelaGabinete tela={tela} />}
       {alvo && <DadosPeca c={alvo} />}
       {legendaAberta && (
         <ul className="legenda" aria-label="Legenda">

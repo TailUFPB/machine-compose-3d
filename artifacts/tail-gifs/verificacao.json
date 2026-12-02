@@ -1,0 +1,192 @@
+[
+  {
+    "arquivo": "logo_01_construcao.gif",
+    "bytes": 849259,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 6000,
+    "quadros_codificados": 180,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": true,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "fundo_branco/logo_01_construcao.gif",
+    "bytes": 1293199,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 6000,
+    "quadros_codificados": 180,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": false,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "logo_02_coracao.gif",
+    "bytes": 329568,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 1200,
+    "quadros_codificados": 36,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": true,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "fundo_branco/logo_02_coracao.gif",
+    "bytes": 498441,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 1200,
+    "quadros_codificados": 36,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": false,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "logo_03_rgb.gif",
+    "bytes": 1047496,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 4000,
+    "quadros_codificados": 120,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": true,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "fundo_branco/logo_03_rgb.gif",
+    "bytes": 1419197,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 4000,
+    "quadros_codificados": 120,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": false,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "logo_04_pulso.gif",
+    "bytes": 1255994,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 4000,
+    "quadros_codificados": 120,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": true,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "fundo_branco/logo_04_pulso.gif",
+    "bytes": 1842908,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 4000,
+    "quadros_codificados": 120,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": false,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "logo_05_asas.gif",
+    "bytes": 817736,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 3200,
+    "quadros_codificados": 96,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": true,
+    "cores_paleta": 255
+  },
+  {
+    "arquivo": "fundo_branco/logo_05_asas.gif",
+    "bytes": 1261929,
+    "resolucao": [
+      512,
+      512
+    ],
+    "duracao_ms": 3200,
+    "quadros_codificados": 96,
+    "fps_nominais": 30,
+    "fps_medio": 30.0,
+    "timing_ms": [
+      30,
+      40
+    ],
+    "loop": 0,
+    "transparente": false,
+    "cores_paleta": 255
+  }
+]
