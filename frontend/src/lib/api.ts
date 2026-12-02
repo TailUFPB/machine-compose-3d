@@ -166,3 +166,17 @@ export const api = {
     return r.blob();
   },
 };
+
+// ---------------------------------------------------------------- Ajustes (chaves e modelos)
+export type ProvedorLlm = "none" | "anthropic" | "openai" | "openrouter";
+export interface EndpointAjuste { id?: string; provider: ProvedorLlm; model: string; base_url: string; tem_chave?: boolean; chave_final?: string }
+export interface Ajustes { llm: EndpointAjuste; fallbacks: EndpointAjuste[]; busca_provider: "seed" | "serper"; serper_limite_diario: number; serper_chaves: string[] }
+export interface EndpointSalvar extends Omit<EndpointAjuste, "tem_chave" | "chave_final"> { api_key?: string | null }
+export interface AjustesSalvar { llm: EndpointSalvar; fallbacks: EndpointSalvar[]; busca_provider: "seed" | "serper"; serper_api_keys: string | null; serper_limite_diario: number }
+export interface ResultadoTeste { llm: { endpoint: number; provider: string; model: string; ok: boolean; erro: string | null }[]; serper: { chave: string; ok: boolean; erro: string | null }[] | null }
+
+export const apiAjustes = {
+  ver: () => req<Ajustes>("/ajustes"),
+  salvar: (dados: AjustesSalvar) => req<Ajustes>("/ajustes", { method: "PUT", body: JSON.stringify(dados) }),
+  testar: (serper: boolean) => post<ResultadoTeste>(`/ajustes/testar?serper=${serper}`),
+};

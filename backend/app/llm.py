@@ -9,6 +9,7 @@ import re
 
 from pydantic import BaseModel
 
+from . import chaves
 from .config import get_settings
 from .tracing import span
 
@@ -23,32 +24,62 @@ def ativo() -> bool:
     return get_settings().llm_provider != "none"
 
 
-def _texto(system: str, user: str, schema: type[BaseModel] | None = None) -> str:
-    """Com `schema`, pede ao provedor que garanta o formato (saída estruturada nativa)."""
+def _endpoints() -> list[dict]:
+    """Principal (variáveis LLM_*) seguido dos LLM_FALLBACKS, na ordem. Sem chave nenhuma = lista de um só, como antes."""
     s = get_settings()
-    if s.llm_provider == "anthropic":
+    base = {"provider": s.llm_provider, "model": s.llm_model, "api_key": s.llm_api_key, "base_url": s.llm_base_url}
+    return [base] + [{"base_url": "", **e} for e in s.fallbacks_llm]
+
+
+def _chamar(ep: dict, system: str, user: str, schema: type[BaseModel] | None = None) -> str:
+    """Uma chamada a um endpoint. Com `schema`, pede ao provedor que garanta o formato (saída estruturada nativa)."""
+    s = get_settings()
+    if ep["provider"] == "anthropic":
         import anthropic
-        cliente = anthropic.Anthropic(api_key=s.llm_api_key or None, timeout=s.llm_timeout_seconds, max_retries=1)
+        cliente = anthropic.Anthropic(api_key=ep["api_key"] or None, timeout=s.llm_timeout_seconds, max_retries=1)
         # Sem temperature: os modelos Claude atuais devolvem 400 para temperature/top_p/top_k; a variação se controla
         # por effort. max_tokens fica em 16000 e não em LLM_MAX_TOKENS porque o raciocínio é sempre ligado e conta
         # nesse teto: com 800 a resposta sairia cortada antes do JSON.
         saida = {"effort": "low"}
         if schema:
             saida["format"] = {"type": "json_schema", "schema": anthropic.transform_schema(schema)}
-        r = cliente.messages.create(model=s.llm_model, max_tokens=16000, system=system, output_config=saida,
+        r = cliente.messages.create(model=ep["model"], max_tokens=16000, system=system, output_config=saida,
                                     messages=[{"role": "user", "content": user}])
         if r.stop_reason == "refusal":
             raise RuntimeError("recusa do modelo")
         return "".join(b.text for b in r.content if b.type == "text")
     from openai import OpenAI
-    base_url = s.llm_base_url or (OPENROUTER_URL if s.llm_provider == "openrouter" else None)
-    cliente = OpenAI(api_key=s.llm_api_key, base_url=base_url, timeout=s.llm_timeout_seconds, max_retries=1)
-    extra = {} if s.llm_thinking is None else {"extra_body": {"chat_template_kwargs": {"enable_thinking": s.llm_thinking}}}
+    base_url = ep["base_url"] or (OPENROUTER_URL if ep["provider"] == "openrouter" else None)
+    cliente = OpenAI(api_key=ep["api_key"], base_url=base_url, timeout=s.llm_timeout_seconds, max_retries=1)
+    modelos = [m.strip() for m in ep["model"].split(",") if m.strip()]   # lista só faz sentido no openrouter (fallback nativo de modelos)
+    extra_body = {}
+    if len(modelos) > 1 and ep["provider"] == "openrouter":
+        extra_body["models"] = modelos
+    if s.llm_thinking is not None:
+        extra_body["chat_template_kwargs"] = {"enable_thinking": s.llm_thinking}
+    extra = {"extra_body": extra_body} if extra_body else {}
     # parse() manda o schema estrito e confere a resposta; resposta fora do formato levanta ValueError
     chamar, formato = (cliente.chat.completions.parse, {"response_format": schema}) if schema else (cliente.chat.completions.create, {})
-    r = chamar(model=s.llm_model, temperature=0, max_tokens=s.llm_max_tokens, **extra, **formato,
+    r = chamar(model=modelos[0], temperature=0, max_tokens=s.llm_max_tokens, **extra, **formato,
                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
     return r.choices[0].message.content or ""
+
+
+def _texto(system: str, user: str, schema: type[BaseModel] | None = None) -> str:
+    """Tenta cada endpoint na ordem; o primeiro que responder vale. Todos falharam = levanta o último erro."""
+    eps = {f"llm:{i}": ep for i, ep in enumerate(_endpoints()) if ep["provider"] != "none"}
+    erro: Exception = RuntimeError("nenhum endpoint de LLM configurado")
+    for id_ in chaves.ordenar(list(eps)):
+        try:
+            texto = _chamar(eps[id_], system, user, schema)
+            if texto.strip():
+                return texto
+            erro = RuntimeError("resposta vazia")
+        except Exception as exc:
+            erro = exc
+            chaves.falhou(id_, exc)
+        logger.warning("LLM endpoint %s (%s) falhou, tentando o próximo: %s", id_.split(":")[1], eps[id_]["provider"], erro)
+    raise erro
 
 
 def _recusou_schema(exc: Exception) -> bool:

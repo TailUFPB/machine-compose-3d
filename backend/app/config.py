@@ -1,5 +1,6 @@
 """Configuração lida do .env (pydantic-settings). Sem nenhuma chave, tudo roda offline com o seed."""
 
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -21,6 +22,11 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 60
     llm_max_tokens: int = Field(default=800, ge=64)   # teto da resposta: resposta degenerada não segura a chamada até o timeout
     llm_thinking: bool | None = None   # modelos com raciocínio alternável (Qwen3, GLM...): false desliga e acelera
+
+    # Fallback: lista JSON de endpoints tentados na ordem se o principal falhar (cota, 401/429, queda). Ex.:
+    # [{"provider":"openrouter","model":"qwen/qwen3-32b,meta-llama/llama-3.3-70b-instruct","api_key":"sk-or-..."}]
+    llm_fallbacks: str = Field(default="", repr=False)
+    llm_cooldown_seconds: float = 60   # endpoint/chave que falhou por credencial ou cota fica de molho esse tempo
 
     # Agente selecionador
     agente_max_tentativas: int = 4
@@ -49,9 +55,18 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://localhost:3010"
 
     @property
+    def serper_chaves(self) -> list[str]:
+        """SERPER_API_KEY aceita várias chaves separadas por vírgula."""
+        return [k.strip() for k in self.serper_api_key.split(",") if k.strip()]
+
+    @property
+    def fallbacks_llm(self) -> list[dict]:
+        return json.loads(self.llm_fallbacks) if self.llm_fallbacks.strip() else []
+
+    @property
     def preco_real(self) -> bool:
         """serper sem chave cai no seed: o .env vazio continua rodando offline."""
-        return self.busca_provider == "serper" and bool(self.serper_api_key)
+        return self.busca_provider == "serper" and bool(self.serper_chaves)
 
 
 @lru_cache

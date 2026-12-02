@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
 
-from . import llm
+from . import chaves, llm
 from .config import get_settings
 from .modelos import Componente
 from .store import Store
@@ -108,12 +108,8 @@ def _so_alnum(s: str) -> str:
 
 def _buscar(comp: Componente) -> dict | None:
     """Primeiro resultado orgânico no domínio do fabricante ("Lian Li" -> lian-li.com). Falha ou nada = None."""
-    corpo = json.dumps({"q": f"{comp.nome} especificações", "gl": "br", "hl": "pt-br"}).encode()
-    req = urllib.request.Request(SERPER_BUSCA_URL, corpo, {"X-API-KEY": get_settings().serper_api_key,
-                                                           "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            organicos = json.load(resp).get("organic") or []
+        organicos = chaves.post_serper(SERPER_BUSCA_URL, {"q": f"{comp.nome} especificações", "gl": "br", "hl": "pt-br"}).get("organic") or []
     except Exception as exc:
         logger.warning("Serper (ficha) falhou para %s: %s", comp.id, exc)
         return None
@@ -166,7 +162,7 @@ def extrair(store: Store, componente_id: str) -> ResultadoFicha:
     comp = store.get(componente_id)
     if comp is None or comp.tipo not in CAMPOS:
         return _nao_rodou(componente_id, "tipo de peça sem campos de ficha")
-    if not get_settings().serper_api_key or not llm.ativo():
+    if not get_settings().serper_chaves or not llm.ativo():
         return _nao_rodou(comp.id, "sem SERPER_API_KEY ou sem LLM: seed usado como está")
     achado = _buscar(comp)
     if achado is None:

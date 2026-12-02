@@ -77,11 +77,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.texto:hover { color: #fff; background: none; }
 .btn.perigo { color: var(--negative); }
 .btn.texto.perigo:hover { color: #ff9a8f; }
+.btn.icone { width: var(--control-height); padding: 0; display: inline-grid; place-items: center; }
 .btn.pequeno { height: 28px; padding: 0 10px; font-size: 13px; }
 .btn:disabled, .btn:disabled:hover { cursor: default; color: var(--muted); background: var(--raised); }
 .btn.primario:disabled { background: #3a4d2a; color: #8fa07a; }
 
-input[type="text"], input[type="number"], input:not([type]), select, textarea {
+input[type="text"], input[type="number"], input[type="password"], input:not([type]), select, textarea {
   height: var(--control-height); padding: 0 10px; background: #0f1822; border: 1px solid var(--control); color: var(--text);
   border-radius: var(--radius-control); min-width: 0; }
 textarea { height: auto; min-height: 104px; padding: 8px 10px; width: 100%; resize: vertical; line-height: 20px; }
@@ -227,6 +228,24 @@ legend { color: var(--label); }
 
 .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; padding: 16px; z-index: 20; }
 .modal > .card { max-width: 480px; width: 100%; background: var(--raised); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); display: grid; gap: 12px; }
+
+/* ---------------------------------------------------------------- ajustes (chaves e modelos) */
+.modal.ajustes { align-items: start; overflow: auto; }
+.modal.ajustes > .card { max-width: 680px; margin: 24px auto; gap: 16px; }
+.modal.ajustes > .card > .card-topo { margin: 0; }
+.ajustes .secao { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--rule); justify-items: start; }
+.ajustes .secao > * { max-width: 100%; }
+.ajustes .secao .card-topo { margin: 0; width: 100%; }
+.ajustes .secao .card-topo h3 { font-size: var(--fs-section); line-height: 24px; font-weight: 500; color: #fff; text-transform: uppercase; letter-spacing: .04em; }
+.ajustes .endpoint { display: grid; gap: 12px; width: 100%; padding: 16px; background: var(--surface); border-radius: var(--radius-card); justify-items: start; }
+.ajustes .endpoint .campo, .ajustes .secao .campo { width: 100%; }
+.ajustes .endpoint select, .ajustes .endpoint input, .ajustes .secao input { width: 100%; }
+.modal.ajustes .btn:not(.primario):not(.texto) { background: var(--active); }
+.modal.ajustes .btn:not(.primario):not(.texto):hover { background: var(--control); }
+.modal.ajustes .btn:disabled { background: var(--surface); }
+.ajustes code { color: var(--label); }
+.ajustes .resultado-teste { display: grid; gap: 6px; width: 100%; padding: 12px; background: var(--surface); border-radius: var(--radius-card); }
+.ajustes .rodape { position: sticky; bottom: 0; padding: 12px 0 0; background: var(--raised); border-top: 1px solid var(--rule); }
 
 /* ---------------------------------------------------------------- tablet e celular */
 @media (max-width: 1100px) {

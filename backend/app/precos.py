@@ -22,6 +22,7 @@ from urllib.parse import quote_plus, urlparse
 
 from pydantic import BaseModel, Field
 
+from . import chaves
 from .config import get_settings
 from .modelos import Componente
 from .store import Store
@@ -287,12 +288,8 @@ def _postar_serper(url: str, payload: dict, contexto: str, store: Store | None =
     if store is not None and not _cota_disponivel(store):
         logger.warning("Limite diário da Serper atingido ao consultar %s", contexto)
         return None
-    corpo = json.dumps(payload).encode()
-    req = urllib.request.Request(url, corpo, {"X-API-KEY": get_settings().serper_api_key,
-                                              "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            dados = json.load(r)
+        dados = chaves.post_serper(url, payload)
         if store is not None:
             _registrar_consumo(store)
         return dados
