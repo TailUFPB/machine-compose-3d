@@ -58,7 +58,7 @@ export function Entrada({ inicial, onEnviar, onCancelar, rotulo, rotuloOcupado }
   const { ocupado, erro, rodar } = useAcao();
   useEffect(() => setF(inicial), [inicial]);
   return (
-    <form className="card" onSubmit={(e) => { e.preventDefault(); rodar(async () => { await onEnviar(f); }); }}>
+    <form className="card estreito" onSubmit={(e) => { e.preventDefault(); rodar(async () => { await onEnviar(f); }); }}>
       <div className="form-grade">
         <label className="campo">
           <span>Orçamento</span>
@@ -76,7 +76,7 @@ export function Entrada({ inicial, onEnviar, onCancelar, rotulo, rotuloOcupado }
             {(Object.keys(MODOS) as Modo[]).map((m) => (
               <label key={m} className="modo">
                 <input type="radio" name="modo" checked={f.modo === m} onChange={() => setF({ ...f, modo: m })} />
-                <strong><Sticker tipo={m === "agente" ? "energia" : m === "hibrido" ? "memoria" : "cpu"} />{MODOS[m].nome}</strong>
+                <strong>{MODOS[m].nome}</strong>
                 <small>{MODOS[m].texto}</small>
               </label>
             ))}
@@ -745,6 +745,20 @@ export function Jogos({ build, builds, rotulo, podeEstimar, onSalvar, irParaPeca
             {fps === null && !erroFps && <span className="carregando" />}
             {fps?.length === 0 && <p className="vazio-bloco">Ainda não há estimativas para os jogos selecionados.</p>}
             {fps && fps.length > 0 && (
+              <><ul className="placar">
+                {fps.map((f) => {
+                  const dif = Math.round(f.fps_med) - alvo;
+                  return (
+                    <li key={f.jogo}>
+                      <span className="muted">{f.jogo_nome}</span>
+                      <strong className={`num ${dif < 0 ? "neg" : ""}`}>{Math.round(f.fps_med)}<small> FPS</small></strong>
+                      {/* a barra cheia vale 1,5x o alvo; o traço marca o alvo */}
+                      <div className={`bala ${dif < 0 ? "abaixo" : ""}`}><span style={{ width: `${Math.min(100, f.fps_med / (alvo * 1.5) * 100)}%` }} /><i style={{ left: `${100 / 1.5}%` }} /></div>
+                      <span className="muted num">{dif < 0 ? `${-dif} abaixo da meta de ${alvo}` : dif > 0 ? `${dif} acima da meta de ${alvo}` : `na meta de ${alvo}`}</span>
+                    </li>
+                  );
+                })}
+              </ul>
               <div className="rolagem">
                 <table>
                   <thead><tr><th>Jogo</th><th className="num">FPS médio</th><th className="num">Faixa</th><th className="num">1% low</th><th>Gargalo</th><th>Origem</th><th className="num">FPS por R$ 1 mil</th></tr></thead>
@@ -762,7 +776,7 @@ export function Jogos({ build, builds, rotulo, podeEstimar, onSalvar, irParaPeca
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </div></>
             )}
           </section>
           <div className="metade">
