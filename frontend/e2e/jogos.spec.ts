@@ -6,6 +6,7 @@ test("cria uma build sem metas de jogos e configura o desempenho depois de monta
   await expect(page.getByLabel("FPS desejado")).toHaveCount(0);
   await expect(page.getByText("Resolução", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Cyberpunk 2077" })).toHaveCount(0);
+  await page.getByRole("radio", { name: /Manual/ }).check();   // modo agente monta a build ao criar; aqui ela precisa nascer vazia
   await page.getByRole("button", { name: "Criar build" }).click();
   await expect(page.getByRole("heading", { name: /^Build de R\$/ })).not.toContainText("FPS");
 
@@ -16,10 +17,9 @@ test("cria uma build sem metas de jogos e configura o desempenho depois de monta
   await page.getByRole("button", { name: "Ir para Peças" }).click();
   await expect(page).toHaveURL(/#pecas$/);
 
-  await page.getByRole("link", { name: "Resumo" }).click();
-  await page.getByRole("button", { name: "Montar com o agente" }).click();
+  await page.getByRole("button", { name: "Completar com o agente" }).click();
   await page.getByRole("button", { name: "Aplicar na build" }).click();
-  await expect(page.getByRole("button", { name: "Montar de novo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Completar com o agente" })).toBeVisible();
   await page.getByRole("button", { name: "Ver desempenho em jogos" }).click();
 
   const jogo = page.getByRole("checkbox", { name: "Cyberpunk 2077" });

@@ -146,8 +146,9 @@ test.describe("trocar com prévia", () => {
     await expect(page.getByTestId("selo-previa")).toBeVisible();
     const etapas = page.getByRole("navigation", { name: "Etapas" });
     await etapas.getByRole("link", { name: "Peças" }).click();
-    await page.getByRole("row", { name: /NV3/ }).getByRole("button", { name: "Remover" }).click();
-    await expect(page.getByRole("row", { name: /NV3/ })).toHaveCount(0);
+    const nv3 = page.locator(".item", { hasText: /NV3/ });
+    await nv3.getByRole("button", { name: /^Remover/ }).click();
+    await expect(nv3).toHaveCount(0);
     await etapas.getByRole("link", { name: "3D" }).click();
     await expect(page.locator("canvas[data-alvo]")).toBeVisible();
     await expect(page.getByTestId("selo-previa")).toHaveCount(0);

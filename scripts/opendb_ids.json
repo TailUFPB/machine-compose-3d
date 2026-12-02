@@ -1,0 +1,206 @@
+{
+ "_commit": "1a914da8dc73d06f814ef05a7e2067ac1e5c5032",
+ "_pendentes": "Placas de vídeo: o catálogo cita só o chip (ex.: 'RTX 4070 12GB'), e comprimento, slots e conectores mudam por modelo de fabricante; usar a placa de referência deixaria a conta de folga otimista. Ficam com a ficha aproximada até o catálogo nomear modelos. ram-fury-d4-16 e clr-kraken-240 não têm registro exato na OpenDB.",
+ "pecas": {
+  "r5-5500": {
+   "categoria": "CPU",
+   "opendb_id": "bf36a706-491a-45e8-ba4a-8529d3ef91e9"
+  },
+  "r5-5600": {
+   "categoria": "CPU",
+   "opendb_id": "04984638-674b-4384-8866-a7b20d55f8b4"
+  },
+  "r7-5700x3d": {
+   "categoria": "CPU",
+   "opendb_id": "e11970e8-4f2c-426d-872c-92c0f4160ec4"
+  },
+  "r5-7600": {
+   "categoria": "CPU",
+   "opendb_id": "6b03b443-7b22-491c-b301-7e2a285359df"
+  },
+  "r5-7600x": {
+   "categoria": "CPU",
+   "opendb_id": "fe2cf1aa-c66e-43ec-a55b-997584228dd1"
+  },
+  "r7-7700": {
+   "categoria": "CPU",
+   "opendb_id": "ab4fadad-e3a1-41ff-82fd-e16e5af8a324"
+  },
+  "r7-7800x3d": {
+   "categoria": "CPU",
+   "opendb_id": "4dcfffec-423b-4052-8aca-db6c0f84bb43"
+  },
+  "r5-9600x": {
+   "categoria": "CPU",
+   "opendb_id": "cc0a0e08-bc25-4539-af92-952cced58623"
+  },
+  "r7-9700x": {
+   "categoria": "CPU",
+   "opendb_id": "09086e21-4979-41ba-a451-3f8bb1c9cc55"
+  },
+  "r7-9800x3d": {
+   "categoria": "CPU",
+   "opendb_id": "7ab840c3-8c52-4ced-a65c-7b0922ca479e"
+  },
+  "r9-9900x": {
+   "categoria": "CPU",
+   "opendb_id": "b6f5b046-0856-4ef3-9689-5d75ddc92608"
+  },
+  "i5-12400f": {
+   "categoria": "CPU",
+   "opendb_id": "19fbd8f2-a226-4b83-9e5d-683db638d337"
+  },
+  "i5-13400f": {
+   "categoria": "CPU",
+   "opendb_id": "22546c6c-9af1-4646-a9af-0ede3444c6b7"
+  },
+  "i5-14600kf": {
+   "categoria": "CPU",
+   "opendb_id": "54157058-0ff5-4208-9466-5ce1e985ca7a"
+  },
+  "i7-14700kf": {
+   "categoria": "CPU",
+   "opendb_id": "402c2508-a75c-4f4d-9d09-778349ae72bb"
+  },
+  "mb-a620m-hdv": {
+   "categoria": "Motherboard",
+   "opendb_id": "42464c95-0c03-403d-b724-2c13e99b466d"
+  },
+  "mb-b650m-a": {
+   "categoria": "Motherboard",
+   "opendb_id": "9ea344c7-8efd-41dc-9741-d58bdcc0acde"
+  },
+  "mb-b650-gx-ax": {
+   "categoria": "Motherboard",
+   "opendb_id": "d86e45c3-7e70-4f99-bcbf-5e5769b92fbd"
+  },
+  "mb-b850-tomahawk": {
+   "categoria": "Motherboard",
+   "opendb_id": "265100d3-3431-4719-ba34-c163ae796cc2"
+  },
+  "mb-b650i-strix": {
+   "categoria": "Motherboard",
+   "opendb_id": "26638e1d-9239-4909-ab05-d3ea6057fbdc"
+  },
+  "mb-b550m-vdh": {
+   "categoria": "Motherboard",
+   "opendb_id": "de2224a3-0acd-40d1-a534-138266eb5484"
+  },
+  "mb-b550-aorus": {
+   "categoria": "Motherboard",
+   "opendb_id": "b90a04b3-ee24-439e-91aa-167bc902670b"
+  },
+  "mb-b760m-d4": {
+   "categoria": "Motherboard",
+   "opendb_id": "a9974457-2c3a-4eca-80f2-6df7b476cbf6"
+  },
+  "mb-b760-tuf-d5": {
+   "categoria": "Motherboard",
+   "opendb_id": "127513aa-3cbb-4faf-ae4d-3ca310b0eb26"
+  },
+  "mb-z790-ud": {
+   "categoria": "Motherboard",
+   "opendb_id": "bd01b18d-09a4-4eda-b7dd-3be9822ab529"
+  },
+  "ram-fury-d5-16": {
+   "categoria": "RAM",
+   "opendb_id": "922b8573-7199-4063-b7aa-484f790aa5b4"
+  },
+  "ram-fury-d5-32": {
+   "categoria": "RAM",
+   "opendb_id": "84427fd2-d30e-4ade-8bd2-d5b1094bf09e"
+  },
+  "ram-lancer-d5-32": {
+   "categoria": "RAM",
+   "opendb_id": "9b609a0e-977b-4cbd-a0b8-499608d9a93c"
+  },
+  "ram-veng-d5-32": {
+   "categoria": "RAM",
+   "opendb_id": "693db7cd-a751-4f63-907e-b3917242b71f"
+  },
+  "ram-lpx-d4-32": {
+   "categoria": "RAM",
+   "opendb_id": "8069cf8c-4604-4cb2-94f3-0123957e9699"
+  },
+  "ssd-nv3-1t": {
+   "categoria": "Storage",
+   "opendb_id": "036ace82-80b8-4408-bde3-359bc999ee80"
+  },
+  "ssd-sn770-1t": {
+   "categoria": "Storage",
+   "opendb_id": "eebdf290-b1af-4432-ab43-e66b6afbe752"
+  },
+  "ssd-990pro-2t": {
+   "categoria": "Storage",
+   "opendb_id": "18e3b4f5-7f63-4cf9-a266-141344d2cd82"
+  },
+  "ssd-mx500-1t": {
+   "categoria": "Storage",
+   "opendb_id": "a3523898-c5d4-47fa-aa0a-55cc4b45031e"
+  },
+  "psu-a550bn": {
+   "categoria": "PSU",
+   "opendb_id": "5a1668b7-4339-4473-b693-560801373594"
+  },
+  "psu-cx650": {
+   "categoria": "PSU",
+   "opendb_id": "37cafcad-23ec-4dc2-945a-15ebfaf516b0"
+  },
+  "psu-core2-750": {
+   "categoria": "PSU",
+   "opendb_id": "5617c4bc-6cb9-4284-b39f-82ae6e47825d"
+  },
+  "psu-a750gl": {
+   "categoria": "PSU",
+   "opendb_id": "62108dd6-df4d-4df1-bb13-83644d858991"
+  },
+  "psu-rm850e": {
+   "categoria": "PSU",
+   "opendb_id": "3cb3a850-2b1f-4b75-b205-959244486164"
+  },
+  "psu-focus-1000": {
+   "categoria": "PSU",
+   "opendb_id": "b9ef5572-c8d9-4d08-ad8e-f371376ec443"
+  },
+  "psu-sf750": {
+   "categoria": "PSU",
+   "opendb_id": "3efcca16-9f79-4a85-a44e-a910968863c8"
+  },
+  "case-lancool-216": {
+   "categoria": "PCCase",
+   "opendb_id": "687a65ed-557d-4774-99e6-8ef308c9a1ba"
+  },
+  "case-h5-flow": {
+   "categoria": "PCCase",
+   "opendb_id": "68e63b0e-7ce6-4660-84c5-ef9ee8fb7f88"
+  },
+  "case-air903": {
+   "categoria": "PCCase",
+   "opendb_id": "be18fc71-e783-489b-a496-1a3073b84c41"
+  },
+  "case-q300l": {
+   "categoria": "PCCase",
+   "opendb_id": "14790124-e637-43a5-b47d-4551dd07d040"
+  },
+  "case-nr200p": {
+   "categoria": "PCCase",
+   "opendb_id": "cae5e2f6-7057-4968-a589-67229c722a42"
+  },
+  "clr-ak400": {
+   "categoria": "CPUCooler",
+   "opendb_id": "55036bf4-06d3-4b03-b08f-6e2abbd0d9b4"
+  },
+  "clr-pa120se": {
+   "categoria": "CPUCooler",
+   "opendb_id": "c252fb6f-5ede-4e6f-a294-89061dde4ab6"
+  },
+  "clr-nhd15": {
+   "categoria": "CPUCooler",
+   "opendb_id": "95f33860-0a64-4d74-82e0-5bfabefea62a"
+  },
+  "clr-lf3-360": {
+   "categoria": "CPUCooler",
+   "opendb_id": "e659af0a-6894-4348-ac74-500368adfa38"
+  }
+ }
+}
