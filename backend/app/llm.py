@@ -79,6 +79,8 @@ def _texto(system: str, user: str, schema: type[BaseModel] | None = None) -> str
             erro = exc
             chaves.falhou(id_, exc)
         logger.warning("LLM endpoint %s (%s) falhou, tentando o próximo: %s", id_.split(":")[1], eps[id_]["provider"], erro)
+    if eps:   # todas as chaves/provedores caíram: o app segue sem IA, mas a equipe precisa ver isso no log
+        logger.error("Todos os %d endpoints de LLM falharam; seguindo sem IA. Último erro: %s", len(eps), erro)
     raise erro
 
 
