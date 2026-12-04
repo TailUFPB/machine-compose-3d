@@ -32,6 +32,11 @@ jobs:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # imagem oficial com os navegadores e as bibliotecas de sistema já instalados: o "playwright install --with-deps"
+    # baixava pelo apt as dependências do WebKit e chegou a levar 28 min. A tag acompanha o @playwright/test do lockfile.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      options: --ipc=host
     # a suíte roda um teste por vez (a página mostra a última build criada); dividida em 4 máquinas, cada uma com sua API
     strategy:
       fail-fast: false
@@ -47,8 +52,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
-        working-directory: frontend
-      - run: pnpm exec playwright install --with-deps chromium webkit
         working-directory: frontend
       - run: pnpm build
         working-directory: frontend
