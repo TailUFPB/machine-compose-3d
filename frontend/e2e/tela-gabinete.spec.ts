@@ -72,6 +72,7 @@ async function salvo(page: Page) {
 }
 
 test("restaura upload, pausa e ativação por build; remoção persiste", async ({ page, request }) => {
+  test.slow();   // 25-40 s com GPU de software; no runner do CI (2 vCPU) passa dos 60 s
   const a = await criarBuild(request), b = await criarBuild(request);
   await abrirControles(page, a);
   await page.locator('details input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/cores.gif"));
@@ -144,6 +145,7 @@ test("mídia de link restaura sem acessar novamente o site externo", async ({ pa
 });
 
 test("revisão visual desktop e celular, teclado e vistas explodidas", async ({ page, request }, testInfo) => {
+  test.slow();   // 25-40 s com GPU de software; no runner do CI (2 vCPU) passa dos 60 s
   const id = await criarBuild(request); const erros = await abrirControles(page, id);
   const orbita = page.getByRole("button", { name: "Escolher Órbita" });
   await orbita.focus(); await page.keyboard.press("Enter");
