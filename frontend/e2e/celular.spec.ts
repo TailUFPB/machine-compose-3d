@@ -205,6 +205,9 @@ test.describe("celular", () => {
       const info = gl?.getExtension("WEBGL_debug_renderer_info");
       return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "desconhecido";
     });
+    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
+    // sem GPU a cena desenha em ritmo reduzido de propósito (Cena3D, RitmoSoftware): a medida não diz nada
+    test.skip(software, `benchmark de quadros precisa de GPU (renderizador: ${renderizador})`);
     const parado = await medir(page);
     const caixa = (await cena(page).locator("canvas").boundingBox())!;
     const [cx, cy] = [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2];
@@ -221,8 +224,7 @@ test.describe("celular", () => {
     const relato = `celular emulado (CPU 4×) · renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
-    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
-    const piso = software ? 10 : 30;
+    const piso = 30;
     expect(parado, relato).toBeGreaterThanOrEqual(piso);
     expect(girando, relato).toBeGreaterThanOrEqual(piso);
   });

@@ -136,6 +136,9 @@ test.describe("build do seed", () => {
       const info = gl?.getExtension("WEBGL_debug_renderer_info");
       return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "desconhecido";
     });
+    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
+    // sem GPU a cena desenha em ritmo reduzido de propósito (Cena3D, RitmoSoftware): a medida não diz nada
+    test.skip(software, `benchmark de quadros precisa de GPU (renderizador: ${renderizador})`);
     const medir = () => page.evaluate(() => new Promise<number>((ok) => {
       let n = 0;
       const t0 = performance.now();
@@ -155,11 +158,10 @@ test.describe("build do seed", () => {
     const girando = await medindo;
     await page.mouse.up();
 
-    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
     const relato = `renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
-    const piso = software ? 10 : 30;
+    const piso = 30;
     expect(parado, relato).toBeGreaterThanOrEqual(piso);
     expect(girando, relato).toBeGreaterThanOrEqual(piso);
   });
