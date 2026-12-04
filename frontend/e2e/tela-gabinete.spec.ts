@@ -14,7 +14,7 @@ const pixels = (page: Page) => page.getByRole("img", { name: "Prévia da mídia 
 
 test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) => {
   const id = await criarBuild(request), erros = await abrirControles(page, id);
-  const upload = page.locator('input[type="file"]');
+  const upload = page.locator('details input[type="file"]');
   await upload.setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
   await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
@@ -43,7 +43,7 @@ test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) 
 test("arquivo inválido preserva mídia anterior e informa erro", async ({ page, request }) => {
   const id = await criarBuild(request); await abrirControles(page, id);
   await page.getByRole("button", { name: "Usar imagem inicial" }).click();
-  await page.locator('input[type="file"]').setInputFiles({ name: "falso.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
+  await page.locator('details input[type="file"]').setInputFiles({ name: "falso.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
   await expect(page.locator("details").getByRole("alert")).toContainText("conteúdo");
   await expect(page.getByRole("img", { name: "Prévia da mídia da tela" })).toBeVisible();
 });
@@ -74,7 +74,7 @@ async function salvo(page: Page) {
 test("restaura upload, pausa e ativação por build; remoção persiste", async ({ page, request }) => {
   const a = await criarBuild(request), b = await criarBuild(request);
   await abrirControles(page, a);
-  await page.locator('input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/cores.gif"));
+  await page.locator('details input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/cores.gif"));
   await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
   await page.getByRole("button", { name: "Pausar GIF" }).click();
   await page.getByLabel("Exibir tela no gabinete").uncheck(); await salvo(page);
@@ -199,7 +199,7 @@ test("preferência de movimento reduzido inicia GIF pausado", async ({ page, req
 
 test("JPEG e WebP carregam; dimensões excessivas e GIF corrompido são recusados", async ({ page, request }) => {
   const id = await criarBuild(request); const erros = await abrirControles(page, id);
-  const input = page.locator('input[type="file"]');
+  const input = page.locator('details input[type="file"]');
   for (const arquivo of ["retrato.jpg", "retrato.webp"]) {
     await input.setInputFiles(path.resolve(`e2e/fixtures/${arquivo}`));
     await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
@@ -212,15 +212,16 @@ test("JPEG e WebP carregam; dimensões excessivas e GIF corrompido são recusado
 });
 
 test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, request }, testInfo) => {
+  test.slow();   // GIF de 80 quadros 640×360: sem GPU (CI) a decodificação divide a CPU com a cena
   const id = await criarBuild(request); const erros = await abrirControles(page, id);
   await page.getByRole("button", { name: "Escolher TAIL (GIF)" }).click();
-  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 30_000 });
   const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
   await page.getByRole("button", { name: "Pausar GIF" }).click(); await page.waitForTimeout(80);
   const parado = await imagem(); await page.waitForTimeout(250); expect(await imagem()).toBe(parado);
   await salvo(page); await reabrir(page, id);
-  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("details")).toContainText("TAIL (GIF)");
   await irParaVista(page, "lateral"); await page.waitForTimeout(1000);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("tail-gabinete.png") });
@@ -228,14 +229,14 @@ test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, req
 });
 
 test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabinete", async ({ page, request }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(240_000);   // seis GIFs grandes em sequência; sem GPU (CI) cada um leva até ~30 s
   const id = await criarBuild(request), erros = await abrirControles(page, id);
   const galeria = page.getByRole("group", { name: "Galeria de mídias" });
   await expect(galeria.getByRole("button")).toHaveCount(10);
   const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   for (const nome of ["Construção", "Coração", "RGB", "Energia", "Asas"]) {
     await galeria.getByRole("button", { name: `Escolher TAIL — ${nome} (GIF)` }).click();
-    await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 15_000 });
+    await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 45_000 });
     await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
     await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
     const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
@@ -249,16 +250,16 @@ test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabi
   }
   // Inclui a maior animação (180 quadros) na restauração por build.
   await galeria.getByRole("button", { name: "Escolher TAIL — Construção (GIF)" }).click();
-  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 15_000 });
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 45_000 });
   await salvo(page); await reabrir(page, id);
-  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 45_000 });
   await expect(page.locator("details")).toContainText("TAIL — Construção (GIF)");
   await page.locator("details").screenshot({ path: testInfo.outputPath("galeria-padrao.png") });
   expect(erros).toEqual([]);
 });
 
 test("baleia naturalista integra a galeria padrão, anima, pausa e restaura", async ({ page, request }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);   // 240 quadros 800×400
   const id = await criarBuild(request), erros = await abrirControles(page, id);
   const galeria = page.getByRole("group", { name: "Galeria de mídias" });
   await expect(galeria.getByRole("button")).toHaveCount(10);
@@ -281,6 +282,9 @@ test("baleia naturalista integra a galeria padrão, anima, pausa e restaura", as
 });
 
 test("resposta inicial atrasada não substitui a build com personalização selecionada", async ({ page, request }) => {
+  // A corrida só existe com o StrictMode do next dev (efeito de carga montado duas vezes). No CI o front roda o build
+  // de produção, com uma única carga: segurar a 1ª resposta travaria a página em vez de testar a corrida.
+  test.skip(Boolean(process.env.CI), "corrida só existe no next dev (StrictMode)");
   const a = await criarBuild(request); await criarBuild(request);
   let liberar: () => void = () => {};
   const gate = new Promise<void>((resolve) => { liberar = resolve; });
@@ -312,7 +316,7 @@ test("galeria destaca a seleção, restaura o destaque e limpa ao aplicar outra 
   await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Exibir tela no gabinete").uncheck();
   await expect(orbita).toHaveAttribute("aria-pressed", "true");
-  await page.locator('input[type="file"]').setInputFiles({ name: "quebrado.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
+  await page.locator('details input[type="file"]').setInputFiles({ name: "quebrado.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
   await expect(page.locator("details").getByRole("alert")).toBeVisible();
   await expect(orbita).toHaveAttribute("aria-pressed", "true");
   await faixas.focus(); await page.keyboard.press("Enter");
@@ -323,7 +327,7 @@ test("galeria destaca a seleção, restaura o destaque e limpa ao aplicar outra 
   await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("selecao-galeria.png"), fullPage: true });
-  await page.locator('input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
+  await page.locator('details input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
   await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
   await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true");

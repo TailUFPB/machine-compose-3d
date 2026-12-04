@@ -109,6 +109,9 @@ export async function buscarMidia(texto: string, signal?: AbortSignal): Promise<
   }
 }
 
+// Os quadros do GIF são lidos de volta (getImageData) um a um: canvas na CPU, fora da fila da GPU que a cena 3D ocupa.
+const LEITURA: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela> {
   const { parseGIF, decompressFrame } = await import("gifuct-js");
   try {
@@ -129,21 +132,22 @@ async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela>
     }
     if (pixels > TELA.maxPixelsDecodificados) throw new Error("GIF muito pesado para animar. Reduza dimensões ou quadros.");
     const composto = document.createElement("canvas"); composto.width = w; composto.height = h;
-    const ctx = composto.getContext("2d")!;
-    const patch = document.createElement("canvas"), canvas = novoCanvas(), saida = canvas.getContext("2d")!;
+    const ctx = composto.getContext("2d", LEITURA)!;
+    const patch = document.createElement("canvas"), canvas = novoCanvas(), saida = canvas.getContext("2d", LEITURA)!;
     const tamanhoCache = dimensoesCacheGif(recorte.largura, recorte.altura, frames.length);
     const reduzCache = tamanhoCache.largura !== recorte.largura || tamanhoCache.altura !== recorte.altura;
     const cache = document.createElement("canvas");
     cache.width = tamanhoCache.largura; cache.height = tamanhoCache.altura;
-    const cacheCtx = cache.getContext("2d")!;
+    const cacheCtx = cache.getContext("2d", LEITURA)!;
     cacheCtx.imageSmoothingQuality = saida.imageSmoothingQuality = "high";
     const quadros: { imagem: ImageData; demora: number }[] = [];
+    let pausa = performance.now();
     for (const [i, f] of frames.entries()) {
       signal?.throwIfAborted();
       const frame = decompressFrame(f, gif.gct, true), d = frame.dims;
       const anterior = frame.disposalType === 3 ? ctx.getImageData(0, 0, w, h) : null;
       patch.width = d.width; patch.height = d.height;
-      patch.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(frame.patch), d.width, d.height), 0, 0);
+      patch.getContext("2d", LEITURA)!.putImageData(new ImageData(new Uint8ClampedArray(frame.patch), d.width, d.height), 0, 0);
       ctx.drawImage(patch, d.left, d.top);
       desenharImagem(saida, composto, w, h);
       let imagem: ImageData;
@@ -154,7 +158,8 @@ async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela>
       quadros.push({ imagem, demora: Math.max(20, frame.delay || 100) / 1000 });
       if (frame.disposalType === 2) ctx.clearRect(d.left, d.top, d.width, d.height);
       if (anterior) ctx.putImageData(anterior, 0, 0);
-      if (i % 8 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      // devolve a vez à página a cada ~100 ms de trabalho (não a cada N quadros: cada pausa pode esperar um quadro da cena 3D)
+      if (performance.now() - pausa > 100) { await new Promise<void>((resolve) => setTimeout(resolve, 0)); pausa = performance.now(); }
     }
     composto.width = patch.width = 0;
     let indice = 0, tempo = 0;

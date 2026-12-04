@@ -1,7 +1,7 @@
 // Celular na cena 3D (docs/superpowers/specs/2026-11-14-celular-design.md): toque no lugar
 // do hover, 1 dedo rola a página e 2 dedos giram e aproximam.
 import { type CDPSession, type Page, expect, test } from "@playwright/test";
-import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild, irParaVista } from "./apoio";
+import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild, esperarCameraEstavel, irParaVista } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const CELULAR = { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } };
@@ -104,7 +104,7 @@ test.describe("celular", () => {
     await abrirCena(page, await criarBuild(request));
     await irParaVista(page, "frente");
     await cena(page).locator("canvas").scrollIntoViewIfNeeded();   // o gesto precisa cair dentro da janela
-    await page.waitForTimeout(1500);
+    await esperarCameraEstavel(page);   // sem GPU a transição da vista só assenta no quadro seguinte
     const antes = await camera(page);
     const alvoAntes = await page.locator("canvas[data-alvo]").getAttribute("data-alvo");
     const c = await canvas(page);
@@ -133,6 +133,7 @@ test.describe("celular", () => {
   });
 
   test("cabo ainda não ligado não engole o toque: no passo a passo, o toque acha o mesmo que o mouse", async ({ page, request }) => {
+    test.slow();   // sem GPU (CI), cada ponto da grade leva segundos
     await page.emulateMedia({ reducedMotion: "reduce" });
     await abrirCena(page, await criarBuild(request));
     await page.getByTestId("tutorial").click();
@@ -140,8 +141,8 @@ test.describe("celular", () => {
     await page.waitForTimeout(2000);
     const c = await canvas(page);
     const diferentes: string[] = [];
-    for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
-      const p: [number, number] = [Math.round(c.x + (c.width * i) / 8), Math.round(c.y + (c.height * j) / 8)];
+    for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) {   // grade 5×5 sobre o canvas
+      const p: [number, number] = [Math.round(c.x + (c.width * i) / 6), Math.round(c.y + (c.height * j) / 6)];
       await page.touchscreen.tap(c.x + 2, c.y + 2);   // limpa o toque anterior (canto vazio)
       await page.mouse.move(...p);
       await page.waitForTimeout(80);
@@ -204,6 +205,9 @@ test.describe("celular", () => {
       const info = gl?.getExtension("WEBGL_debug_renderer_info");
       return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "desconhecido";
     });
+    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
+    // sem GPU a cena desenha em ritmo reduzido de propósito (Cena3D, RitmoSoftware): a medida não diz nada
+    test.skip(software, `benchmark de quadros precisa de GPU (renderizador: ${renderizador})`);
     const parado = await medir(page);
     const caixa = (await cena(page).locator("canvas").boundingBox())!;
     const [cx, cy] = [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2];
@@ -220,8 +224,7 @@ test.describe("celular", () => {
     const relato = `celular emulado (CPU 4×) · renderizador: ${renderizador} · parado: ${parado.toFixed(1)} q/s · girando: ${girando.toFixed(1)} q/s`;
     test.info().annotations.push({ type: "quadros por segundo", description: relato });
     console.log(relato);
-    const software = renderizador === "desconhecido" || SOFTWARE_RENDERER_RE.test(renderizador);
-    const piso = software ? 10 : 30;
+    const piso = 30;
     expect(parado, relato).toBeGreaterThanOrEqual(piso);
     expect(girando, relato).toBeGreaterThanOrEqual(piso);
   });

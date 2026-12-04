@@ -328,6 +328,7 @@ function Foco({ alvo, distancia, vez = 0, direcao }: { alvo: Vec3; distancia: nu
     if (!controls) return;
     const pos = camera.position.toArray().map((v) => v.toFixed(2)).join();   // onde a câmera está (teste de navegador)
     if (tela.dataset.camera !== pos) tela.dataset.camera = pos;
+    tela.dataset.quadro = String((Number(tela.dataset.quadro) || 0) + 1);   // quadros desenhados: o teste espera quadros, não tempo
     const alvoAgora = controls.target.toArray().map((v) => v.toFixed(2)).join();   // onde a câmera olha (teste de navegador)
     if (tela.dataset.alvo !== alvoAgora) tela.dataset.alvo = alvoAgora;
     if (desde.current.chave !== chave) desde.current = { chave, t: clock.elapsedTime, fim: false };
@@ -452,6 +453,41 @@ interface Props {
   onAdesivo?: () => void;
 }
 
+/** Sem placa de vídeo, cada quadro trava a página por centenas de ms: desenha sob demanda e deixa a página
+ *  livre entre um quadro e outro pelo mesmo tempo que o quadro levou. As animações seguem o relógio, só com menos quadros. */
+function RitmoSoftware() {
+  const invalidate = useThree((s) => s.invalidate);
+  const gl = useThree((s) => s.gl);
+  const inicio = useRef(0);
+  useFrame(() => { inicio.current = performance.now(); });
+  useEffect(() => {
+    let vivo = true, espera: ReturnType<typeof setTimeout> | undefined, quadro = 0;
+    const pixel = new Uint8Array(4);
+    const proximo = () => {
+      if (!vivo) return;
+      const pedido = performance.now();
+      invalidate();
+      quadro = requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!vivo) return;
+        // lê 1 pixel: só volta quando a GPU (em software) terminou o quadro, então a pausa seguinte é livre de fato
+        const ctx = gl.getContext();
+        ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
+        const levou = inicio.current >= pedido ? performance.now() - inicio.current : 100;   // quadro pulado: não usa horário antigo
+        espera = setTimeout(proximo, Math.min(4000, Math.max(100, levou)));
+      }));
+    };
+    proximo();
+    return () => { vivo = false; cancelAnimationFrame(quadro); clearTimeout(espera); };
+  }, [invalidate, gl]);
+  return null;
+}
+
+const SOFTWARE_RE = /swiftshader|llvmpipe|lavapipe|softpipe|software/i;
+function rendererEmSoftware(ctx: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = ctx.getExtension("WEBGL_debug_renderer_info");
+  return SOFTWARE_RE.test(String(ctx.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : ctx.RENDERER)));
+}
+
 export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, destaque = null, onDestaque, previa = null, escNoPainel = false, folga = null, fluxoLigado: fluxoProp, onFluxo, sobre, onAdesivo }: Props) {
   const tela = useTelaGabinete(buildId);
   const [fluxoLocal, setFluxoLocal] = useState(false);
@@ -528,6 +564,8 @@ export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, de
   const [ledLigado, setLedLigado] = useState(true);
   const [legendaAberta, setLegendaAberta] = useState(false);
   const [contextoPerdido, setContextoPerdido] = useState(false);
+  // WebGL em software (sem placa de vídeo: SwiftShader, llvmpipe): sem sombras e em 1x, senão a cena cai para ~3 quadros/s
+  const [renderLeve, setRenderLeve] = useState(false);
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const ponteiroInicio = useRef<{ x: number; y: number } | null>(null);
   const arrastouCanvas = useRef(false);
@@ -819,7 +857,7 @@ export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, de
             Contexto 3D interrompido pelo navegador. Aguardando restauração automática da placa gráfica…
           </div>
         )}
-        <SemWebGL><Canvas shadows="percentage" dpr={[1, 2]}
+        <SemWebGL><Canvas shadows={renderLeve ? false : "percentage"} dpr={renderLeve ? 1 : [1, 2]} frameloop={renderLeve ? "demand" : "always"}
           gl={{ powerPreference: "high-performance", toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
           camera={{ position: CAM_INICIAL.toArray(), fov: 45 }}
           onPointerDown={(e) => { ultimoDedo.current = e.pointerType === "touch"; ponteiroInicio.current = { x: e.clientX, y: e.clientY }; arrastouCanvas.current = false; }}
@@ -838,11 +876,13 @@ export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, de
             gl.toneMapping = ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.05;
             gl.outputColorSpace = SRGBColorSpace;
+            setRenderLeve(rendererEmSoftware(gl.getContext()));
             gl.domElement.setAttribute("role", "img");
             gl.domElement.setAttribute("aria-label", "Montagem 3D da build");
             gl.domElement.setAttribute("aria-describedby", idDescricao);
             setCanvasEl(gl.domElement);
           }}>
+          {renderLeve && <RitmoSoftware />}
           <hemisphereLight key={`hemi-${luz}`} args={[LUZES[luz].ceu, LUZES[luz].chao, LUZES[luz].hemi]} />   {/* céu frio em cima, chão escuro embaixo: dá volume às faces */}
           <directionalLight position={[5, 8, 5]} color={LUZES[luz].sol} intensity={LUZES[luz].forca} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005}
             shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-camera-near={1} shadow-camera-far={25} />
