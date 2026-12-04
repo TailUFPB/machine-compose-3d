@@ -262,6 +262,9 @@ test.describe("API e seed de perfis visuais", () => {
   });
 });
 
+// Os controles e a janela de peças ficam por cima do canvas: o snapshot é só da peça renderizada.
+const SO_CANVAS = ".cena-barra, .cena-rodape, .janela-painel, .etiqueta, .legenda, .editor-adesivo { visibility: hidden !important; }";
+
 test.describe("snapshots e dimensões por perfil", () => {
   for (const chave of PERFIS_PRINCIPAIS) {
     test(`perfil ${chave}: snapshot visual e bounding box contra specs.dimensoes`, async ({
@@ -329,6 +332,7 @@ test.describe("snapshots e dimensões por perfil", () => {
       if (browserName === "chromium" && !testInfo.project.use.hasTouch) {
         const tela = page.getByTestId("cena").locator("canvas");
         await tela.scrollIntoViewIfNeeded();
+        await page.addStyleTag({ content: SO_CANVAS });
         await expect(tela).toHaveScreenshot(`perfil-${slugDe(chave)}.png`, {
           maxDiffPixelRatio: 0.02,
           animations: "disabled",
@@ -373,6 +377,7 @@ test.describe("snapshots e dimensões por perfil", () => {
     if (browserName === "chromium" && !testInfo.project.use.hasTouch) {
       const tela = page.getByTestId("cena").locator("canvas");
       await tela.scrollIntoViewIfNeeded();
+      await page.addStyleTag({ content: SO_CANVAS });
       await expect(tela).toHaveScreenshot("perfil-generico-null.png", {
         maxDiffPixelRatio: 0.02,
         animations: "disabled",
