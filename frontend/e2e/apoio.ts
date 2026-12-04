@@ -50,7 +50,7 @@ export async function irParaVista(page: Page, v: "livre" | "frente" | "lateral" 
   await expect(botao).toHaveAttribute("data-vista", v);
 }
 
-/** Aguarda a transição do foco (1,2 s) e confirma que `data-camera` e `data-alvo` ficaram iguais por 1,2 s (vale também sem GPU, com poucos quadros). */
+/** Aguarda a transição do foco (1,2 s) e confirma que `data-camera` e `data-alvo` ficaram iguais por 2 quadros desenhados (vale também sem GPU, com poucos quadros). */
 export async function esperarCameraEstavel(page: Page, esperaMinimaMs = 1300): Promise<void> {
   if (esperaMinimaMs > 0) await page.waitForTimeout(esperaMinimaMs);
   await page.evaluate(
@@ -61,15 +61,15 @@ export async function esperarCameraEstavel(page: Page, esperaMinimaMs = 1300): P
           resolve();
           return;
         }
-        // estável = mesmo valor por mais tempo que o maior intervalo entre quadros (sem GPU a cena desenha ~1 quadro/s)
-        let anterior = `${canvas.dataset.camera ?? ""}|${canvas.dataset.alvo ?? ""}`;
+        // estável = câmera igual por 2 quadros desenhados (data-quadro): sem GPU a cena desenha poucos quadros por segundo
+        const ler = () => `${canvas.dataset.camera ?? ""}|${canvas.dataset.alvo ?? ""}`;
+        const quadro = () => Number(canvas.dataset.quadro) || 0;
+        let anterior = ler(), desde = quadro();
         const t0 = performance.now();
-        let desde = t0;
         const verificar = () => {
-          const agora = performance.now();
-          const atual = `${canvas.dataset.camera ?? ""}|${canvas.dataset.alvo ?? ""}`;
-          if (atual !== anterior) { anterior = atual; desde = agora; }
-          if ((agora - desde >= 1200 && canvas.dataset.camera && canvas.dataset.alvo) || agora - t0 > 10000) {
+          const atual = ler();
+          if (atual !== anterior) { anterior = atual; desde = quadro(); }
+          if ((quadro() - desde >= 2 && canvas.dataset.camera && canvas.dataset.alvo) || performance.now() - t0 > 20000) {
             resolve();
             return;
           }

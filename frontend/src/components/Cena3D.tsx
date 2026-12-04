@@ -328,6 +328,7 @@ function Foco({ alvo, distancia, vez = 0, direcao }: { alvo: Vec3; distancia: nu
     if (!controls) return;
     const pos = camera.position.toArray().map((v) => v.toFixed(2)).join();   // onde a câmera está (teste de navegador)
     if (tela.dataset.camera !== pos) tela.dataset.camera = pos;
+    tela.dataset.quadro = String((Number(tela.dataset.quadro) || 0) + 1);   // quadros desenhados: o teste espera quadros, não tempo
     const alvoAgora = controls.target.toArray().map((v) => v.toFixed(2)).join();   // onde a câmera olha (teste de navegador)
     if (tela.dataset.alvo !== alvoAgora) tela.dataset.alvo = alvoAgora;
     if (desde.current.chave !== chave) desde.current = { chave, t: clock.elapsedTime, fim: false };
@@ -472,7 +473,7 @@ function RitmoSoftware() {
         const ctx = gl.getContext();
         ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
         const levou = inicio.current >= pedido ? performance.now() - inicio.current : 100;   // quadro pulado: não usa horário antigo
-        espera = setTimeout(proximo, Math.min(1000, Math.max(100, levou)));
+        espera = setTimeout(proximo, Math.min(4000, Math.max(100, levou)));
       }));
     };
     proximo();
