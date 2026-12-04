@@ -14,7 +14,7 @@ const pixels = (page: Page) => page.getByRole("img", { name: "Prévia da mídia 
 
 test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) => {
   const id = await criarBuild(request), erros = await abrirControles(page, id);
-  const upload = page.locator('input[type="file"]');
+  const upload = page.locator('details input[type="file"]');
   await upload.setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
   await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
@@ -43,7 +43,7 @@ test("upload, GIF animado/pausado, link e remoção", async ({ page, request }) 
 test("arquivo inválido preserva mídia anterior e informa erro", async ({ page, request }) => {
   const id = await criarBuild(request); await abrirControles(page, id);
   await page.getByRole("button", { name: "Usar imagem inicial" }).click();
-  await page.locator('input[type="file"]').setInputFiles({ name: "falso.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
+  await page.locator('details input[type="file"]').setInputFiles({ name: "falso.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
   await expect(page.locator("details").getByRole("alert")).toContainText("conteúdo");
   await expect(page.getByRole("img", { name: "Prévia da mídia da tela" })).toBeVisible();
 });
@@ -74,7 +74,7 @@ async function salvo(page: Page) {
 test("restaura upload, pausa e ativação por build; remoção persiste", async ({ page, request }) => {
   const a = await criarBuild(request), b = await criarBuild(request);
   await abrirControles(page, a);
-  await page.locator('input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/cores.gif"));
+  await page.locator('details input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/cores.gif"));
   await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
   await page.getByRole("button", { name: "Pausar GIF" }).click();
   await page.getByLabel("Exibir tela no gabinete").uncheck(); await salvo(page);
@@ -199,7 +199,7 @@ test("preferência de movimento reduzido inicia GIF pausado", async ({ page, req
 
 test("JPEG e WebP carregam; dimensões excessivas e GIF corrompido são recusados", async ({ page, request }) => {
   const id = await criarBuild(request); const erros = await abrirControles(page, id);
-  const input = page.locator('input[type="file"]');
+  const input = page.locator('details input[type="file"]');
   for (const arquivo of ["retrato.jpg", "retrato.webp"]) {
     await input.setInputFiles(path.resolve(`e2e/fixtures/${arquivo}`));
     await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
@@ -312,7 +312,7 @@ test("galeria destaca a seleção, restaura o destaque e limpa ao aplicar outra 
   await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Exibir tela no gabinete").uncheck();
   await expect(orbita).toHaveAttribute("aria-pressed", "true");
-  await page.locator('input[type="file"]').setInputFiles({ name: "quebrado.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
+  await page.locator('details input[type="file"]').setInputFiles({ name: "quebrado.png", mimeType: "image/png", buffer: Buffer.from("não é PNG") });
   await expect(page.locator("details").getByRole("alert")).toBeVisible();
   await expect(orbita).toHaveAttribute("aria-pressed", "true");
   await faixas.focus(); await page.keyboard.press("Enter");
@@ -323,7 +323,7 @@ test("galeria destaca a seleção, restaura o destaque e limpa ao aplicar outra 
   await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("selecao-galeria.png"), fullPage: true });
-  await page.locator('input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
+  await page.locator('details input[type="file"]').setInputFiles(path.resolve("e2e/fixtures/retrato.png"));
   await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta");
   await expect(galeria.locator('[aria-pressed="true"]')).toHaveCount(0);
   await orbita.click(); await expect(orbita).toHaveAttribute("aria-pressed", "true");
