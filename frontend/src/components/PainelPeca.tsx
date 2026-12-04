@@ -7,6 +7,8 @@ import { api, type Build, type Cena, type CenaPrevia, type Componente, type Folg
 import { brl, TIPOS } from "@/lib/formato";
 import { bloqueioTroca, diferencaConflitos, fluxoQueMuda, folgasQueMudam, linhasFluxo, linhasPainel, resumoFicha, textoFolga } from "@/lib/painel";
 import { ErroBloco, OfertasPeca, useAcao } from "./Paineis";
+import Sticker from "./Sticker";
+import Recolher from "./Recolher";
 
 export interface PainelProps {
   build: Build;
@@ -51,7 +53,7 @@ export default function PainelPeca(props: PainelProps) {
                 aria-label={`${l.nome}, abrir detalhes`}
                 onMouseEnter={() => onDestaque(l.id)} onFocus={() => onDestaque(l.id)} onBlur={() => onDestaque(null)}
                 onClick={() => onAberta(l.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAberta(l.id); } }}>
-                <span className="linha1">{l.conflito && <span className="pill neg" title="Em conflito na cena">!</span>} {l.nome}</span>
+                <span className="linha1"><Sticker tipo={l.tipo} />{l.conflito && <span className="pill neg" title="Em conflito na cena">!</span>} {l.nome}</span>
                 <span className="dir">{l.preco == null ? <span className="vazio">sem preço</span> : <span className="num">{brl(l.preco)}</span>}
                   {l.quantidade > 1 && <small>{l.quantidade} un.</small>}</span>
                 <span className="linha2">{TIPOS[l.tipo]}{l.travada && " · travada"}{l.jaTenho && " · já tenho"}</span>
@@ -116,7 +118,7 @@ function Detalhe(props: PainelProps) {
   return (
     <div data-testid="detalhe-peca">
       <button className="btn texto pequeno" onClick={() => onAberta(null)}>Voltar à lista</button>
-      <h2 className="painel-titulo">{c.nome}</h2>
+      <h2 className="painel-titulo"><Sticker tipo={c.tipo} />{c.nome}</h2>
       <p className="muted">{TIPOS[c.tipo]}{item.quantidade > 1 && ` · ${item.quantidade} unidades`}</p>
       {ficha.length > 0 && (
         <dl className="ficha">{ficha.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>
@@ -127,7 +129,7 @@ function Detalhe(props: PainelProps) {
       <p>{item.justificativa ?? "escolhida por você"}</p>
       <ErroBloco erro={erro} />
       {bloqueio && <p className="aviso-bloco">Para trocar ou remover: {bloqueio}.</p>}
-      {trocando && <Trocar {...props} de={id} />}
+      <Recolher aberto={trocando}><Trocar {...props} de={id} /></Recolher>
       <div className="acoes">
         <button className="btn" data-testid="trocar" aria-pressed={trocando} disabled={!!bloqueio}
           onClick={() => { if (trocando) onCancelarPrevia(); setTrocando(!trocando); }}>Trocar</button>

@@ -143,7 +143,7 @@ test.describe("celular", () => {
     const diferentes: string[] = [];
     for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) {   // grade 5×5 sobre o canvas
       const p: [number, number] = [Math.round(c.x + (c.width * i) / 6), Math.round(c.y + (c.height * j) / 6)];
-      await page.touchscreen.tap(c.x + 2, c.y + 2);   // limpa o toque anterior (canto vazio)
+      await page.touchscreen.tap(c.x + 2, c.y + c.height / 2);   // limpa o toque anterior (borda vazia; o canto fica fora do canvas pelo arredondamento da .cena)
       await page.mouse.move(...p);
       await page.waitForTimeout(80);
       const peloMouse = (await etiqueta(page).count()) ? await etiqueta(page).textContent() : null;

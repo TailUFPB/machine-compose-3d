@@ -12,6 +12,8 @@ import { ultimaVence } from "@/lib/painel";
 import { MODOS, rotuloBuild } from "@/lib/formato";
 
 import PainelPeca, { idDaChave } from "@/components/PainelPeca";
+import GuiaMontagem from "@/components/GuiaMontagem";
+import Sticker from "@/components/Sticker";
 
 const Cena3D = dynamic(() => import("@/components/Cena3D"), { ssr: false, loading: () => <span className="carregando" /> });
 
@@ -28,18 +30,9 @@ const ETAPAS = [
 const INICIO = "pecas";
 const conhecida = (v: string) => v === "nova" || ETAPAS.some((e) => e.id === v);
 
-/** Marca: um gabinete visto de frente com a ventoinha, no matiz dos dados. */
+/** Marca: o nome em serifada itálica; o ponto laranja vem do CSS. */
 function Marca({ onClick }: { onClick: () => void }) {
-  return (
-    <a className="marca" href="#" onClick={(e) => { e.preventDefault(); onClick(); }}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-        <rect x="5" y="2" width="14" height="20" rx="2" fill="#66c0f4" />
-        <circle cx="12" cy="14" r="4" stroke="#171a21" strokeWidth="1.8" />
-        <path d="M8.5 6h7" stroke="#171a21" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-      Monta PC
-    </a>
-  );
+  return <a className="marca" href="#" onClick={(e) => { e.preventDefault(); onClick(); }}><Sticker tipo="energia" />Monta PC</a>;
 }
 
 /** Troca de aba com View Transition nativa: o canvas anima até a largura nova (a aba 3D ocupa a tela toda). */
@@ -89,6 +82,15 @@ export default function Pagina() {
   const [erroPrevia, setErroPrevia] = useState<string | null>(null);
   const senhaPrevia = useRef(ultimaVence());
   const agenteAcao = useAcao();
+
+  useEffect(() => {   // a grade do papel acende em volta do cursor (globals.css lê --mx e --my)
+    const mover = (e: PointerEvent) => {
+      document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+    };
+    addEventListener("pointermove", mover);
+    return () => removeEventListener("pointermove", mover);
+  }, []);
 
   useEffect(() => {
     let cancelado = false;
@@ -251,11 +253,12 @@ export default function Pagina() {
 
         {carregado && (vistaAtual === "nova" || vistaAtual === "metas") && (
           <>
-            <div className="titulo">
+            <div className="titulo titulo-ilustrado">
               <div>
                 <h1>{vistaAtual === "nova" ? "Nova build" : "Metas da build"}</h1>
                 <p className="sub">Defina o orçamento e como você quer escolher as peças. Depois da montagem, confira o desempenho na aba Jogos.</p>
               </div>
+              <GuiaMontagem etapa="metas" />
             </div>
             {vistaAtual === "nova"
               ? <Entrada key="nova" inicial={METAS_INICIAIS} onEnviar={criar} onCancelar={build ? () => navegar(INICIO) : undefined} rotulo="Criar build"

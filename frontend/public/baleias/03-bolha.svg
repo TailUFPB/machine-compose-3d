@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Bolha, baleia compacta e expressiva">
+  <g stroke="#1c3749" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#91cbd6" d="M59 97C38 88 23 92 17 71c21-7 40 1 46 17 2-20 17-32 35-30-2 16-13 26-28 37l16 9c2-30 28-51 61-51 41 0 69 23 69 56 0 32-34 53-77 50-46-4-79-22-80-62Z"/>
+    <path fill="#f1f0df" d="M86 128c29 15 69 19 102 5 10-4 19-12 27-21 0 29-31 50-75 47-24-2-44-11-54-24z" stroke="none"/>
+    <path fill="#69aabf" d="M124 113q-12 13 5 31c4 4 11 3 13-1 2-6-2-13 1-21"/>
+    <path fill="none" d="M182 118q10 8 23-5"/>
+    <ellipse cx="168" cy="94" rx="12" ry="16" fill="#f7f3e6"/>
+    <ellipse cx="173" cy="95" rx="5.5" ry="8" fill="#1c3749" stroke="none"/>
+    <path fill="#76c7bd" stroke="none" d="M181 105c4-3 12-2 14 3 1 4-6 6-11 4-4-1-6-4-3-7z"/>
+    <path d="M137 42c-7-13-1-24 9-29 1 12-1 22-9 29Zm10 2c7-13 16-16 26-12-7 10-16 14-26 12Z" fill="#7ed0c7" stroke="none"/>
+  </g>
+</svg>

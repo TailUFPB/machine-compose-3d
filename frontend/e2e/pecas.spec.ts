@@ -15,8 +15,13 @@ test("peças: abas em linha, slot com loja mais barata, resumo e seletor do slot
   await expect(resumo).toContainText("6 de 6 peças essenciais");
   await expect(resumo).toContainText(/R\$\s[\d.]+,\d\d/);
 
+  await gpu.getByText("Ajustar").click();   // quantidade, travar e remover ficam recolhidos
   await gpu.getByRole("button", { name: "Remover" }).click();
   await expect(gpu.getByTestId("item-rtx-5060-8g")).toHaveCount(0);
+  await gpu.getByRole("button", { name: "Escolher placa de vídeo" }).click();
+  await expect(gpu.locator(".recolher")).toHaveAttribute("data-aberto", "true");
+  await gpu.getByRole("button", { name: "Fechar placa de vídeo" }).click();
+  await expect(gpu.locator(".seletor")).toHaveCount(0);
   await gpu.getByRole("button", { name: "Escolher placa de vídeo" }).click();
   await gpu.getByRole("button", { name: /^Adicionar / }).first().click();
   await expect(gpu.locator(".item")).toHaveCount(1);

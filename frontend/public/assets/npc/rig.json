@@ -1,0 +1,22 @@
+{
+  "source": "/assets/npc/personagem.png",
+  "width": 1024,
+  "height": 1536,
+  "viewBox": [240, 80, 540, 1400],
+  "parts": [
+    {"id":"pe-esquerdo","name":"Pé esquerdo","parent":"perna-esquerda","pivot":[420,1352],"path":"M318 1334H495V1480H318Z"},
+    {"id":"pe-direito","name":"Pé direito","parent":"perna-direita","pivot":[600,1352],"path":"M535 1334H700V1480H535Z"},
+    {"id":"perna-esquerda","name":"Perna esquerda","parent":"quadril","pivot":[438,1058],"path":"M365 1048H507V1093H499V1158H482V1365H346V1210H358V1110Z"},
+    {"id":"perna-direita","name":"Perna direita","parent":"quadril","pivot":[576,1058],"path":"M505 1048H655V1110H668V1210H680V1365H538V1290H523V1158H513V1093Z"},
+    {"id":"quadril","name":"Quadril","parent":null,"pivot":[512,980],"path":"M368 945H655V1060H653V1090H533V1070H475V1090H368Z"},
+    {"id":"tronco","name":"Tronco e camiseta","parent":null,"pivot":[512,956],"path":"M374 570H650V682H666V775H646V943H631V989H392V1018H370V943H376V775H396V682H374Z"},
+    {"id":"antebraco-esquerdo","name":"Antebraço e mão esquerda","parent":"braco-esquerdo","pivot":[326,846],"path":"M265 825H380V1042H265Z"},
+    {"id":"antebraco-direito","name":"Antebraço e mão direita","parent":"braco-direito","pivot":[698,846],"path":"M644 825H760V1042H644Z"},
+    {"id":"braco-esquerdo","name":"Braço esquerdo","parent":null,"pivot":[365,640],"path":"M273 600H407V685H400V780H378V861H273Z"},
+    {"id":"braco-direito","name":"Braço direito","parent":null,"pivot":[660,640],"path":"M616 600H752V861H643V780H625V685H616Z"},
+    {"id":"cabeca","name":"Cabeça e cabelo","parent":null,"pivot":[512,573],"path":"M250 85H766V551H600V620H421V551H250Z","holes":["M393 353H478V436H393Z","M551 352H627V436H551Z","M460 475H563V510H460Z"]},
+    {"id":"olho-esquerdo","name":"Olho esquerdo","parent":"cabeca","pivot":[435,395],"path":"M393 353H478V436H393Z"},
+    {"id":"olho-direito","name":"Olho direito","parent":"cabeca","pivot":[589,395],"path":"M551 352H627V436H551Z"},
+    {"id":"boca","name":"Boca","parent":"cabeca","pivot":[512,493],"path":"M460 475H563V510H460Z"}
+  ]
+}

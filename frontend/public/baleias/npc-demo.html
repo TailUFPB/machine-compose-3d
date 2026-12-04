@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPC da oficina — demonstração</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#102330;color:#e5eadb;font:15px/1.6 system-ui,sans-serif}main{width:min(100%,820px)}h1{font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.045em;margin:0 0 6px}p{margin:0}.intro{color:#a1b7ba;margin-bottom:24px}.cena{background:#1c3441;border:2px solid #42616a;border-radius:14px 14px 5px 5px;position:relative;min-height:250px;overflow:hidden;display:grid;place-items:center}.cena:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#91b5b808 1px,transparent 1px) 0 0/24px 24px,linear-gradient(#91b5b808 1px,transparent 1px) 0 0/24px 24px;pointer-events:none}.cena img{width:min(75%,300px);display:block;position:relative}.dialogo{margin-top:-6px;position:relative;display:grid;grid-template-columns:115px minmax(0,1fr);gap:20px;background:#e1e3ce;color:#233c45;border:3px solid #6c8e8a;border-radius:8px;box-shadow:0 6px 0 #0a1c25;padding:18px}.retrato{width:115px;height:120px;border:2px solid #638684;background:#b8d0c3;overflow:hidden;border-radius:6px}.retrato img{width:210px;max-width:none;margin:-8px 0 0 -45px}.nome{display:inline-block;font-weight:800;font-size:19px;letter-spacing:-.03em;margin-bottom:4px}.fala{font-size:17px;min-height:76px;line-height:1.5}.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:2px solid #557a7e;border-radius:5px;background:#c6d5c0;color:#213e46;padding:8px 12px;font:600 14px/1.3 system-ui;cursor:pointer;box-shadow:0 2px 0 #789490}button:hover{background:#a9ccbf}button:focus-visible{outline:3px solid #d29a59;outline-offset:3px}button:active{transform:translateY(2px);box-shadow:none}.nota{color:#a1b7ba;font-size:13px;margin-top:18px}@media(max-width:540px){.dialogo{grid-template-columns:66px 1fr;padding:12px;gap:12px}.retrato{width:66px;height:76px}.retrato img{width:132px;margin:-4px 0 0 -30px}.fala{font-size:15px}.cena{min-height:200px}}
+</style>
+<main>
+  <h1>Seu parceiro de montagem.</h1><p class="intro">Uma demonstração de diálogo com o NPC da oficina.</p>
+  <div class="cena"><img src="07-npc.svg" alt="Baleia mecânica animada"></div>
+  <section class="dialogo" aria-label="Diálogo com o personagem">
+    <div class="retrato"><img src="07-npc.svg" alt=""></div>
+    <div><span class="nome">Nico</span><p class="fala" id="fala" aria-live="polite">E aí! Bora montar esse PC? Me conta primeiro o que você quer jogar. Assim a gente escolhe as peças certas.</p>
+      <div class="acoes"><button data-fala="orcamento">Tenho um orçamento</button><button data-fala="gpu">Escolhi uma GPU</button><button data-fala="pronto">Terminei a build</button></div>
+    </div>
+  </section>
+  <p class="nota">Protótipo ilustrativo — os botões simulam os momentos da montagem.</p>
+</main>
+<script>
+const falas={orcamento:'Beleza! A gente começa pelo orçamento e separa o dinheiro para as peças essenciais. Não precisa gastar tudo de uma vez.',gpu:'Boa escolha! Agora vamos conferir se ela cabe no gabinete e se a fonte consegue alimentar essa belezinha.',pronto:'Olha só que máquina! Vamos conferir a compatibilidade uma última vez antes de colocar os jogos para rodar.'};
+document.querySelectorAll('button[data-fala]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('#fala').textContent=falas[b.dataset.fala]}));
+</script>

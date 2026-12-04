@@ -147,6 +147,7 @@ test.describe("trocar com prévia", () => {
     const etapas = page.getByRole("navigation", { name: "Etapas" });
     await etapas.getByRole("link", { name: "Peças" }).click();
     const nv3 = page.locator(".item", { hasText: /NV3/ });
+    await nv3.getByText("Ajustar").click();
     await nv3.getByRole("button", { name: /^Remover/ }).click();
     await expect(nv3).toHaveCount(0);
     await etapas.getByRole("link", { name: "3D" }).click();

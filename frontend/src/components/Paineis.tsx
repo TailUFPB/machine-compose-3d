@@ -6,16 +6,15 @@ import {
 } from "@/lib/api";
 import { brl, brlRedondo, MODOS, rotuloBuild, SEVERIDADE, TIPOS } from "@/lib/formato";
 import Fluidez from "./Fluidez";
+import GuiaMontagem from "./GuiaMontagem";
+import Sticker from "./Sticker";
+import Recolher from "./Recolher";
 
 type Atualizar = (b: Build) => void;
 type Catalogo = Record<string, Componente>;
 
 const TIPOS_ESCOLHA: Tipo[] = ["cpu", "gpu", "placa_mae", "memoria", "armazenamento", "fonte", "gabinete", "cooler", "extra"];
 const SEV_PILL = { bloqueante: "neg", atencao: "aviso", sugestao: "" } as const;
-const pct = (v: number) => `${Math.round(v * 100)}%`;
-const minusculo = (t: Tipo) => TIPOS[t].toLowerCase();
-const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const juntar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
 
 export function ErroBloco({ erro, onTentar }: { erro: string | null; onTentar?: () => void }) {
   if (!erro) return null;
@@ -59,7 +58,7 @@ export function Entrada({ inicial, onEnviar, onCancelar, rotulo, rotuloOcupado }
   const { ocupado, erro, rodar } = useAcao();
   useEffect(() => setF(inicial), [inicial]);
   return (
-    <form className="card" onSubmit={(e) => { e.preventDefault(); rodar(async () => { await onEnviar(f); }); }}>
+    <form className="card estreito" onSubmit={(e) => { e.preventDefault(); rodar(async () => { await onEnviar(f); }); }}>
       <div className="form-grade">
         <label className="campo">
           <span>Orçamento</span>
@@ -316,12 +315,9 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
   // a frase do título: o achado do dia, calculado dos números que a tela mostra
   let achado: ReactNode = vazia ? "Sem peças ainda. Monte com o agente ou escolha peça por peça." : null;
   if (!vazia && res) {
-    const topo = partes.slice(0, 2);
-    const fatia = topo.reduce((s, p) => s + p.valor, 0) / (res.total || 1);
     achado = (
       <>
         {res.cabe ? <>Cabe no orçamento, <strong>sobram {brl(res.diferenca)}</strong>. </> : <><strong className="neg">Passa {brl(-res.diferenca)} do orçamento.</strong> </>}
-        {topo.length === 2 && `${maiuscula(juntar(topo.map((p) => minusculo(p.tipo))))} são ${pct(fatia)} do total. `}
         {fps && fps.length > 0 && (abaixo.length ? `${abaixo.length} de ${fps.length} jogos ficam abaixo de ${alvo} FPS.` : `Todos os jogos passam de ${alvo} FPS.`)}
       </>
     );
@@ -329,15 +325,16 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
 
   return (
     <>
-      <div className="titulo">
+      <div className="titulo capa">
         <div>
           <h1>Build de {rotuloBuild(build)}</h1>
           {achado && <p className="sub">{achado}</p>}
+          <div className="acoes">
+            <button className={`btn ${vazia ? "primario" : ""}`} disabled={agente.ocupado} onClick={agente.rodar}>{agente.ocupado ? "Montando…" : rotuloAgente(build.modo, !vazia)}</button>
+            {sugerirJogos && <button className="btn primario" onClick={() => ir("jogos")}>Ver desempenho em jogos</button>}
+          </div>
         </div>
-        <div className="acoes">
-          <button className={`btn ${vazia ? "primario" : ""}`} disabled={agente.ocupado} onClick={agente.rodar}>{agente.ocupado ? "Montando…" : rotuloAgente(build.modo, !vazia)}</button>
-          {sugerirJogos && <button className="btn primario" onClick={() => ir("jogos")}>Ver desempenho em jogos</button>}
-        </div>
+        <GuiaMontagem etapa="pecas" ocupado={agente.ocupado} mensagem={agente.ocupado ? "Tô procurando combinações de peças. Já já a gente confere as opções!" : vazia ? "Bora começar? Você pode escolher cada peça ou pedir ajuda ao agente." : faltam.length ? `Boa! Ainda faltam ${faltam.length} ${faltam.length === 1 ? "peça essencial" : "peças essenciais"}. Vamos completar a máquina.` : "A base da máquina tá montada! Agora podemos conferir a compatibilidade e os jogos."} />
       </div>
       {agente.proposta}
       <ErroBloco erro={erro} />
@@ -345,20 +342,17 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
 
       <div className="duas">
         <div className="coluna">
-          <section className="card" aria-labelledby="pecas-titulo">
-            <div className="card-topo">
-              <h2 id="pecas-titulo">Peças</h2>
-              <span className="meta">Travada: o agente não troca. Já tenho: fica fora do total.</span>
-            </div>
+          <section className="card bancada-pecas" aria-labelledby="pecas-titulo">
+            <h2 id="pecas-titulo" className="sr">Peças</h2>
             <ul className="slots">
               {TIPOS_ESCOLHA.map((tipo) => {
                 const itens = itensDo(tipo);
                 const aqui = aberto === tipo;
                 const acao = aqui ? "Fechar" : !itens.length ? "Escolher" : TIPOS_VARIOS.has(tipo) ? "Adicionar" : "Trocar";
                 return (
-                  <li key={tipo} className="slot" data-testid={`slot-${tipo}`}>
+                  <li key={tipo} className="slot" data-tipo={tipo} data-aberto={aqui} data-preenchido={itens.length > 0} data-testid={`slot-${tipo}`}>
                     <div className="slot-topo">
-                      <h3>{TIPOS[tipo]}{!itens.length && ESSENCIAIS.includes(tipo) && <span className="pill aviso">Falta</span>}</h3>
+                      <h3><Sticker tipo={tipo} />{TIPOS[tipo]}{!itens.length && ESSENCIAIS.includes(tipo) && <span className="pill aviso">Falta</span>}</h3>
                       <button className="btn pequeno" aria-expanded={aqui} aria-label={`${acao} ${TIPOS[tipo].toLowerCase()}`} onClick={() => setAberto(aqui ? null : tipo)}>{acao}</button>
                     </div>
                     {itens.map((i) => {
@@ -368,25 +362,24 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
                       return (
                         <div key={i.componente_id} className={`item ${foco === i.componente_id ? "ativo" : ""}`} data-testid={`item-${i.componente_id}`}
                           onMouseEnter={() => setFoco(i.componente_id)} onMouseLeave={() => setFoco(null)}>
-                          <div>
-                            <span className="nome">{nome(i.componente_id)}</span>
-                            <span className="sub">
-                              {i.origem === "agente" && "Escolhida pelo agente · "}
-                              {i.ja_tenho ? "Já tenho, fora do total"
-                                : l ? <>Mais barata na <a href={linkOferta(l.componente_id, l.loja, l.url)} target="_blank" rel="noreferrer">{l.loja}</a> por <span className="num">{brl(l.preco_unit)}</span></>
-                                : res ? "Sem preço com fonte" : " "}
-                            </span>
-                          </div>
-                          <div className="preco">
+                          <span className="nome">{nome(i.componente_id)}</span>
+                          <span className="preco">
+                            <SeloOfertaUnica qtdLojas={c?.preco.qtd_lojas} />
+                            {i.travado && !i.ja_tenho && <span className="pill">Travada</span>}
                             <Preco v={c?.preco.med} />
-                            {c?.preco.min != null && <span className="sub">mín {brl(c.preco.min)}</span>}
-                            {ehOfertaUnica(c?.preco.qtd_lojas) && <span className="sub"><SeloOfertaUnica qtdLojas={c?.preco.qtd_lojas} /></span>}
-                          </div>
+                          </span>
+                          <span className="sub">
+                            {i.ja_tenho ? "Já tenho, fora do total"
+                              : l ? <>Mais barata na <a href={linkOferta(l.componente_id, l.loja, l.url)} target="_blank" rel="noreferrer">{l.loja}</a> por <span className="num">{brl(l.preco_unit)}</span></>
+                              : res ? "Sem preço com fonte" : " "}
+                          </span>
+                          <details className="ajustes">
+                            <summary>Ajustar</summary>
                           <div className="controles">
                             <label>Qtd <input type="number" min={1} max={8} value={i.quantidade} style={{ width: 60, height: 32 }} aria-label={`Quantidade de ${nome(i.componente_id)}`}
                               onChange={(e) => mudar(i.componente_id, { quantidade: +e.target.value })} /></label>
-                            <label><input type="checkbox" checked={i.travado} aria-label={`Travar ${nome(i.componente_id)}`} onChange={(e) => mudar(i.componente_id, { travado: e.target.checked })} /> Travada</label>
-                            <label><input type="checkbox" checked={i.ja_tenho} aria-label={`Já tenho ${nome(i.componente_id)}`}
+                            <label title="O agente não troca esta peça"><input type="checkbox" checked={i.travado} aria-label={`Travar ${nome(i.componente_id)}`} onChange={(e) => mudar(i.componente_id, { travado: e.target.checked })} /> Travada</label>
+                            <label title="Fica fora do total"><input type="checkbox" checked={i.ja_tenho} aria-label={`Já tenho ${nome(i.componente_id)}`}
                               onChange={(e) => mudar(i.componente_id, { ja_tenho: e.target.checked, travado: e.target.checked || i.travado })} /> Já tenho</label>
                             <button className="btn texto perigo" aria-label={`Remover ${nome(i.componente_id)}`} onClick={() => rodar(async () => onBuild(await api.remover(build.id, i.componente_id)))}>Remover</button>
                           </div>
@@ -406,10 +399,11 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
                               </div>
                             )}
                           </details>
+                          </details>
                         </div>
                       );
                     })}
-                    {aqui && (
+                    <Recolher aberto={aqui}>
                       <div className="seletor">
                         <label className="chip" style={{ justifySelf: "start" }}><input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} /> Mostrar incompatíveis</label>
                         {opcoes === null && <span className="carregando" />}
@@ -431,7 +425,7 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
                           ))}
                         </ul>
                       </div>
-                    )}
+                    </Recolher>
                   </li>
                 );
               })}
@@ -439,7 +433,7 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
           </section>
 
           <details className="card">
-            <summary className="resumo-importar">Importar lista</summary>
+            <summary className="resumo-importar"><Sticker tipo="extra" />Importar lista</summary>
             <textarea value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Lista para importar" aria-describedby="imp-dica" style={{ marginTop: 16 }}
               placeholder={"CPU: AMD Ryzen 5 7600\nRTX 4060 8GB\n2x Kingston Fury Beast DDR5 32GB"} />
             <p id="imp-dica" className="fonte" style={{ marginTop: 6 }}>Carrinho de loja, texto do PCPartPicker ou uma peça por linha.</p>
@@ -464,17 +458,15 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
 
         <aside className="coluna resumo-fixo" aria-label="Resumo da build">
           <section className="card resumo">
-            <div className="card-topo"><h2>Resumo</h2><span className="meta">Total pela mediana</span></div>
+            <div className="card-topo"><h2>Total pela mediana</h2></div>
             <span className={`total num ${res && !res.cabe ? "neg" : ""}`}>{res ? brl(res.total) : <span className="vazio">-</span>}</span>
             <p className="muted num">
               de {brl(build.orcamento)}{res && (res.cabe ? `, sobram ${brl(res.diferenca)}` : `, passa ${brl(-res.diferenca)}`)}
-              {res && res.total_minimo > 0 && <><br />Nas lojas mais baratas: {brl(res.total_minimo)} · frete {res.frete}</>}
             </p>
             {res && partes.length > 0 && <BarraOrcamento partes={partes} total={res.total} orcamento={build.orcamento} foco={foco} />}
 
             <div className="status">
-              <span>{ESSENCIAIS.length - faltam.length} de {ESSENCIAIS.length} peças essenciais</span>
-              <progress value={ESSENCIAIS.length - faltam.length} max={ESSENCIAIS.length} aria-label="Peças essenciais escolhidas" />
+              <span className="status-titulo">{ESSENCIAIS.length - faltam.length} de {ESSENCIAIS.length} peças essenciais</span>
               {faltam.length > 0 && (
                 <div className="acoes">
                   <span className="muted">Falta:</span>
@@ -501,14 +493,22 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
                     : temJogos ? "Precisa de processador e placa de vídeo." : "Nenhum jogo selecionado."}
                 </span>
               </li>
-              {res && Object.entries(res.total_por_loja).map(([loja, total]) => (
-                <li key={loja}>
-                  <span className="linha1">{loja}</span>
-                  <span className="dir num">{brl(total)}</span>
-                  <span className="linha2">{res.lojas[loja]?.length ?? 0} {res.lojas[loja]?.length === 1 ? "peça" : "peças"} no menor preço</span>
-                </li>
-              ))}
             </ul>
+            {res && Object.keys(res.total_por_loja).length > 0 && (
+              <details className="lojas">
+                <summary>Onde comprar: {Object.keys(res.total_por_loja).length} {Object.keys(res.total_por_loja).length === 1 ? "loja" : "lojas"}</summary>
+                <ul className="lista">
+              {res && Object.entries(res.total_por_loja).map(([loja, total]) => (
+                    <li key={loja}>
+                      <span className="linha1">{loja}</span>
+                      <span className="dir num">{brl(total)}</span>
+                      <span className="linha2">{res.lojas[loja]?.length ?? 0} {res.lojas[loja]?.length === 1 ? "peça" : "peças"} no menor preço</span>
+                    </li>
+                  ))}
+                </ul>
+                {res.total_minimo > 0 && <p className="muted num" style={{ marginTop: 8 }}>Nas lojas mais baratas: {brl(res.total_minimo)} · frete {res.frete}</p>}
+              </details>
+            )}
             {res && res.sem_preco.length > 0 && <p className="aviso-bloco">Sem preço com fonte: {res.sem_preco.join(", ")}. Fica fora do total.</p>}
             <div className="acoes"><BotaoExportar build={build} primario={!vazia && !sugerirJogos} /></div>
           </section>
@@ -519,9 +519,14 @@ export function Pecas({ build, catalogo, onBuild, ir, agente, podeEstimar }: {
               <ul className="lista">
                 {res.trocas.map((t) => (
                   <li key={t.de_id + t.para_id}>
-                    <span className="linha1" style={{ whiteSpace: "normal" }}>{t.texto}</span>
-                    <span className="dir"><button className="btn pequeno" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.adicionar(build.id, t.para_id)))}>Trocar</button></span>
-                    <span className="linha2">{t.de_nome} por {t.para_nome}{t.impacto_fps_pct != null && `, ${t.impacto_fps_pct >= 0 ? "+" : ""}${t.impacto_fps_pct}% FPS estimado`}</span>
+                    <span className="linha1" style={{ whiteSpace: "normal" }}>{t.para_nome}</span>
+                    <span className="dir"><button className="btn pequeno" disabled={ocupado} aria-label={`Trocar ${t.de_nome} por ${t.para_nome}`} onClick={() => rodar(async () => onBuild(await api.adicionar(build.id, t.para_id)))}>Trocar</button></span>
+                    <span className="linha2">No lugar de {t.de_nome}{t.impacto_fps_pct != null && `, ${t.impacto_fps_pct >= 0 ? "+" : ""}${t.impacto_fps_pct}% FPS estimado`}</span>
+                    <span className="troca-preco num" title={t.texto}>
+                      <span className={`selo-economia ${t.economia < 0 ? "mais" : ""}`}><span className="sr">{t.economia < 0 ? "Custa a mais " : "Economia de "}</span>{t.economia < 0 ? "+" : "−"}{brl(Math.abs(t.economia))}</span>
+                      {catalogo[t.de_id]?.preco.med != null && <s>{brl(catalogo[t.de_id].preco.med!)}</s>}
+                      {catalogo[t.para_id]?.preco.med != null && <strong>{brl(catalogo[t.para_id].preco.med!)}</strong>}
+                    </span>
                   </li>
                 ))}
                 {res.alternativas_sem_preco.map((alt) => (
@@ -550,16 +555,17 @@ export function Revisao({ build, catalogo, onBuild }: { build: Build; catalogo: 
   const verbo = { trocar: "Trocar", adicionar: "Adicionar", remover: "Remover" } as const;
   return (
     <>
-      <div className="titulo">
+      <div className="titulo titulo-ilustrado">
         <div>
           <h1>Compatibilidade</h1>
           <p className="sub">{abertos ? `${abertos} ${abertos === 1 ? "problema aberto" : "problemas abertos"}.` : "Nenhum problema aberto."} Regras da ficha técnica, depois os revisores de plataforma, espaço físico e parte elétrica. Sem fonte, um achado nunca bloqueia.</p>
         </div>
         <div className="acoes"><button className="btn" disabled={ocupado} onClick={() => rodar(async () => onBuild(await api.revisar(build.id)))}>Revisar de novo</button></div>
+        <GuiaMontagem etapa="revisao" ocupado={ocupado} mensagem={ocupado ? "Um instante, tô conferindo a build." : abertos ? "Encontrei alguns pontos que merecem atenção. Vamos olhar os avisos antes de comprar." : build.itens.length ? "Nenhum problema está aberto no momento. Confere as informações antes de fechar a compra!" : "Escolha algumas peças primeiro, aí a gente consegue revisar a compatibilidade."} />
       </div>
       <ErroBloco erro={erro} />
       <section className="card" aria-label="Achados da revisão">
-        {lista.length === 0 && <p className="muted">{build.itens.length ? "Nenhum achado." : "A revisão roda quando houver peças."}</p>}
+        {lista.length === 0 && <div className="estado-ilustrado"><Sticker tipo={build.itens.length ? "coracao" : "cooler"} /><p className="muted">{build.itens.length ? "Nenhum achado." : "A revisão roda quando houver peças."}</p></div>}
         {lista.map((a) => (
           <div key={a.id} className={`achado ${a.status !== "aberto" ? "fechado" : ""}`}>
             <div className="cab">
@@ -710,17 +716,18 @@ export function Jogos({ build, builds, rotulo, podeEstimar, onSalvar, irParaPeca
   };
   return (
     <>
-      <div className="titulo">
+      <div className="titulo titulo-ilustrado">
         <div>
           <h1>Jogos</h1>
           {podeEstimar && !temJogos && <p className="sub">Selecione pelo menos um jogo para estimar o FPS desta build.</p>}
         </div>
         {podeEstimar && temJogos && !editando && <button className="btn" onClick={() => setEditando(true)}>Editar jogos e metas</button>}
+        <GuiaMontagem etapa="jogos" mensagem={!podeEstimar ? "Ainda precisamos de processador e placa de vídeo pra estimar o desempenho." : !temJogos ? "Escolhe os jogos que você quer rodar e vamos estimar o desempenho!" : "Agora é hora de conferir os FPS previstos e comparar com sua meta."} />
       </div>
       {!podeEstimar && (
         <section className="card">
           <div className="card-topo"><h2>Monte a build para estimar o FPS</h2></div>
-          <p className="sub">Adicione processador e placa de vídeo para avaliar o desempenho em jogos.</p>
+          <div className="estado-ilustrado"><Sticker tipo="gpu" /><p className="sub">Adicione processador e placa de vídeo para avaliar o desempenho em jogos.</p></div>
           <div className="form-pe"><button className="btn primario" onClick={irParaPecas}>Ir para Peças</button></div>
         </section>
       )}
@@ -738,6 +745,20 @@ export function Jogos({ build, builds, rotulo, podeEstimar, onSalvar, irParaPeca
             {fps === null && !erroFps && <span className="carregando" />}
             {fps?.length === 0 && <p className="vazio-bloco">Ainda não há estimativas para os jogos selecionados.</p>}
             {fps && fps.length > 0 && (
+              <><ul className="placar">
+                {fps.map((f) => {
+                  const dif = Math.round(f.fps_med) - alvo;
+                  return (
+                    <li key={f.jogo}>
+                      <span className="muted">{f.jogo_nome}</span>
+                      <strong className={`num ${dif < 0 ? "neg" : ""}`}>{Math.round(f.fps_med)}<small> FPS</small></strong>
+                      {/* a barra cheia vale 1,5x o alvo; o traço marca o alvo */}
+                      <div className={`bala ${dif < 0 ? "abaixo" : ""}`}><span style={{ width: `${Math.min(100, f.fps_med / (alvo * 1.5) * 100)}%` }} /><i style={{ left: `${100 / 1.5}%` }} /></div>
+                      <span className="muted num">{dif < 0 ? `${-dif} abaixo da meta de ${alvo}` : dif > 0 ? `${dif} acima da meta de ${alvo}` : `na meta de ${alvo}`}</span>
+                    </li>
+                  );
+                })}
+              </ul>
               <div className="rolagem">
                 <table>
                   <thead><tr><th>Jogo</th><th className="num">FPS médio</th><th className="num">Faixa</th><th className="num">1% low</th><th>Gargalo</th><th>Origem</th><th className="num">FPS por R$ 1 mil</th></tr></thead>
@@ -755,7 +776,7 @@ export function Jogos({ build, builds, rotulo, podeEstimar, onSalvar, irParaPeca
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </div></>
             )}
           </section>
           <div className="metade">

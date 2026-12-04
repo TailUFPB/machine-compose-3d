@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" role="img" aria-label="Baleia pet animada">
+  <defs>
+    <clipPath id="corpo-clip"><path d="M101 104C119 65 166 49 208 65c37 14 63 47 60 82-3 32-27 55-72 59-43 4-84-8-108-36-16-18-23-45 13-66Z"/></clipPath>
+  </defs>
+  <style>
+    .pet{transform-origin:160px 156px;animation:flutuar 3.8s ease-in-out infinite}
+    .cauda{transform-origin:100px 150px;animation:cauda 3.8s ease-in-out infinite}
+    .nadadeira{transform-origin:153px 159px;animation:abanar 3.8s ease-in-out infinite}
+    .olhos{transform-origin:217px 125px;animation:piscar 5.7s infinite}
+    .bolha{transform-origin:center;transform-box:fill-box;animation:bolhas 4s ease-out infinite}
+    .b2{animation-delay:1.2s}.b3{animation-delay:2.3s}
+    .sombra{transform-origin:166px 224px;animation:sombra 3.8s ease-in-out infinite}
+    .coracoes{opacity:0;transform-origin:240px 46px;transition:opacity .25s,transform .3s;transform:translateY(7px)}
+    svg:hover .coracoes{opacity:1;transform:translateY(-4px)}
+    svg:hover .pet{animation-duration:1.7s}
+    svg:hover .nadadeira{animation-duration:.8s}
+    @keyframes flutuar{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+    @keyframes cauda{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(8deg)}}
+    @keyframes abanar{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(7deg)}}
+    @keyframes piscar{0%,45%,49%,93%,97%,100%{transform:scaleY(1)}47%,95%{transform:scaleY(.09)}}
+    @keyframes bolhas{0%{opacity:0;transform:translateY(8px) scale(.8)}20%{opacity:.8}80%{opacity:.6}100%{opacity:0;transform:translateY(-22px) scale(1.08)}}
+    @keyframes sombra{0%,100%{transform:scaleX(1);opacity:.4}50%{transform:scaleX(.83);opacity:.24}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bolha{opacity:.65}}
+  </style>
+  <ellipse class="sombra" cx="165" cy="224" rx="91" ry="9" fill="#071a2a" opacity=".4"/>
+  <g fill="none" stroke="#83c9df" stroke-width="2.8">
+    <circle class="bolha" cx="82" cy="105" r="5"/><circle class="bolha b2" cx="57" cy="82" r="8"/><circle class="bolha b3" cx="96" cy="48" r="4"/>
+  </g>
+  <g class="pet" stroke="#152b40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A cauda tem uma articulação própria, sob o corpo. -->
+    <g class="cauda">
+      <path d="M113 137C83 142 61 129 50 105 29 105 12 88 10 65c25-2 44 8 51 23 10-20 27-30 47-27-2 21-13 38-35 46 12 14 21 18 40 15Z" fill="#508fb6"/>
+      <path d="M14 68c15 3 28 10 37 22 5 5 9 9 17 8 15-10 25-22 37-35-4 20-14 37-32 44 12 13 23 18 40 15l-1 14c-32 6-53-10-62-31C29 104 12 88 14 68Z" fill="#376895" stroke="none"/>
+      <path d="M34 79q15 6 23 20m19-5q9-10 13-19" fill="none" stroke="#9ad7df" stroke-width="3"/>
+    </g>
+    <!-- Nadadeira de trás. -->
+    <path d="M226 157q28-3 36 19c5 14-3 21-13 16-13-6-21-14-31-18Z" fill="#32628c"/>
+    <path d="M101 104C119 65 166 49 208 65c37 14 63 47 60 82-3 32-27 55-72 59-43 4-84-8-108-36-16-18-23-45 13-66Z" fill="#6eb7d3"/>
+    <g clip-path="url(#corpo-clip)" stroke="none">
+      <!-- Apenas dois planos de luz, sem degradês. -->
+      <path d="M82 107c31-40 68-55 112-47 24 4 52 21 68 50-18-17-40-23-60-22-39 0-77 21-105 47Z" fill="#8dc9df"/>
+      <path d="M85 155c30 15 65 19 96 14 32-5 60-21 88-34l6 39-31 36-117 10Z" fill="#447ca6"/>
+      <path d="M85 162c30 14 70 20 108 12 33-7 59-25 77-49l5 37-21 37-51 23-75-11Z" fill="#d7e8dc"/>
+      <path d="M103 180q35 15 71 12m17 0q33-7 53-21" fill="none" stroke="#9dbcb9" stroke-width="2"/>
+      <path d="M116 91q20-11 41-13" stroke="#c2e7e9" stroke-width="4" fill="none"/>
+      <circle cx="128" cy="119" r="3.5" fill="#b4dce4"/><circle cx="139" cy="112" r="2.5" fill="#b4dce4"/><circle cx="146" cy="124" r="2" fill="#b4dce4"/>
+    </g>
+    <path d="M101 104C119 65 166 49 208 65c37 14 63 47 60 82-3 32-27 55-72 59-43 4-84-8-108-36-16-18-23-45 13-66Z" fill="none"/>
+    <g class="nadadeira">
+      <path d="M151 150c-14 6-20 25-12 40 8 16 26 25 34 18 5-4 2-10-4-17-6-9-8-20-5-30" fill="#4786af"/>
+      <path d="M147 168c-4 13 4 24 14 29" stroke="#78bad1" stroke-width="3" fill="none"/>
+    </g>
+    <!-- Rosto: olhos grandes, sobrancelhas, bochechas e uma expressão reconhecível. -->
+    <path d="M180 108q7-7 16-3m29-2q7-4 13 2" fill="none" stroke-width="3.5"/>
+    <g class="olhos">
+      <ellipse cx="190" cy="129" rx="13" ry="17" fill="#f4f3e8"/>
+      <ellipse cx="231" cy="125" rx="11" ry="15" fill="#f4f3e8"/>
+      <ellipse cx="195" cy="131" rx="6.5" ry="9.5" fill="#142b40" stroke="none"/>
+      <ellipse cx="235" cy="127" rx="5.8" ry="8.5" fill="#142b40" stroke="none"/>
+      <g fill="#fff" stroke="none"><circle cx="197" cy="127" r="2.7"/><circle cx="237" cy="123" r="2.5"/></g>
+    </g>
+    <path d="M216 150c7 5 16 4 21-3-1 11-7 17-14 15-5-1-7-6-7-12Z" fill="#263a4e" stroke-width="3.4"/>
+    <path d="M221 159q5-5 10-2" stroke="#e69baf" stroke-width="3" fill="none"/>
+    <path d="M173 149q7-5 14 0m58-8q6-4 11-1" stroke="#c891a8" stroke-width="5" opacity=".85" fill="none"/>
+    <!-- Pequeno detalhe visual: o jato lembra uma estrela de água. -->
+    <path d="M181 61q-6-5-14-2" stroke="#2e6084" stroke-width="3" fill="none"/>
+    <g fill="#b3e2e5" stroke="#386e91" stroke-width="2.8">
+      <path d="M174 46c-7-4-21-12-18-22 2-6 9-5 13 0 4 6 5 15 5 22Z"/>
+      <path d="M181 44c1-13 10-26 17-22 9 5-4 17-17 22Z"/>
+      <path d="M180 36c-4-10-2-20 3-20 6 0 4 13-3 20Z"/>
+    </g>
+  </g>
+  <g class="coracoes" fill="#e99db4" stroke="#f7d5e2" stroke-width="2" stroke-linejoin="round">
+    <path d="M249 42c-10-12-24 2 1 19 25-21 7-31-1-19Z"/><path d="M277 32c-6-7-14 1 1 11 14-13 4-18-1-11Z"/>
+  </g>
+</svg>
