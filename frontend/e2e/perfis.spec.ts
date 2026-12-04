@@ -570,6 +570,7 @@ test.describe("UX 3D, controles, conflitos e resiliência WebGL", () => {
     page,
     request,
   }, testInfo) => {
+    test.slow();   // 25-40 s com GPU de software; no runner do CI (2 vCPU) passa dos 60 s
     const id = await criarBuild(request);
     const erros = await abrirCena(page, id);
 

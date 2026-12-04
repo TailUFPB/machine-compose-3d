@@ -12,7 +12,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ROOT_DIR / ".env", extra="ignore")
+    # env vazia = padrão daqui: o docker-compose repassa toda variável, mesmo sem valor (ex.: LLM_THINKING)
+    model_config = SettingsConfigDict(env_file=ROOT_DIR / ".env", extra="ignore", env_ignore_empty=True)
 
     # LLM: none = heurística determinística (padrão, reprodutível)
     llm_provider: Literal["none", "anthropic", "openai", "openrouter"] = "none"

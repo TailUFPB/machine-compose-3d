@@ -1,0 +1,6 @@
+# Só para testar o deploy na própria máquina (docs/DEPLOY.md, "Testar localmente"). Não usar no Coolify.
+# Publica só o web, em http://localhost:3080 (3000 costuma estar com o next dev).
+services:
+  web:
+    ports:
+      - "127.0.0.1:3080:3000"
