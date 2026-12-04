@@ -81,7 +81,10 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `sh -c "command -v pnpm >/dev/null 2>&1 && pnpm exec next dev -p ${webPort} || corepack pnpm exec next dev -p ${webPort}"`,
+      // CI: build de produção (o job roda `pnpm build` antes); next dev compila cada página sob demanda e deixa a suíte lenta
+      command: emCI
+        ? `pnpm exec next start -p ${webPort}`
+        : `sh -c "command -v pnpm >/dev/null 2>&1 && pnpm exec next dev -p ${webPort} || corepack pnpm exec next dev -p ${webPort}"`,
       url: baseURL,
       env: { ...envBase, NEXT_PUBLIC_API_URL: apiURL },
       reuseExistingServer: !emCI,

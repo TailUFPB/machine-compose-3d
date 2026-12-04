@@ -1,8 +1,17 @@
 name: ci
-on: [push, pull_request]
+# push só na main: nos branches de PR o evento pull_request já roda (antes rodava tudo duas vezes)
+on:
+  push:
+    branches: [main]
+  pull_request:
+# um push novo cancela a rodada anterior do mesmo branch/PR
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v4
@@ -10,6 +19,7 @@ jobs:
       - run: uv sync --all-extras && uv run pytest -q
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults: { run: { working-directory: frontend } }
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +31,12 @@ jobs:
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # a suíte roda um teste por vez (a página mostra a última build criada); dividida em 4 máquinas, cada uma com sua API
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -34,14 +50,16 @@ jobs:
         working-directory: frontend
       - run: pnpm exec playwright install --with-deps chromium webkit
         working-directory: frontend
-      - run: pnpm e2e
+      - run: pnpm build
+        working-directory: frontend
+      - run: pnpm e2e --shard=${{ matrix.shard }}/4
         working-directory: frontend
         env:
           CI: "true"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-artifacts
+          name: playwright-artifacts-${{ matrix.shard }}
           path: |
             frontend/playwright-report/
             frontend/test-results/

@@ -212,15 +212,16 @@ test("JPEG e WebP carregam; dimensões excessivas e GIF corrompido são recusado
 });
 
 test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, request }, testInfo) => {
+  test.slow();   // GIF de 80 quadros 640×360: sem GPU (CI) a decodificação divide a CPU com a cena
   const id = await criarBuild(request); const erros = await abrirControles(page, id);
   await page.getByRole("button", { name: "Escolher TAIL (GIF)" }).click();
-  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 30_000 });
   const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
   await page.getByRole("button", { name: "Pausar GIF" }).click(); await page.waitForTimeout(80);
   const parado = await imagem(); await page.waitForTimeout(250); expect(await imagem()).toBe(parado);
   await salvo(page); await reabrir(page, id);
-  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reproduzir GIF" })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("details")).toContainText("TAIL (GIF)");
   await irParaVista(page, "lateral"); await page.waitForTimeout(1000);
   await page.getByTestId("cena").screenshot({ path: testInfo.outputPath("tail-gabinete.png") });
@@ -228,14 +229,14 @@ test("logo TAIL anima, pausa e restaura na tela do gabinete", async ({ page, req
 });
 
 test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabinete", async ({ page, request }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(240_000);   // seis GIFs grandes em sequência; sem GPU (CI) cada um leva até ~30 s
   const id = await criarBuild(request), erros = await abrirControles(page, id);
   const galeria = page.getByRole("group", { name: "Galeria de mídias" });
   await expect(galeria.getByRole("button")).toHaveCount(10);
   const imagem = () => page.getByRole("img", { name: "Prévia da mídia da tela" }).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   for (const nome of ["Construção", "Coração", "RGB", "Energia", "Asas"]) {
     await galeria.getByRole("button", { name: `Escolher TAIL — ${nome} (GIF)` }).click();
-    await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 15_000 });
+    await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 45_000 });
     await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible();
     await expect(page.getByLabel("Exibir tela no gabinete")).toBeChecked();
     const inicio = await imagem(); await expect.poll(imagem).not.toBe(inicio);
@@ -249,16 +250,16 @@ test("cinco animações TAIL fazem parte da galeria padrão e reproduzem no gabi
   }
   // Inclui a maior animação (180 quadros) na restauração por build.
   await galeria.getByRole("button", { name: "Escolher TAIL — Construção (GIF)" }).click();
-  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 15_000 });
+  await expect(page.locator("details").getByRole("status").first()).toContainText("Mídia pronta", { timeout: 45_000 });
   await salvo(page); await reabrir(page, id);
-  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Pausar GIF" })).toBeVisible({ timeout: 45_000 });
   await expect(page.locator("details")).toContainText("TAIL — Construção (GIF)");
   await page.locator("details").screenshot({ path: testInfo.outputPath("galeria-padrao.png") });
   expect(erros).toEqual([]);
 });
 
 test("baleia naturalista integra a galeria padrão, anima, pausa e restaura", async ({ page, request }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);   // 240 quadros 800×400
   const id = await criarBuild(request), erros = await abrirControles(page, id);
   const galeria = page.getByRole("group", { name: "Galeria de mídias" });
   await expect(galeria.getByRole("button")).toHaveCount(10);
@@ -281,6 +282,9 @@ test("baleia naturalista integra a galeria padrão, anima, pausa e restaura", as
 });
 
 test("resposta inicial atrasada não substitui a build com personalização selecionada", async ({ page, request }) => {
+  // A corrida só existe com o StrictMode do next dev (efeito de carga montado duas vezes). No CI o front roda o build
+  // de produção, com uma única carga: segurar a 1ª resposta travaria a página em vez de testar a corrida.
+  test.skip(Boolean(process.env.CI), "corrida só existe no next dev (StrictMode)");
   const a = await criarBuild(request); await criarBuild(request);
   let liberar: () => void = () => {};
   const gate = new Promise<void>((resolve) => { liberar = resolve; });

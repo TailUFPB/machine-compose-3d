@@ -141,6 +141,7 @@ async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela>
     const cacheCtx = cache.getContext("2d", LEITURA)!;
     cacheCtx.imageSmoothingQuality = saida.imageSmoothingQuality = "high";
     const quadros: { imagem: ImageData; demora: number }[] = [];
+    let pausa = performance.now();
     for (const [i, f] of frames.entries()) {
       signal?.throwIfAborted();
       const frame = decompressFrame(f, gif.gct, true), d = frame.dims;
@@ -157,7 +158,8 @@ async function carregarGif(blob: Blob, signal?: AbortSignal): Promise<MidiaTela>
       quadros.push({ imagem, demora: Math.max(20, frame.delay || 100) / 1000 });
       if (frame.disposalType === 2) ctx.clearRect(d.left, d.top, d.width, d.height);
       if (anterior) ctx.putImageData(anterior, 0, 0);
-      if (i % 8 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      // devolve a vez à página a cada ~100 ms de trabalho (não a cada N quadros: cada pausa pode esperar um quadro da cena 3D)
+      if (performance.now() - pausa > 100) { await new Promise<void>((resolve) => setTimeout(resolve, 0)); pausa = performance.now(); }
     }
     composto.width = patch.width = 0;
     let indice = 0, tempo = 0;
