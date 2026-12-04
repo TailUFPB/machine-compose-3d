@@ -1,0 +1,66 @@
+# Deploy no Coolify (recurso "Docker Compose"): passo a passo em docs/DEPLOY.md.
+# Só o web recebe domínio; a api fica na rede interna e o Next repassa /backend para ela.
+# Sem "ports" e sem "container_name": o Coolify roteia pelo Traefik e nomeia os containers.
+services:
+  api:
+    build: ./backend
+    # um worker e uma réplica: builds, cache de preços e cotas ficam na memória do processo
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-800}
+      LLM_THINKING: ${LLM_THINKING:-}
+      LLM_FALLBACKS: ${LLM_FALLBACKS:-}
+      LLM_COOLDOWN_SECONDS: ${LLM_COOLDOWN_SECONDS:-60}
+      AGENTE_MAX_TENTATIVAS: ${AGENTE_MAX_TENTATIVAS:-4}
+      BUSCA_PROVIDER: ${BUSCA_PROVIDER:-serper}
+      SERPER_API_KEY: ${SERPER_API_KEY:-}
+      SERPER_LIMITE_DIARIO: ${SERPER_LIMITE_DIARIO:-50}
+      PREAQUECER_CATALOGO_STARTUP: ${PREAQUECER_CATALOGO_STARTUP:-false}
+      PRECO_CACHE_DIAS: ${PRECO_CACHE_DIAS:-7}
+      LOJAS: ${LOJAS:-Kabum,Pichau,Terabyte,Mercado Livre,Amazon}
+      BLOQUEANTE_BLOQUEIA_EXPORTACAO: ${BLOQUEANTE_BLOQUEIA_EXPORTACAO:-true}
+      MARGEM_FONTE: ${MARGEM_FONTE:-1.3}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_KEY: ${SUPABASE_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      - api-cache:/app/.cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      # fixos de propósito: o .env.example traz NEXT_PUBLIC_API_URL=http://localhost:8000 (dev) e, se fosse
+      # configurável aqui, copiar o .env.example para o Coolify faria o navegador chamar a máquina do visitante
+      args:
+        NEXT_PUBLIC_API_URL: /backend
+        API_INTERNA_URL: http://api:8000
+    environment:
+      # obrigatórias: sem elas o Coolify não faz o deploy (o site não tem login próprio)
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?defina BASIC_AUTH_USER}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:?defina BASIC_AUTH_PASSWORD}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # 401 (senha pedida) também conta como no ar
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.status < 500 ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  api-cache:
