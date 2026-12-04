@@ -1,7 +1,7 @@
 // Celular na cena 3D (docs/superpowers/specs/2026-11-14-celular-design.md): toque no lugar
 // do hover, 1 dedo rola a página e 2 dedos giram e aproximam.
 import { type CDPSession, type Page, expect, test } from "@playwright/test";
-import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild, irParaVista } from "./apoio";
+import { SOFTWARE_RENDERER_RE, abrirCena, criarBuild, esperarCameraEstavel, irParaVista } from "./apoio";
 
 const cena = (page: Page) => page.getByTestId("cena");
 const CELULAR = { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } };
@@ -104,7 +104,7 @@ test.describe("celular", () => {
     await abrirCena(page, await criarBuild(request));
     await irParaVista(page, "frente");
     await cena(page).locator("canvas").scrollIntoViewIfNeeded();   // o gesto precisa cair dentro da janela
-    await page.waitForTimeout(1500);
+    await esperarCameraEstavel(page);   // sem GPU a transição da vista só assenta no quadro seguinte
     const antes = await camera(page);
     const alvoAntes = await page.locator("canvas[data-alvo]").getAttribute("data-alvo");
     const c = await canvas(page);

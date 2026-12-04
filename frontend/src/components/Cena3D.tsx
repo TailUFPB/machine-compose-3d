@@ -456,20 +456,28 @@ interface Props {
  *  livre entre um quadro e outro pelo mesmo tempo que o quadro levou. As animações seguem o relógio, só com menos quadros. */
 function RitmoSoftware() {
   const invalidate = useThree((s) => s.invalidate);
+  const gl = useThree((s) => s.gl);
   const inicio = useRef(0);
   useFrame(() => { inicio.current = performance.now(); });
   useEffect(() => {
     let vivo = true, espera: ReturnType<typeof setTimeout> | undefined, quadro = 0;
+    const pixel = new Uint8Array(4);
     const proximo = () => {
       if (!vivo) return;
+      const pedido = performance.now();
       invalidate();
       quadro = requestAnimationFrame(() => requestAnimationFrame(() => {
-        espera = setTimeout(proximo, Math.max(100, performance.now() - inicio.current));
+        if (!vivo) return;
+        // lê 1 pixel: só volta quando a GPU (em software) terminou o quadro, então a pausa seguinte é livre de fato
+        const ctx = gl.getContext();
+        ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
+        const levou = inicio.current >= pedido ? performance.now() - inicio.current : 100;   // quadro pulado: não usa horário antigo
+        espera = setTimeout(proximo, Math.min(1000, Math.max(100, levou)));
       }));
     };
     proximo();
     return () => { vivo = false; cancelAnimationFrame(quadro); clearTimeout(espera); };
-  }, [invalidate]);
+  }, [invalidate, gl]);
   return null;
 }
 
