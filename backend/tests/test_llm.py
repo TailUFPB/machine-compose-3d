@@ -197,3 +197,13 @@ def test_schema_chega_ao_endpoint_de_reserva(monkeypatch):
     monkeypatch.setattr(llm, "_chamar", chamar)
     llm._texto("s", "u", revisores._Dicas)
     assert vistos == [("anthropic", revisores._Dicas), ("openrouter", revisores._Dicas)]
+
+
+def test_todos_os_endpoints_falhando_loga_erro(monkeypatch, caplog):
+    _fallbacks(monkeypatch)
+    def chamar(ep, system, user, schema=None):
+        raise RuntimeError("fora")
+    monkeypatch.setattr(llm, "_chamar", chamar)
+    with caplog.at_level("ERROR", logger="app.llm"), pytest.raises(RuntimeError):
+        llm._texto("s", "u")
+    assert any("Todos os 2 endpoints" in r.message for r in caplog.records)

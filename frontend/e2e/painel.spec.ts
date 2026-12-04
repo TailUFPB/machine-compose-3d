@@ -224,7 +224,8 @@ test.describe("prévia: casos da revisão final", () => {
     await atrasar(page, "rx-7600");
     await page.getByTestId("candidata-rx-7600").click();
     await expect(page.getByRole("button", { name: "Aplicar troca" })).toBeDisabled();
-    await expect(page.getByTestId("cena")).toHaveAttribute("data-previa", "rx-7600");
+    // a resposta chega em 1,5 s; sem GPU (CI) montar a cena da nova prévia leva mais alguns segundos
+    await expect(page.getByTestId("cena")).toHaveAttribute("data-previa", "rx-7600", { timeout: 15_000 });
     await expect(page.getByRole("button", { name: "Aplicar troca" })).toBeEnabled();
   });
 });
