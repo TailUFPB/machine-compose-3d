@@ -105,4 +105,4 @@ BASIC_AUTH_USER=equipe BASIC_AUTH_PASSWORD=troque-isto \
 curl -u equipe:troque-isto http://localhost:3080/backend/saude
 ```
 
-Para derrubar: `docker compose -f docker-compose.yaml -f docker-compose.local.yaml down`. O volume é mantido; para apagá-lo também, acrescente `-v`.
+Para derrubar, use as mesmas variáveis (o compose exige a senha até no `down`): `BASIC_AUTH_USER=equipe BASIC_AUTH_PASSWORD=troque-isto docker compose -f docker-compose.yaml -f docker-compose.local.yaml down`. O volume é mantido; para apagá-lo também, acrescente `-v`.
