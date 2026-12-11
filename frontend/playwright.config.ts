@@ -84,7 +84,8 @@ export default defineConfig({
       command: `uv run uvicorn app.main:app --host 127.0.0.1 --port ${apiPort}`,
       cwd: "../backend",
       url: `http://localhost:${apiPort}/saude`,
-      env: { ...envBase, CORS_ORIGINS: corsOrigins },
+      // POSTHOG_HOST no falso: se o .env do desenvolvedor tiver chave, os eventos da API também não saem da máquina
+      env: { ...envBase, CORS_ORIGINS: corsOrigins, POSTHOG_HOST: `http://127.0.0.1:${ingestPort}` },
       reuseExistingServer: !emCI,
       timeout: 120_000,
     },
