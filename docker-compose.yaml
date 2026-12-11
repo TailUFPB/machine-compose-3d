@@ -50,9 +50,9 @@ services:
         NEXT_PUBLIC_API_URL: /backend
         API_INTERNA_URL: http://api:8000
     environment:
-      # obrigatórias: sem elas o Coolify não faz o deploy (o site não tem login próprio)
-      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?defina BASIC_AUTH_USER}
-      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:?defina BASIC_AUTH_PASSWORD}
+      # opcionais: o site só pede senha com as DUAS definidas; sem elas fica aberto a qualquer um
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:-}
       # lida a cada requisição (não no build); o navegador manda os eventos por /ingest, repassado ao PostHog EU
       POSTHOG_API_KEY: ${POSTHOG_API_KEY:-}
     depends_on:
