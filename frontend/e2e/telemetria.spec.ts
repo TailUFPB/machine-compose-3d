@@ -1,7 +1,7 @@
 // Telemetria do navegador (docs/SPEC-INSTRUMENTACAO.md): os pedidos ao PostHog são interceptados aqui, nada sai da máquina.
 import { gunzipSync } from "node:zlib";
 import { type Page, type Request, expect, test } from "@playwright/test";
-import { API, criarBuild } from "./apoio";
+import { API, abrirCena, criarBuild } from "./apoio";
 
 const INGEST = `http://127.0.0.1:${process.env.E2E_INGEST_PORT ?? "3999"}`;
 
@@ -66,4 +66,20 @@ test("pageview, etapa aberta e o mesmo distinct_id nas chamadas à API", async (
   const quem = eventos.find((e) => e.event === "$pageview")!.properties.distinct_id;
   expect(quem).toBeTruthy();
   expect([...ids]).toEqual([quem]);
+});
+
+test("cena 3D aberta e desempenho medido ao sair da aba", async ({ page, request }) => {
+  const eventos = await capturar(page);
+  const id = await criarBuild(request);
+  await abrirCena(page, id);
+  await page.waitForTimeout(1500);   // alguns quadros desenhados
+  await page.getByRole("navigation", { name: "Etapas" }).getByRole("link", { name: "Peças" }).click();
+
+  await expect.poll(() => nomes(eventos), { timeout: 20_000 }).toContain("cena_3d_desempenho");
+  expect(nomes(eventos)).toContain("cena_3d_aberta");
+  const p = eventos.find((e) => e.event === "cena_3d_desempenho")!.properties;
+  for (const campo of ["fps_medio", "tempo_primeiro_quadro_ms", "duracao_s", "largura_tela"]) expect(typeof p[campo], campo).toBe("number");
+  expect(p.quadros).toBeGreaterThan(0);
+  expect(typeof p.gpu_renderer).toBe("string");
+  expect(typeof p.modo_leve).toBe("boolean");
 });
