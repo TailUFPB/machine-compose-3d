@@ -1,0 +1,4 @@
+# pnpm 11 (CI e Dockerfile) recusa scripts de instalação não declarados.
+# core-js vem do posthog-js; o postinstall dele só imprime um aviso de patrocínio.
+allowBuilds:
+  core-js: false
