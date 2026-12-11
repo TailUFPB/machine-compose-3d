@@ -4,10 +4,10 @@ Um recurso **Docker Compose** no Coolify (testado com o `docker-compose.yaml` da
 
 ```
 navegador ──https──> Traefik (Coolify) ──> web (Next, :3000) ──/backend/*──> api (FastAPI, :8000)
-                                          senha de acesso          rede interna, sem domínio
+                                          senha opcional           rede interna, sem domínio
 ```
 
-- **web** é o único serviço com domínio. Ele pede a senha de acesso e repassa `/backend/*` para a api.
+- **web** é o único serviço com domínio. Ele pede a senha de acesso, se configurada, e repassa `/backend/*` para a api.
 - **api** só existe na rede interna do recurso. Roda com **um worker e uma réplica**, porque guarda estado em memória. Não aumente nenhum dos dois.
 - O volume `api-cache` guarda `/app/.cache/precos.json`: preços, histórico, links resolvidos e cota do Serper.
 
@@ -28,8 +28,8 @@ navegador ──https──> Traefik (Coolify) ──> web (Next, :3000) ──/
 4. Em **Environment Variables**, preencha a tabela abaixo. Marque as chaves como **Is Literal**/segredo, e como **Runtime only** (não disponíveis no build), para não ficarem gravadas na imagem.
 5. Clique em **Deploy**. Os dois serviços devem ficar `healthy`. O `web` só sobe depois que a `api` estiver saudável.
 6. Teste:
-   - Abra o domínio. O navegador pede usuário e senha.
-   - Depois de entrar, `https://116-203-227-245.sslip.io/backend/saude` mostra `{"ok": true, ...}`.
+   - Abra o domínio. Com a senha configurada, o navegador pede usuário e senha; sem ela, o site abre direto.
+   - `https://116-203-227-245.sslip.io/backend/saude` mostra `{"ok": true, ...}`.
 
 Não publique portas (`ports:`) nem defina `container_name`. As portas 80, 443, 8000 e 8080 do host já estão em uso, e o Traefik roteia pelo domínio.
 
@@ -39,7 +39,7 @@ Todas são de **execução** (runtime). Não há variável de build para preench
 
 | Variável | Obrigatória | Para quê |
 |---|---|---|
-| `BASIC_AUTH_USER`, `BASIC_AUTH_PASSWORD` | **sim** (o deploy falha sem elas) | Usuário e senha de acesso ao site. Detalhes na seção "Senha de acesso". |
+| `BASIC_AUTH_USER`, `BASIC_AUTH_PASSWORD` | não (**sem as duas, o site fica aberto**) | Usuário e senha de acesso ao site. Detalhes na seção "Senha de acesso". |
 | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_BASE_URL` | não | LLM principal. `none` = sem IA (regras determinísticas). |
 | `LLM_FALLBACKS` | não | JSON numa linha só, com as chaves e modelos reserva. Exemplo no `.env.example`. |
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_TOKENS`, `LLM_THINKING`, `LLM_COOLDOWN_SECONDS`, `AGENTE_MAX_TENTATIVAS` | não | Ajustes do LLM e do agente. |
@@ -55,14 +55,16 @@ Variável vazia no Coolify vale o mesmo que variável ausente: a API usa o padr�
 
 ## Senha de acesso
 
-O site não tem login próprio. A senha fica na frente de tudo, inclusive páginas, arquivos estáticos e `/backend`. Ela é checada no próprio Next (`frontend/src/proxy.ts`), a partir de `BASIC_AUTH_USER` e `BASIC_AUTH_PASSWORD`. Sem essas variáveis, por exemplo em dev e nos testes, o site não pede senha.
+O site não tem login próprio, e o login por senha é **opcional**. Sem `BASIC_AUTH_USER` e `BASIC_AUTH_PASSWORD`, o site fica **aberto**: qualquer pessoa com o endereço usa o agente e a busca de preço, gastando a cota das chaves `LLM_*` e `SERPER_API_KEY`. Com só uma das duas definida, ele também fica aberto.
+
+Com as duas definidas, a senha fica na frente de tudo, inclusive páginas, arquivos estáticos e `/backend`. Ela é checada no próprio Next (`frontend/src/proxy.ts`), a partir dessas variáveis. Em dev e nos testes elas não são definidas.
 
 Por que não usar os labels do Traefik que a documentação do Coolify mostra para Compose (`traefik.http.middlewares.<nome>.basicauth.users=<usuário>:<hash>` + `coolify.traefik.middlewares=<nome>`):
 
 - O hash teria que ficar escrito no `docker-compose.yaml`, e este repositório é público.
 - Uma alternativa seria colocar o hash numa variável dentro do label. Mas o Coolify escapa o `$` dos labels (opção "Escape special characters in labels"), e a documentação não diz o que acontece com uma variável dentro de um label. Isso não deu para testar sem o servidor.
 
-Para trocar a senha: mude `BASIC_AUTH_PASSWORD` no painel e clique em **Redeploy**.
+Para ligar, trocar ou desligar a senha: mude as variáveis no painel e clique em **Redeploy**.
 
 ## Atualizar
 
@@ -94,7 +96,7 @@ O PostHog só vê o site quando alguém está usando. Para saber quando ele cai,
 1. Crie dois monitores HTTP, com verificação a cada 1 minuto:
    - `https://116-203-227-245.sslip.io/`, esperando status 200;
    - `https://116-203-227-245.sslip.io/backend/saude`, esperando status 200 e o texto `"ok":true`.
-2. Nos dois, em **Request headers**, adicione `Authorization: Basic <base64 de usuário:senha>`. A senha de acesso cobre todas as rotas, e sem o cabeçalho o monitor só veria 401. Gere o valor com `printf 'usuario:senha' | base64`.
+2. Só se a senha estiver ligada: nos dois, em **Request headers**, adicione `Authorization: Basic <base64 de usuário:senha>`. A senha cobre todas as rotas, e sem o cabeçalho o monitor só veria 401. Gere o valor com `printf 'usuario:senha' | base64`.
 3. Em **On-call / Notifications**, cadastre o e-mail ou o Telegram da equipe.
 4. Confira o alerta uma vez: pare o serviço `api` no Coolify, espere o aviso do segundo monitor e suba o serviço de novo.
 
@@ -113,10 +115,11 @@ Dá para subir o mesmo deploy na sua máquina. O `docker-compose.local.yaml` pub
 ```bash
 # --env-file vazio: ignora o .env de desenvolvimento, como no Coolify
 touch /tmp/vazio.env
-BASIC_AUTH_USER=equipe BASIC_AUTH_PASSWORD=troque-isto \
-  docker compose --env-file /tmp/vazio.env -f docker-compose.yaml -f docker-compose.local.yaml up -d --build --wait
+docker compose --env-file /tmp/vazio.env -f docker-compose.yaml -f docker-compose.local.yaml up -d --build --wait
 
-curl -u equipe:troque-isto http://localhost:3080/backend/saude
+curl http://localhost:3080/backend/saude
 ```
 
-Para derrubar, use as mesmas variáveis (o compose exige a senha até no `down`): `BASIC_AUTH_USER=equipe BASIC_AUTH_PASSWORD=troque-isto docker compose -f docker-compose.yaml -f docker-compose.local.yaml down`. O volume é mantido; para apagá-lo também, acrescente `-v`.
+Para testar com senha, coloque `BASIC_AUTH_USER=equipe BASIC_AUTH_PASSWORD=troque-isto` antes do `docker compose` e use `curl -u equipe:troque-isto`.
+
+Para derrubar: `docker compose -f docker-compose.yaml -f docker-compose.local.yaml down`. O volume é mantido; para apagá-lo também, acrescente `-v`.

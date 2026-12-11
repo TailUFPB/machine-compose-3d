@@ -13,6 +13,12 @@ describe("senha de acesso", () => {
     expect(pedir().status).toBe(200);
   });
 
+  it.each([["", ""], ["equipe", ""], ["", "senha"]])("variáveis vazias ou só uma (%j, %j): não pede senha", (usuario, senha) => {
+    vi.stubEnv("BASIC_AUTH_USER", usuario);   // o compose passa "" quando a variável não existe
+    vi.stubEnv("BASIC_AUTH_PASSWORD", senha);
+    expect(pedir().status).toBe(200);
+  });
+
   it("com as variáveis, só passa com usuário e senha certos", () => {
     vi.stubEnv("BASIC_AUTH_USER", "equipe");
     vi.stubEnv("BASIC_AUTH_PASSWORD", "ç senha:1");
