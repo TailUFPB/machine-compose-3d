@@ -146,3 +146,64 @@ def test_previa_nao_envia_nada(client, ph):
     antes = len(ph.eventos)
     client.post(f"/builds/{bid}/cena/previa", json={"de": "rtx-4060-8g", "para": "rx-7600"})
     assert len(ph.eventos) == antes and ph.erros == []
+
+
+# Erros: exceção não tratada nas rotas e falhas dos serviços externos.
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import chaves, llm, precos  # noqa: E402
+from app.main import app  # noqa: E402
+from app.store import get_store  # noqa: E402
+
+
+def test_excecao_na_rota_vira_erro_e_500(store, ph, monkeypatch):
+    def quebra(*a, **k):
+        raise ValueError("bug")
+    monkeypatch.setattr(precos, "pesquisar", quebra)
+    app.dependency_overrides[get_store] = lambda: store
+    try:
+        cliente = TestClient(app, raise_server_exceptions=False)
+        bid = _build(cliente)
+        r = cliente.get(f"/builds/{bid}/precos", headers={"X-Telemetria-Id": "pessoa-2"})
+    finally:
+        app.dependency_overrides.clear()
+    assert r.status_code == 500
+    exc, quem, props = ph.erros[-1]
+    assert isinstance(exc, ValueError) and quem == "pessoa-2"
+    assert props["rota"] == "/builds/{build_id}/precos" and props["metodo"] == "GET" and props["build_id"] == bid
+
+
+def test_erro_4xx_nao_vira_erro(client, ph):
+    assert client.get("/builds/nao-existe").status_code == 404
+    assert ph.erros == []
+
+
+def test_falha_do_serper_vira_erro(ph, monkeypatch):
+    def fora(*a, **k):
+        raise TimeoutError("serper fora")
+    monkeypatch.setattr(chaves, "post_serper", fora)
+    assert precos._postar_serper("http://x", {}, "rtx-4060-8g") is None
+    exc, _, props = ph.erros[-1]
+    assert isinstance(exc, TimeoutError) and props == {"servico": "serper", "contexto": "rtx-4060-8g"}
+
+
+def test_todos_os_llm_falhando_vira_erro(ph, monkeypatch):
+    chaves._ate.clear()
+    monkeypatch.setattr(get_settings(), "llm_provider", "openai")
+    monkeypatch.setattr(get_settings(), "llm_fallbacks", '[{"provider": "openai", "model": "m2", "api_key": "k2"}]')
+    def chamar(ep, system, user, schema=None):
+        raise RuntimeError("fora")
+    monkeypatch.setattr(llm, "_chamar", chamar)
+    assert llm.completar_json("x", "s", "u-telemetria") is None
+    llm_erros = [e for e in ph.erros if e[2].get("servico") == "llm"]
+    assert len(llm_erros) == 1 and llm_erros[0][2]["endpoints"] == 2
+
+
+def test_cota_do_serper_avisa_uma_vez_ao_passar_de_90_por_cento(store, ph, monkeypatch, tmp_path):
+    monkeypatch.setattr(precos, "CACHE_DISCO", tmp_path / "precos.json")
+    monkeypatch.setattr(get_settings(), "serper_limite_diario", 20)
+    for _ in range(20):
+        precos._registrar_consumo(store)
+    avisos = [e for e in ph.eventos if e[0] == "cota_serper_baixa"]
+    assert len(avisos) == 1 and avisos[0][2] == {"usados": 18, "limite": 20}

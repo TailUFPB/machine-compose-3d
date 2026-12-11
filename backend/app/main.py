@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, telemetria, upgrades
 from .troca import TrocaInvalida, itens_trocados
@@ -47,6 +47,16 @@ async def _quem(request: Request, call_next):
     """O navegador manda o distinct_id do PostHog; os eventos do backend caem na mesma pessoa."""
     telemetria.distinct_id.set(request.headers.get(telemetria.CABECALHO, telemetria.ANONIMO)[:200])
     return await call_next(request)
+
+
+@app.exception_handler(Exception)
+async def _erro_nao_tratado(request: Request, exc: Exception):
+    """Roda fora do middleware acima, por isso relê o cabeçalho. O Starlette ainda registra o erro no log."""
+    telemetria.distinct_id.set(request.headers.get(telemetria.CABECALHO, telemetria.ANONIMO)[:200])
+    rota = request.scope.get("route")
+    telemetria.erro(exc, rota=getattr(rota, "path", request.url.path), metodo=request.method,
+                    build_id=request.path_params.get("build_id"))
+    return JSONResponse({"detail": "Erro interno"}, status_code=500)
 
 
 def _build(store: Store, build_id: str) -> Build:

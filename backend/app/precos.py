@@ -22,7 +22,7 @@ from urllib.parse import quote_plus, urlparse
 
 from pydantic import BaseModel, Field
 
-from . import chaves
+from . import chaves, telemetria
 from .config import get_settings
 from .modelos import Componente
 from .store import Store
@@ -280,6 +280,9 @@ def _registrar_consumo(store: Store) -> None:
     with _trava_cota:
         total = store.consumo_serper.get(hoje, 0) + 1
         store.consumo_serper[hoje] = total
+    limite = get_settings().serper_limite_diario
+    if total == limite - max(1, limite // 10):   # passou de 90% da cota do dia: avisa uma vez só
+        telemetria.evento("cota_serper_baixa", usados=total, limite=limite)
     store.espelhar("consumo_serper", [{"data": hoje, "creditos": total}])
     _salvar_disco(store)
 
@@ -295,6 +298,7 @@ def _postar_serper(url: str, payload: dict, contexto: str, store: Store | None =
         return dados
     except Exception as exc:
         logger.warning("Serper falhou para %s: %s", contexto, exc)
+        telemetria.erro(exc, servico="serper", contexto=contexto)
         return None
 
 
