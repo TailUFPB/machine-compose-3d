@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     langfuse_secret_key: str = Field(default="", repr=False)
     langfuse_base_url: str = "https://cloud.langfuse.com"
 
+    # PostHog (opcional: eventos de produto e erros; região EU)
+    posthog_api_key: str = ""
+    posthog_host: str = "https://eu.i.posthog.com"
+
     cors_origins: str = "http://localhost:3000,http://localhost:3010"
 
     @property

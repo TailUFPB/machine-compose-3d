@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, upgrades
+from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, telemetria, upgrades
 from .troca import TrocaInvalida, itens_trocados
 from .compat.consolidador import bloqueantes_abertos, revisar_build
 from .compat import revisores
@@ -34,6 +34,7 @@ async def _ciclo(_app: FastAPI):
         if s.preaquecer_catalogo_startup:
             threading.Thread(target=precos.aquecer, args=(store,), daemon=True).start()
     yield
+    telemetria.encerrar()
 
 
 app = FastAPI(title="machine-compose-3d", version="0.1.0", lifespan=_ciclo)
