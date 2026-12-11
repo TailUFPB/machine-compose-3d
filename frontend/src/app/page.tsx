@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { ultimaVence } from "@/lib/painel";
 import { MODOS, rotuloBuild } from "@/lib/formato";
+import { evento } from "@/lib/telemetria";
 
 import PainelPeca, { idDaChave } from "@/components/PainelPeca";
 import GuiaMontagem from "@/components/GuiaMontagem";
@@ -213,6 +214,7 @@ export default function Pagina() {
   };
   const semBuild = carregado && !build;
   const vistaAtual = semBuild || criando ? "nova" : vista;
+  useEffect(() => { if (carregado) evento("etapa_aberta", { etapa: vistaAtual }); }, [carregado, vistaAtual]);
   // etapa feita: o que já dá para afirmar com os dados da build
   const feita: Record<string, boolean> = {
     metas: !!build, pecas: !!build?.itens.length, revisao: !!build?.itens.length && bloqueantes === 0,
