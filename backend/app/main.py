@@ -44,8 +44,10 @@ app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_origins.spl
 
 @app.middleware("http")
 async def _quem(request: Request, call_next):
-    """O navegador manda o distinct_id do PostHog; os eventos do backend caem na mesma pessoa."""
-    telemetria.distinct_id.set(request.headers.get(telemetria.CABECALHO, telemetria.ANONIMO)[:200])
+    """O navegador manda o distinct_id do PostHog; os eventos do backend caem na mesma pessoa. O link de oferta é uma
+    navegação, sem cabeçalho: lá ele vem em `?tid=`."""
+    quem = request.headers.get(telemetria.CABECALHO) or request.query_params.get("tid") or telemetria.ANONIMO
+    telemetria.distinct_id.set(quem[:200])
     return await call_next(request)
 
 

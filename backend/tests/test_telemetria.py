@@ -136,8 +136,10 @@ def test_exportar_compartilhar_alerta_oferta(client, ph):
 
     oferta = client.get(f"/builds/{bid}/precos").json()[0]["ofertas"][0]
     cid = client.get(f"/builds/{bid}").json()["itens"][0]["componente_id"]
-    client.get("/ofertas/ir", params={"componente_id": cid, "loja": oferta["loja"], "url": oferta["url"]}, follow_redirects=False)
-    p = ph.ultimo("oferta_clicada")[2]
+    client.get("/ofertas/ir", params={"componente_id": cid, "loja": oferta["loja"], "url": oferta["url"], "tid": "pessoa-3"},
+               follow_redirects=False)
+    _, quem, p = ph.ultimo("oferta_clicada")
+    assert quem == "pessoa-3"
     assert p["componente_id"] == cid and p["loja"] == oferta["loja"] and p["preco"] == oferta["preco"] and p["tipo"]
 
 
