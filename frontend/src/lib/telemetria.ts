@@ -17,8 +17,9 @@ export function iniciarTelemetria(chave: string, host: string): void {
   ligada = true;
 }
 
-export function evento(nome: string, propriedades?: Record<string, unknown>): void {
-  if (ligada) posthog.capture(nome, propriedades);
+/** `aoFechar`: manda já, por beacon. No `pagehide` o posthog-js já esvaziou a fila; um evento só enfileirado se perde. */
+export function evento(nome: string, propriedades?: Record<string, unknown>, aoFechar = false): void {
+  if (ligada) posthog.capture(nome, propriedades, aoFechar ? { transport: "sendBeacon", send_instantly: true } : undefined);
 }
 
 export function erro(e: unknown, propriedades?: Record<string, unknown>): void {

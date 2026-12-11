@@ -20,6 +20,8 @@ function gpu(gl: WebGLRenderer): string {
 export default function MedidorDesempenho({ leve }: { leve: boolean }) {
   const gl = useThree((s) => s.gl);
   const m = useRef({ inicio: 0, primeiro: 0, quadros: 0, deltas: [] as number[] });
+  const modoLeve = useRef(leve);   // o Cena3D só descobre o renderizador por software depois de montar: não reinicia a medição
+  modoLeve.current = leve;
   useFrame((_, dt) => {
     const x = m.current;
     if (!x.quadros) x.primeiro = performance.now() - x.inicio;
@@ -28,21 +30,23 @@ export default function MedidorDesempenho({ leve }: { leve: boolean }) {
   });
   useEffect(() => {
     m.current = { inicio: performance.now(), primeiro: 0, quadros: 0, deltas: [] };
-    evento("cena_3d_aberta", { modo_leve: leve });
+    evento("cena_3d_aberta");
     let enviado = false;
-    const enviar = () => {
+    const enviar = (aoFechar: boolean) => {
       const x = m.current;
       if (enviado || !x.quadros) return;   // sem quadro desenhado não há o que medir
       enviado = true;
-      const duracao = (performance.now() - x.inicio) / 1000;
+      const agora = performance.now();
+      const desenhando = (agora - x.inicio - x.primeiro) / 1000;   // FPS conta do primeiro quadro: a carga dos modelos não entra
       evento("cena_3d_desempenho", {
-        fps_medio: Math.round((x.quadros / duracao) * 10) / 10, fps_p5: fpsP5(x.deltas), quadros: x.quadros,
-        tempo_primeiro_quadro_ms: Math.round(x.primeiro), duracao_s: Math.round(duracao * 10) / 10,
-        gpu_renderer: gpu(gl), largura_tela: innerWidth, modo_leve: leve,   // modo leve desenha sob demanda: FPS não é teto
-      });
+        fps_medio: desenhando > 0 ? Math.round((x.quadros / desenhando) * 10) / 10 : 0, fps_p5: fpsP5(x.deltas), quadros: x.quadros,
+        tempo_primeiro_quadro_ms: Math.round(x.primeiro), duracao_s: Math.round(((agora - x.inicio) / 1000) * 10) / 10,
+        gpu_renderer: gpu(gl), largura_tela: innerWidth, modo_leve: modoLeve.current,   // modo leve desenha sob demanda: FPS não é teto
+      }, aoFechar);
     };
-    addEventListener("pagehide", enviar);
-    return () => { removeEventListener("pagehide", enviar); enviar(); };
-  }, [gl, leve]);
+    const fechar = () => enviar(true);
+    addEventListener("pagehide", fechar);
+    return () => { removeEventListener("pagehide", fechar); enviar(false); };
+  }, [gl]);
   return null;
 }
