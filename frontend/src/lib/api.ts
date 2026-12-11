@@ -1,5 +1,6 @@
 // Cliente da API FastAPI. Tipos espelham backend/app/modelos.py.
 import type { PerfilVisual } from "./peca";
+import { idTelemetria } from "./telemetria";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -61,6 +62,8 @@ export interface ResultadoPreco {
 
 export function linkOferta(componenteId: string, loja: string, url: string): string {
   const qs = new URLSearchParams({ componente_id: componenteId, loja, url });
+  const tid = idTelemetria();   // link de navegação não leva cabeçalho
+  if (tid) qs.set("tid", tid);
   return `${API}/ofertas/ir?${qs.toString()}`;
 }
 
@@ -113,8 +116,13 @@ export class ErroApi extends Error {
   }
 }
 
+function cabecalhos(): Record<string, string> {
+  const tid = idTelemetria();
+  return { "Content-Type": "application/json", ...(tid && { "X-Telemetria-Id": tid }) };
+}
+
 async function req<T>(caminho: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(`${API}${caminho}`, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
+  const r = await fetch(`${API}${caminho}`, { ...init, headers: { ...cabecalhos(), ...init?.headers } });
   if (!r.ok) {
     const corpo = await r.json().catch(() => ({}));
     throw new ErroApi(r.status, corpo.detail ?? corpo);
@@ -160,7 +168,7 @@ export const api = {
   previa: (id: string, de: string, para: string) => post<CenaPrevia>(`/builds/${id}/cena/previa`, { de, para }),
   async exportar(id: string, override = false, confirmacao = ""): Promise<Blob> {
     const r = await fetch(`${API}/builds/${id}/exportar`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ override, confirmacao }),
+      method: "POST", headers: cabecalhos(), body: JSON.stringify({ override, confirmacao }),
     });
     if (!r.ok) throw new ErroApi(r.status, (await r.json().catch(() => ({}))).detail);
     return r.blob();

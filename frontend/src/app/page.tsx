@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { ultimaVence } from "@/lib/painel";
 import { MODOS, rotuloBuild } from "@/lib/formato";
+import { evento } from "@/lib/telemetria";
 
 import PainelPeca, { idDaChave } from "@/components/PainelPeca";
 import GuiaMontagem from "@/components/GuiaMontagem";
@@ -127,10 +128,11 @@ export default function Pagina() {
     if (!build) return;
     const n = senhaPrevia.current.pedir();
     setPedindo({ de, para }); setErroPrevia(null);
+    evento("previa_troca_aberta", { build_id: build.id, tipo: catalogo[para]?.tipo ?? null, de, para });
     api.previa(build.id, de, para)
       .then((c) => { if (senhaPrevia.current.vale(n)) { setPrevia({ de, para, cena: c }); setPedindo(null); } })
       .catch((e) => { if (senhaPrevia.current.vale(n)) { setErroPrevia(mensagem(e)); setPedindo(null); } });
-  }, [build?.id]);
+  }, [build?.id, catalogo]);
   const cancelarPrevia = useCallback(() => { senhaPrevia.current.pedir(); setPrevia(null); setPedindo(null); }, []);
   const aplicarTroca = useCallback(async () => {
     if (!build || !previa) return;
@@ -213,6 +215,7 @@ export default function Pagina() {
   };
   const semBuild = carregado && !build;
   const vistaAtual = semBuild || criando ? "nova" : vista;
+  useEffect(() => { if (carregado) evento("etapa_aberta", { etapa: vistaAtual }); }, [carregado, vistaAtual]);
   // etapa feita: o que já dá para afirmar com os dados da build
   const feita: Record<string, boolean> = {
     metas: !!build, pecas: !!build?.itens.length, revisao: !!build?.itens.length && bloqueantes === 0,

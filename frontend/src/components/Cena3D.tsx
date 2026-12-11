@@ -16,6 +16,8 @@ import PecaGLTF from "./PecaGLTF";
 import TelaGabinete3D from "./TelaGabinete3D";
 import ControlesTelaGabinete from "./ControlesTelaGabinete";
 import { useTelaGabinete } from "./useTelaGabinete";
+import MedidorDesempenho from "./MedidorDesempenho";
+import { erro } from "@/lib/telemetria";
 
 const ESCALA = 1 / 100;   // mm -> unidades da cena
 const DURACAO_PASSO = 1.2; // s
@@ -422,6 +424,7 @@ const temWebGL = () => { try { const c = document.createElement("canvas"); retur
 class SemWebGL extends Component<{ children: ReactNode }, { falhou: boolean }> {
   state = { falhou: typeof document !== "undefined" && !temWebGL() };
   static getDerivedStateFromError() { return { falhou: true }; }
+  componentDidCatch(e: unknown) { erro(e, { area: "cena_3d" }); }
   render() {
     return this.state.falhou
       ? <p className="vazio-bloco" role="alert" data-testid="sem-webgl">Não foi possível iniciar o 3D neste navegador (WebGL indisponível). Ative a aceleração de hardware, ou use a lista de peças e a descrição da montagem.</p>
@@ -883,6 +886,7 @@ export default function Cena3D({ cena, buildId, aberta: abertaProp, onAberta, de
             setCanvasEl(gl.domElement);
           }}>
           {renderLeve && <RitmoSoftware />}
+          <MedidorDesempenho leve={renderLeve} />
           <hemisphereLight key={`hemi-${luz}`} args={[LUZES[luz].ceu, LUZES[luz].chao, LUZES[luz].hemi]} />   {/* céu frio em cima, chão escuro embaixo: dá volume às faces */}
           <directionalLight position={[5, 8, 5]} color={LUZES[luz].sol} intensity={LUZES[luz].forca} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005}
             shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-camera-near={1} shadow-camera-far={25} />

@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 const emCI = Boolean(process.env.CI);
 const apiPort = process.env.E2E_API_PORT ?? "8000";
 const webPort = process.env.E2E_WEB_PORT ?? "3000";
+const ingestPort = process.env.E2E_INGEST_PORT ?? "3999";
 const apiURL = process.env.NEXT_PUBLIC_API_URL ?? `http://localhost:${apiPort}`;
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${webPort}`;
 const corsOrigins = process.env.CORS_ORIGINS ?? `http://localhost:${webPort},http://127.0.0.1:${webPort}`;
@@ -73,10 +74,18 @@ export default defineConfig({
   ],
   webServer: [
     {
+      // PostHog falso: a telemetria fica ligada em todos os testes, mas nenhum evento sai da máquina
+      command: "node e2e/ingest-falso.mjs",
+      url: `http://127.0.0.1:${ingestPort}/saude`,
+      env: { ...envBase, E2E_INGEST_PORT: ingestPort },
+      reuseExistingServer: !emCI,
+    },
+    {
       command: `uv run uvicorn app.main:app --host 127.0.0.1 --port ${apiPort}`,
       cwd: "../backend",
       url: `http://localhost:${apiPort}/saude`,
-      env: { ...envBase, CORS_ORIGINS: corsOrigins },
+      // POSTHOG_HOST no falso: se o .env do desenvolvedor tiver chave, os eventos da API também não saem da máquina
+      env: { ...envBase, CORS_ORIGINS: corsOrigins, POSTHOG_HOST: `http://127.0.0.1:${ingestPort}` },
       reuseExistingServer: !emCI,
       timeout: 120_000,
     },
@@ -86,7 +95,7 @@ export default defineConfig({
         ? `pnpm exec next start -p ${webPort}`
         : `sh -c "command -v pnpm >/dev/null 2>&1 && pnpm exec next dev -p ${webPort} || corepack pnpm exec next dev -p ${webPort}"`,
       url: baseURL,
-      env: { ...envBase, NEXT_PUBLIC_API_URL: apiURL },
+      env: { ...envBase, NEXT_PUBLIC_API_URL: apiURL, POSTHOG_API_KEY: "phc_e2e", POSTHOG_BROWSER_HOST: `http://127.0.0.1:${ingestPort}` },
       reuseExistingServer: !emCI,
       timeout: 120_000,
     },

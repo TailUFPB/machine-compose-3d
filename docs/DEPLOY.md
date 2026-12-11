@@ -48,6 +48,7 @@ Todas são de **execução** (runtime). Não há variável de build para preench
 | `BLOQUEANTE_BLOQUEIA_EXPORTACAO`, `MARGEM_FONTE` | não | Regras da revisão. |
 | `SUPABASE_URL`, `SUPABASE_KEY` | não | Espelha as builds no Supabase, para não perdê-las ao reiniciar. |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | não | Rastreamento das chamadas de LLM. |
+| `POSTHOG_API_KEY`, `POSTHOG_HOST` | não | Eventos de produto e erros, no navegador e na API (`docs/SPEC-INSTRUMENTACAO.md`). Use a chave de projeto (`phc_...`) de um projeto na região EU. A mesma chave vale para os dois serviços. Sem ela, nada é enviado. |
 | `CORS_ORIGINS` | não | Não é necessária: o navegador fala com a API pela mesma origem (`/backend`). |
 
 Variável vazia no Coolify vale o mesmo que variável ausente: a API usa o padrão do `backend/app/config.py`.
@@ -85,6 +86,19 @@ A `main` passa a apontar para o código que funcionava. O volume `api-cache` é 
 | | Cache de respostas do LLM e o "molho" de chaves que falharam |
 
 O volume só é apagado se o recurso for removido com a opção de apagar volumes marcada.
+
+## Monitor de uptime
+
+O PostHog só vê o site quando alguém está usando. Para saber quando ele cai, configure um monitor externo, por exemplo o BetterStack Uptime (plano grátis):
+
+1. Crie dois monitores HTTP, com verificação a cada 1 minuto:
+   - `https://116-203-227-245.sslip.io/`, esperando status 200;
+   - `https://116-203-227-245.sslip.io/backend/saude`, esperando status 200 e o texto `"ok":true`.
+2. Nos dois, em **Request headers**, adicione `Authorization: Basic <base64 de usuário:senha>`. A senha de acesso cobre todas as rotas, e sem o cabeçalho o monitor só veria 401. Gere o valor com `printf 'usuario:senha' | base64`.
+3. Em **On-call / Notifications**, cadastre o e-mail ou o Telegram da equipe.
+4. Confira o alerta uma vez: pare o serviço `api` no Coolify, espere o aviso do segundo monitor e suba o serviço de novo.
+
+O primeiro monitor cai quando o servidor, o Traefik ou o `web` estão fora. Só o segundo cair quer dizer que a API está fora. Ao trocar `BASIC_AUTH_PASSWORD`, atualize também o cabeçalho dos dois monitores.
 
 ## Limites conhecidos
 

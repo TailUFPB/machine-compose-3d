@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import copy
 import threading
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
-from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, upgrades
+from . import agente, alertas, compartilhar, energia, exportar, ficha, fluxo, folgas, importar, precos, resultado, telemetria, upgrades
 from .troca import TrocaInvalida, itens_trocados
 from .compat.consolidador import bloqueantes_abertos, revisar_build
 from .compat import revisores
@@ -34,10 +35,33 @@ async def _ciclo(_app: FastAPI):
         if s.preaquecer_catalogo_startup:
             threading.Thread(target=precos.aquecer, args=(store,), daemon=True).start()
     yield
+    telemetria.encerrar()
 
 
 app = FastAPI(title="machine-compose-3d", version="0.1.0", lifespan=_ciclo)
 app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_origins.split(","), allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def _quem(request: Request, call_next):
+    """O navegador manda o distinct_id do PostHog; os eventos do backend caem na mesma pessoa. O link de oferta é uma
+    navegação, sem cabeçalho: lá ele vem em `?tid=`."""
+    telemetria.distinct_id.set(_quem_e(request))
+    return await call_next(request)
+
+
+def _quem_e(request: Request) -> str:
+    return (request.headers.get(telemetria.CABECALHO) or request.query_params.get("tid") or telemetria.ANONIMO)[:200]
+
+
+@app.exception_handler(Exception)
+async def _erro_nao_tratado(request: Request, exc: Exception):
+    """Roda fora do middleware acima, por isso relê o cabeçalho. O Starlette ainda registra o erro no log."""
+    telemetria.distinct_id.set(_quem_e(request))
+    rota = request.scope.get("route")
+    telemetria.erro(exc, rota=getattr(rota, "path", request.url.path), metodo=request.method,
+                    build_id=request.path_params.get("build_id"))
+    return JSONResponse({"detail": "Erro interno"}, status_code=500)
 
 
 def _build(store: Store, build_id: str) -> Build:
@@ -123,7 +147,10 @@ def extrair_ficha(componente_id: str, store: Store = Depends(get_store)):
 
 @app.post("/builds", response_model=Build)
 def criar_build(dados: BuildCriar, store: Store = Depends(get_store)):
-    return store.criar_build(dados)
+    b = store.criar_build(dados)
+    telemetria.evento("build_criada", build_id=b.id, modo=b.modo, orcamento=b.orcamento, informou_cep=bool(b.cep),
+                      jogos=b.objetivos.jogos, resolucao=b.objetivos.resolucao, fps_alvo=b.objetivos.fps_alvo)
+    return b
 
 
 @app.get("/builds", response_model=list[Build])
@@ -164,6 +191,8 @@ def trocar(build_id: str, dados: Troca, store: Store = Depends(get_store)):
         b.itens = itens_trocados(store, b, dados.de, dados.para)
     except TrocaInvalida as e:
         raise HTTPException(e.status, e.mensagem)
+    tipo = store.componentes[dados.para].tipo
+    telemetria.evento("peca_trocada", build_id=b.id, tipo=tipo, de=dados.de, para=dados.para)
     return _revisar_e_salvar(store, b)
 
 
@@ -198,16 +227,21 @@ def revisar(build_id: str, store: Store = Depends(get_store)):
 @app.post("/builds/{build_id}/importar", response_model=importar.ResultadoImportacao)
 def importar_texto(build_id: str, dados: Importar, store: Store = Depends(get_store)):
     _build(store, build_id)
-    return importar.importar(store, dados.texto, dados.ja_tenho)
+    r = importar.importar(store, dados.texto, dados.ja_tenho)
+    telemetria.evento("importacao_feita", build_id=build_id, reconhecidos=len(r.itens), nao_reconhecidos=len(r.nao_reconhecidas))
+    return r
 
 
 @app.post("/builds/{build_id}/agente")
 def rodar_agente(build_id: str, store: Store = Depends(get_store)):
     b = _build(store, build_id)
     entrada = b.model_copy()
+    inicio = time.monotonic()
     p = agente.propor(store, entrada)
     if entrada.objetivos != b.objetivos:
         raise HTTPException(409, "As metas de jogos mudaram. Rode o agente novamente.")
+    telemetria.evento("agente_concluido", build_id=b.id, convergiu=p.convergiu, tentativas=p.tentativas, perfil=p.perfil,
+                      custo_estimado=p.custo_estimado, qtd_avisos=len(p.avisos), duracao_ms=round((time.monotonic() - inicio) * 1000))
     store.propostas[b.id] = p
     return p
 
@@ -246,6 +280,8 @@ def aplicar(build_id: str, dados: Aplicar, store: Store = Depends(get_store)):
                 _por_no_lugar(store, b, item)
     else:
         raise HTTPException(422, "informe proposta, achado_id ou itens")
+    origem = "proposta" if dados.proposta else "achado" if dados.achado_id else "itens"
+    telemetria.evento("proposta_aplicada", build_id=b.id, origem=origem, qtd_itens=len(b.itens))
     return _revisar_e_salvar(store, b)
 
 
@@ -257,6 +293,7 @@ def ignorar(build_id: str, achado_id: str, store: Store = Depends(get_store)):
         raise HTTPException(404, "achado não encontrado")
     a.status = "ignorado"
     store.salvar(b)
+    telemetria.evento("achado_ignorado", build_id=b.id, agente=a.agente, severidade=a.severidade)
     return b
 
 
@@ -311,6 +348,7 @@ def ir_para_oferta(componente_id: str, loja: str, url: str, store: Store = Depen
     if oferta is None:
         raise HTTPException(400, "Oferta não encontrada para redirecionamento")
     destino = precos.resolver_link_loja(store, oferta.loja, oferta.titulo, oferta.url)
+    telemetria.evento("oferta_clicada", componente_id=componente_id, tipo=comp.tipo, loja=oferta.loja, preco=oferta.preco)
     return RedirectResponse(destino, status_code=307)
 
 
@@ -331,6 +369,7 @@ def exportar_xlsx(build_id: str, dados: Exportar, store: Store = Depends(get_sto
     xlsx = exportar.gerar_xlsx(b, res, fps, store.aviso, override)
     b.status = "exportada"
     store.salvar(b)
+    telemetria.evento("build_exportada", build_id=b.id, override=override, qtd_bloqueantes=len(bloq))
     return Response(xlsx, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="build-{b.id}.xlsx"'})
 
@@ -396,6 +435,7 @@ def criar_alerta(dados: alertas.AlertaCriar, usuario: str = "demo", store: Store
         raise HTTPException(404, "componente não encontrado")
     lista = [a for a in ALERTAS.setdefault(usuario, []) if a.componente_id != dados.componente_id]
     ALERTAS[usuario] = lista + [dados]
+    telemetria.evento("alerta_criado", componente_id=dados.componente_id, preco_alvo=dados.preco_alvo)
     return alertas.status(store, dados)
 
 
@@ -415,7 +455,9 @@ def texto_build(build_id: str, store: Store = Depends(get_store)):
 @app.post("/builds/{build_id}/compartilhar")
 def compartilhar_build(build_id: str, store: Store = Depends(get_store)):
     _build(store, build_id)
-    return {"token": compartilhar.criar_token(store, build_id)}
+    token = compartilhar.criar_token(store, build_id)
+    telemetria.evento("build_compartilhada", build_id=build_id)
+    return {"token": token}
 
 
 @app.get("/compartilhado/{token}", response_model=Build)

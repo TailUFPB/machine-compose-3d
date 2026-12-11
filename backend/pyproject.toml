@@ -12,7 +12,11 @@ dependencies = [
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.70", "openai>=1.40"]
-infra = ["langfuse>=3.0", "supabase>=2.6"]
+infra = [
+    "langfuse>=3.0",
+    "posthog>=6",
+    "supabase>=2.6",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx2"]

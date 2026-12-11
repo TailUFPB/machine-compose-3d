@@ -9,7 +9,7 @@ import re
 
 from pydantic import BaseModel
 
-from . import chaves
+from . import chaves, telemetria
 from .config import get_settings
 from .tracing import span
 
@@ -81,6 +81,7 @@ def _texto(system: str, user: str, schema: type[BaseModel] | None = None) -> str
         logger.warning("LLM endpoint %s (%s) falhou, tentando o próximo: %s", id_.split(":")[1], eps[id_]["provider"], erro)
     if eps:   # todas as chaves/provedores caíram: o app segue sem IA, mas a equipe precisa ver isso no log
         logger.error("Todos os %d endpoints de LLM falharam; seguindo sem IA. Último erro: %s", len(eps), erro)
+        telemetria.erro(erro, servico="llm", endpoints=len(eps))
     raise erro
 
 
