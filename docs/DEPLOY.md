@@ -48,6 +48,7 @@ Todas são de **execução** (runtime). Não há variável de build para preench
 | `BLOQUEANTE_BLOQUEIA_EXPORTACAO`, `MARGEM_FONTE` | não | Regras da revisão. |
 | `SUPABASE_URL`, `SUPABASE_KEY` | não | Espelha as builds no Supabase, para não perdê-las ao reiniciar. |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | não | Rastreamento das chamadas de LLM. |
+| `POSTHOG_API_KEY`, `POSTHOG_HOST` | não | Eventos de produto e erros, no navegador e na API (`docs/SPEC-INSTRUMENTACAO.md`). Use a chave de projeto (`phc_...`) de um projeto na região EU. A mesma chave vale para os dois serviços. Sem ela, nada é enviado. |
 | `CORS_ORIGINS` | não | Não é necessária: o navegador fala com a API pela mesma origem (`/backend`). |
 
 Variável vazia no Coolify vale o mesmo que variável ausente: a API usa o padrão do `backend/app/config.py`.

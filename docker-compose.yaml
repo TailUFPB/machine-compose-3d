@@ -29,6 +29,8 @@ services:
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY:-}
+      POSTHOG_HOST: ${POSTHOG_HOST:-https://eu.i.posthog.com}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     volumes:
       - api-cache:/app/.cache
@@ -51,6 +53,8 @@ services:
       # obrigatórias: sem elas o Coolify não faz o deploy (o site não tem login próprio)
       BASIC_AUTH_USER: ${BASIC_AUTH_USER:?defina BASIC_AUTH_USER}
       BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:?defina BASIC_AUTH_PASSWORD}
+      # lida a cada requisição (não no build); o navegador manda os eventos por /ingest, repassado ao PostHog EU
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY:-}
     depends_on:
       api:
         condition: service_healthy
