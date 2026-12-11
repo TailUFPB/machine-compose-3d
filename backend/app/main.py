@@ -46,15 +46,18 @@ app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_origins.spl
 async def _quem(request: Request, call_next):
     """O navegador manda o distinct_id do PostHog; os eventos do backend caem na mesma pessoa. O link de oferta é uma
     navegação, sem cabeçalho: lá ele vem em `?tid=`."""
-    quem = request.headers.get(telemetria.CABECALHO) or request.query_params.get("tid") or telemetria.ANONIMO
-    telemetria.distinct_id.set(quem[:200])
+    telemetria.distinct_id.set(_quem_e(request))
     return await call_next(request)
+
+
+def _quem_e(request: Request) -> str:
+    return (request.headers.get(telemetria.CABECALHO) or request.query_params.get("tid") or telemetria.ANONIMO)[:200]
 
 
 @app.exception_handler(Exception)
 async def _erro_nao_tratado(request: Request, exc: Exception):
     """Roda fora do middleware acima, por isso relê o cabeçalho. O Starlette ainda registra o erro no log."""
-    telemetria.distinct_id.set(request.headers.get(telemetria.CABECALHO, telemetria.ANONIMO)[:200])
+    telemetria.distinct_id.set(_quem_e(request))
     rota = request.scope.get("route")
     telemetria.erro(exc, rota=getattr(rota, "path", request.url.path), metodo=request.method,
                     build_id=request.path_params.get("build_id"))
@@ -235,10 +238,10 @@ def rodar_agente(build_id: str, store: Store = Depends(get_store)):
     entrada = b.model_copy()
     inicio = time.monotonic()
     p = agente.propor(store, entrada)
-    telemetria.evento("agente_concluido", build_id=b.id, convergiu=p.convergiu, tentativas=p.tentativas, perfil=p.perfil,
-                      custo_estimado=p.custo_estimado, qtd_avisos=len(p.avisos), duracao_ms=round((time.monotonic() - inicio) * 1000))
     if entrada.objetivos != b.objetivos:
         raise HTTPException(409, "As metas de jogos mudaram. Rode o agente novamente.")
+    telemetria.evento("agente_concluido", build_id=b.id, convergiu=p.convergiu, tentativas=p.tentativas, perfil=p.perfil,
+                      custo_estimado=p.custo_estimado, qtd_avisos=len(p.avisos), duracao_ms=round((time.monotonic() - inicio) * 1000))
     store.propostas[b.id] = p
     return p
 

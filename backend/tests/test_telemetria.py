@@ -167,7 +167,7 @@ def test_excecao_na_rota_vira_erro_e_500(store, ph, monkeypatch):
     try:
         cliente = TestClient(app, raise_server_exceptions=False)
         bid = _build(cliente)
-        r = cliente.get(f"/builds/{bid}/precos", headers={"X-Telemetria-Id": "pessoa-2"})
+        r = cliente.get(f"/builds/{bid}/precos", params={"tid": "pessoa-2"})   # sem cabeçalho: vale o ?tid=
     finally:
         app.dependency_overrides.clear()
     assert r.status_code == 500
