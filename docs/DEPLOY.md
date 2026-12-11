@@ -87,6 +87,19 @@ A `main` passa a apontar para o código que funcionava. O volume `api-cache` é 
 
 O volume só é apagado se o recurso for removido com a opção de apagar volumes marcada.
 
+## Monitor de uptime
+
+O PostHog só vê o site quando alguém está usando. Para saber quando ele cai, configure um monitor externo, por exemplo o BetterStack Uptime (plano grátis):
+
+1. Crie dois monitores HTTP, com verificação a cada 1 minuto:
+   - `https://116-203-227-245.sslip.io/`, esperando status 200;
+   - `https://116-203-227-245.sslip.io/backend/saude`, esperando status 200 e o texto `"ok":true`.
+2. Nos dois, em **Request headers**, adicione `Authorization: Basic <base64 de usuário:senha>`. A senha de acesso cobre todas as rotas, e sem o cabeçalho o monitor só veria 401. Gere o valor com `printf 'usuario:senha' | base64`.
+3. Em **On-call / Notifications**, cadastre o e-mail ou o Telegram da equipe.
+4. Confira o alerta uma vez: pare o serviço `api` no Coolify, espere o aviso do segundo monitor e suba o serviço de novo.
+
+O primeiro monitor cai quando o servidor, o Traefik ou o `web` estão fora. Só o segundo cair quer dizer que a API está fora. Ao trocar `BASIC_AUTH_PASSWORD`, atualize também o cabeçalho dos dois monitores.
+
 ## Limites conhecidos
 
 - O Next espera a API por até **10 minutos** por requisição (`experimental.proxyTimeout` no `next.config.ts`). O padrão de 30 s cortaria o agente quando o LLM demora ou passa por fallbacks.
